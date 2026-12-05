@@ -15,7 +15,7 @@ import { newGame, nitro } from '../sim/game';
 import type { ShiftOpts } from '../sim/game';
 import { careerMode, nextShift, openCareer } from './career';
 import { mpEnabled, mpStart, mpStop, mpUrl, setMp } from '../net/mp';
-import { freeformOn, setFreeform, setVoice, voiceOn } from '../dialog/voice';
+import { freeformOn, setFreeform } from '../dialog/voice';
 import { clearLearned, myLearned } from '../sim/learn';
 import { isoCfg, setIso } from '../render/isoView';
 import { juiceReset } from './juice';
@@ -133,15 +133,12 @@ export function startRole(r, shift?: ShiftOpts) {
 }
 export function initMenu() {
   $('uname').value = UNAME;
-  // konuşma ayarları: serbest konuşma, sesli karakterler
+  // konuşma ayarları: serbest konuşma
   const TU = DLG.serbestSohbet.ui;
   $('talkTitle').textContent = TU.ayarBaslik;
   $('talkFreeLbl').textContent = TU.ayarSerbest;
-  $('talkVoiceLbl').textContent = TU.ayarSes;
   $('talkFree').checked = freeformOn();
-  $('talkVoice').checked = voiceOn();
   $('talkFree').addEventListener('change', () => setFreeform($('talkFree').checked));
-  $('talkVoice').addEventListener('change', () => setVoice($('talkVoice').checked));
   $('sfxLbl').textContent = TU.ayarEfekt;
   $('sfxOn').checked = !muted;
   $('sfxOn').addEventListener('change', () => setMuted(!$('sfxOn').checked));

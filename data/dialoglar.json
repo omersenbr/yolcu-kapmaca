@@ -2638,15 +2638,10 @@
    "yolcu": "Pardon, ne dediniz? Anlamadım."
   },
   "ui": {
-   "yer": "Söyle ya da yaz…",
+   "yer": "Yaz…",
    "gonder": "Söyle",
-   "mikrofon": "Konuş",
-   "dinliyor": "Dinliyorum…",
-   "sesYok": "Bu tarayıcıda ses tanıma yok; yazarak cevap verebilirsin.",
-   "izinYok": "Mikrofon izni yok; yazarak cevap verebilirsin.",
    "ayarBaslik": "Konuşma",
-   "ayarSerbest": "Serbest konuşma: sorgularda ve yolcularla (yaz ya da konuş)",
-   "ayarSes": "Karakterler sesli konuşsun",
+   "ayarSerbest": "Serbest konuşma: sorgularda ve yolcularla (yazarak)",
    "ayarEfekt": "Ses efektleri ve titreşim"
   },
   "hakaretToast": "Memura hakaret cezası: −₺{ceza}",
@@ -3271,7 +3266,6 @@
   "_ogrenilenNot": "Öğretme modunda öğretilip dışa aktarılan soru-cevaplar buraya eklenir: {s: oyuncunun cümlesi, c: yolcunun cevabı, p: yolcu tipi (yoksa herkes)}.",
   "ogret": {
    "mod": "Öğretme modu",
-   "elSerbest": "Eller serbest (mikrofon kendiliğinden açılsın)",
    "sor": "Bunu bilmiyorum. Buna ne cevap vereyim?",
    "duzelt": "Bu cevabı değiştir",
    "duzeltSor": "Peki, “{soru}” denince ne diyeyim?",
