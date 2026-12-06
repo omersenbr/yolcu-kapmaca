@@ -2,6 +2,7 @@
 import { DLG, ECO } from './content';
 import { DAY, DF, G, TL, addTagXP, mods, setDay, setG, tagLevel } from './state';
 import { T, dist, rnd } from './util';
+import { load } from './storage';
 import { DAT, RADARS, STREETS, TAXI_START, ZONES, district, isBog, isBridge, isTunnel, zoneAt } from './grid';
 import { npcWitness, witness } from './ai';
 import { mkEnt } from './entities';
@@ -69,6 +70,8 @@ export function newGame(role, shift?: ShiftOpts) {
     debtName: '',
     intelT: 0,
     freeFuel: 0,
+    /** prototip davranışı (eşitlik testi, yk-prototip=1): olay saatleri ve yolcu yoğunluk dağıtımı kapalı */
+    proto: load('yk-prototip', '0') === '1',
     wave: null,
     nextWave: null,
     waveT: 20,
