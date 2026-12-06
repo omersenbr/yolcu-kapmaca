@@ -1686,7 +1686,13 @@
      "Volkswagen Arena",
      "Zorlu PSM"
     ],
-    "adet": 18
+    "adet": 18,
+    "saat": [
+     [
+      21.5,
+      1.5
+     ]
+    ]
    },
    {
     "t": "Maç çıkışı",
@@ -1697,7 +1703,13 @@
      "Atatürk Olimpiyat Stadı",
      "Başakşehir Fatih Terim Stadyumu"
     ],
-    "adet": 18
+    "adet": 18,
+    "saat": [
+     [
+      16,
+      0.5
+     ]
+    ]
    },
    {
     "t": "Derbi çıkışı",
@@ -1706,7 +1718,13 @@
      "Tüpraş Stadyumu",
      "Şükrü Saracoğlu Stadyumu"
     ],
-    "adet": 30
+    "adet": 30,
+    "saat": [
+     [
+      21,
+      0.75
+     ]
+    ]
    },
    {
     "t": "Uçak indi",
@@ -1723,7 +1741,13 @@
      "Bakırköy",
      "Levent"
     ],
-    "adet": 18
+    "adet": 18,
+    "saat": [
+     [
+      21.75,
+      23
+     ]
+    ]
    },
    {
     "t": "Vapur yanaştı",
@@ -1733,7 +1757,13 @@
      "Üsküdar",
      "Karaköy"
     ],
-    "adet": 18
+    "adet": 18,
+    "saat": [
+     [
+      7,
+      23.5
+     ]
+    ]
    },
    {
     "t": "Mezuniyet töreni",
@@ -1742,7 +1772,13 @@
      "Beşiktaş",
      "Kavacık"
     ],
-    "adet": 18
+    "adet": 18,
+    "saat": [
+     [
+      11,
+      18.5
+     ]
+    ]
    },
    {
     "t": "Otobüs indi",
