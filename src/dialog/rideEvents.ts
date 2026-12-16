@@ -1,5 +1,6 @@
 /* ================= YOLCULUK İÇİ OLAYLAR (kariyer): yolcuyla küçük bir seçim kartı =================
    Olaylar data/dialoglar.json → yolculukOlaylari. Seçim bahşişi ve yolcunun vereceği yıldızı etkiler. */
+import { bus } from '../sim/bus';
 import { DLG } from '../sim/content';
 import { G, hourNow } from '../sim/state';
 import { evOpen } from '../sim/events';
@@ -34,6 +35,7 @@ export async function rideEvent(p: Pax) {
     v = baseVars(p),
     me = G.role === 'tag' ? LOOK.tag : LOOK.taxi1,
     L = p.look;
+  bus.stat('olay');
   openPanel('pax', DLG.kariyer.olayBaslik, [
     { svg: face(me, 'neutral'), name: 'Sen' },
     { svg: face(L, 'neutral'), name: L.name },

@@ -9,6 +9,7 @@ import { levelUp } from './ceremony';
 import { T, tlFmt } from '../sim/util';
 import { hornSfx, muted, sfx } from '../audio/sound';
 import { horn } from '../sim/shop';
+import { track } from './meta';
 import { playerScr } from '../render/view';
 
 let seed = 7;
@@ -142,6 +143,11 @@ function fly(d: number, usd = false) {
 let lastStamp = 0;
 export function juice(kind: string, n?: number) {
   if (kind === 'seviye' && G) setTimeout(() => levelUp(TL().ad, 'tag' + (tagLevel() + 1)), 1800);
+  if (/^(sisti|kazik|radar|yildiz5)$/.test(kind)) track(kind);
+  if (kind === 'kombo' && n) {
+    track('kombo');
+    track('komboEn', n, true);
+  }
   if (/^(teslim|teslimTag|sisti|kazik)$/.test(kind)) setTimeout(() => hornSfx(horn()), 380);
   const J = DLG.juice && DLG.juice[kind];
   if (!J) return;

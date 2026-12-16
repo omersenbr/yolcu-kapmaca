@@ -51,7 +51,12 @@ export function fight(
       bonus: (opt.bonus || 0) + ECO.cokOyunculu.yardimBonus,
     };
   }
-  if (!G || !G.proto) return brawl(n, enemyLooks, youLook, enemyName, opt);
+  if (!G || !G.proto)
+    return brawl(n, enemyLooks, youLook, enemyName, opt).then((r) => {
+      if (r.win) bus.stat('kavgaKazan');
+      bus.stat('savus', r.parries || 0);
+      return r;
+    });
   return new Promise<FightResult>((res) => {
     const N = clamp(n, 1, 3);
     ui.panel.className = 'panel fight';

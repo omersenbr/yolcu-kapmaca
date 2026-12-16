@@ -484,5 +484,41 @@
       "agirlik": { "tl": 55, "usd": 33, "esya": 12 }
     },
     "kurAdim": 10
+  },
+  "meta": {
+    "_not": "Kalıcı ilerleme: şoför seviyesi (XP) ve kademeli başarımlar. xp: sayaç başına puan. seviyeXP: seviye n için gereken toplam XP = taban * n^us. Ödüller kariyer cüzdanına (tl kasa, usd dolar).",
+    "xp": { "teslim": 12, "sisti": 6, "kazik": 8, "kavgaKazan": 30, "savus": 3, "kombo": 5, "yildiz5": 6, "gunBitti": 40, "acil": 25, "kilPayi": 4, "olay": 5 },
+    "taban": 120,
+    "us": 1.45,
+    "seviyeOdul": { "tl": 2500, "usd": 3, "usdHer": 5, "usdBuyuk": 20 },
+    "kademeAd": ["Bronz", "Gümüş", "Altın"],
+    "basarimlar": [
+      { "id": "teslim", "sayac": "teslim", "hedef": [10, 100, 500], "odul": [{ "tl": 3000 }, { "tl": 15000 }, { "usd": 40 }] },
+      { "id": "taksimetre", "sayac": "sisti", "hedef": [5, 40, 150], "odul": [{ "tl": 2000 }, { "tl": 10000 }, { "usd": 25 }] },
+      { "id": "turist", "sayac": "kazik", "hedef": [3, 25, 100], "odul": [{ "usd": 5 }, { "usd": 15 }, { "usd": 40 }] },
+      { "id": "kavga", "sayac": "kavgaKazan", "hedef": [1, 15, 60], "odul": [{ "tl": 2500 }, { "tl": 12000 }, { "usd": 30 }] },
+      { "id": "savus", "sayac": "savus", "hedef": [5, 50, 250], "odul": [{ "tl": 2000 }, { "tl": 9000 }, { "usd": 25 }] },
+      { "id": "kombo", "sayac": "komboEn", "hedef": [3, 5, 8], "odul": [{ "tl": 3000 }, { "tl": 12000 }, { "usd": 30 }] },
+      { "id": "yildiz", "sayac": "yildiz5", "hedef": [5, 50, 200], "odul": [{ "tl": 2000 }, { "tl": 10000 }, { "usd": 25 }] },
+      { "id": "gun", "sayac": "gunBitti", "hedef": [1, 10, 50], "odul": [{ "tl": 2000 }, { "tl": 15000 }, { "usd": 50 }] },
+      { "id": "acil", "sayac": "acil", "hedef": [1, 10, 40], "odul": [{ "tl": 3000 }, { "tl": 12000 }, { "usd": 30 }] },
+      { "id": "kilPayi", "sayac": "kilPayi", "hedef": [10, 100, 500], "odul": [{ "tl": 2000 }, { "tl": 8000 }, { "usd": 20 }] },
+      { "id": "olay", "sayac": "olay", "hedef": [3, 25, 80], "odul": [{ "tl": 2000 }, { "tl": 8000 }, { "usd": 20 }] },
+      { "id": "radar", "sayac": "radar", "hedef": [1, 10, 30], "odul": [{ "tl": 500 }, { "tl": 2000 }, { "usd": 5 }] },
+      { "id": "hapis", "sayac": "hapis", "hedef": [1, 5, 15], "odul": [{ "tl": 500 }, { "tl": 3000 }, { "usd": 10 }] },
+      { "id": "koleksiyon", "sayac": "satinAlma", "hedef": [1, 8, 20], "odul": [{ "tl": 2000 }, { "usd": 10 }, { "usd": 50 }] },
+      { "id": "rekor", "sayac": "rekor", "hedef": [5000, 20000, 60000], "odul": [{ "tl": 3000 }, { "tl": 15000 }, { "usd": 40 }] }
+    ]
+  },
+  "acil": {
+    "_not": "Acil yolcu (prototipte yok): binen yolcunun bir kısmı acele eder. sure: normal sabrın oranı; ikramiye = taban + kare başı + kalan saniye başı. kilPayi: nitro açıkken başka araca sürtünmeden geçme ödülü.",
+    "ihtimal": 0.14,
+    "minMesafe": 14,
+    "sure": 0.8,
+    "taban": 60,
+    "kareBasi": 4,
+    "saniyeBasi": 6,
+    "gecPuan": 1,
+    "kilPayi": { "mesafe": 1.05, "yakin": 0.7, "tl": 15, "bekle": 3 }
   }
 }

@@ -11,6 +11,7 @@ import * as K from '../sim/career';
 import { career, saveCareer } from './career';
 import { toast } from './hud';
 import { hornSfx, sfx } from '../audio/sound';
+import { track } from './meta';
 
 type Tab = 'firsat' | S.Kind;
 let tab: Tab = 'firsat';
@@ -111,6 +112,7 @@ function onClick(e: Event) {
     if (S.buy(c, i, now)) {
       saveCareer();
       equip(i);
+      track('satinAlma');
       sfx('para');
       toast(T(rnd(U().aldinListe), { esya: i.t }));
       pop(b);

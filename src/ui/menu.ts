@@ -23,6 +23,7 @@ import { hudReset, initHudPlus, openPause } from './hudplus';
 import { initTutorial, startTutorial, stopTutorial, tutorialReset } from './tutorial';
 import { muted, setMuted } from '../audio/sound';
 import { initShop, paintShop } from './shop';
+import { initMeta, paintBadge, paintMeta } from './meta';
 // </auto-imports>
 /* ================= ANA EKRAN: kapak, profil, rol düğmeleri, alttan açılan sayfalar ================= */
 export function toMenu() {
@@ -31,6 +32,7 @@ export function toMenu() {
   $('nitroBtn').hidden = true;
   $('talkBtn').hidden = true;
   $('taskCard').hidden = true;
+  $('acilBox').hidden = true;
   $('pauseOv').hidden = true;
   stopTutorial();
   $('adbtns').hidden = true;
@@ -53,11 +55,13 @@ export function openSheet(k) {
   document.querySelectorAll<HTMLElement>('#start .sheet').forEach((x) => (x.hidden = x.id !== 'sh-' + k));
   if (k === 'lbs') renderLB($('lb'));
   if (k === 'shop') paintShop();
+  if (k === 'meta') paintMeta();
 }
 export function closeSheets() {
   document.querySelectorAll<HTMLElement>('#start .sheet').forEach((x) => (x.hidden = true));
 }
 export function paintProfile() {
+  paintBadge();
   $('pName').textContent = UNAME || 'Misafir';
   $('pLvl').textContent = `Tag seviye ${tagLevel() + 1} · ${TL().ad}`;
   const a = MANIFEST.characters.taksici && MANIFEST.characters.taksici.smile;
@@ -102,6 +106,7 @@ export function startRole(r, shift?: ShiftOpts) {
 }
 export function initMenu() {
   initShop();
+  initMeta();
   $('uname').value = UNAME;
   // konuşma ayarları: serbest konuşma
   const TU = DLG.serbestSohbet.ui;

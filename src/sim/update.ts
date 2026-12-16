@@ -11,6 +11,7 @@ import { spawnPax } from './passengers';
 import { randFar } from './pathfinding';
 import { bus } from './bus';
 import { maybeRideEvent } from './ridelife';
+import { nearMiss, rushTick } from './rush';
 // </auto-imports>
 /* ================= GÜNCELLEME: her kare dünya, kovalama, çarpışma ve olaylar ================= */
 export function update(dt) {
@@ -61,6 +62,10 @@ export function update(dt) {
   }
   G.invuln = Math.max(0, G.invuln - w);
   if (G.nitro > 0) G.nitro -= w;
+  if (!G.proto) {
+    rushTick(w);
+    nearMiss();
+  }
   if (G.nitroCD > 0) {
     G.nitroCD -= w;
   }

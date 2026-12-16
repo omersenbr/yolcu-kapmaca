@@ -12,6 +12,7 @@ import { pickDest, spawnPax, taximeter } from './passengers';
 import { randFar } from './pathfinding';
 import { bus } from './bus';
 import { newStats, rideDone, rideStart } from './ridelife';
+import { maybeRush, rushDeliver } from './rush';
 import type { SceneName } from './bus';
 // </auto-imports>
 /* ================= OYUN: yeni gün, yolcu alma/indirme, ücretler, kontrol noktaları ================= */
@@ -224,6 +225,7 @@ export function board(e, p) {
   }
   const P = G.player;
   if (e.isPlayer) rideStart(p);
+  if (e.isPlayer) maybeRush(p);
   if (e.isPlayer) {
     if (G.role === 'tag') {
       G.lastAct = 'aldın';
@@ -251,6 +253,7 @@ export function deliver(e) {
   e.carry = null;
   G.pax = G.pax.filter((q) => q !== p);
   if (!e.isPlayer) return;
+  rushDeliver(p);
   if (G.role === 'tag') {
     const L = TL(),
       f = Math.round(p.fare * L.fare);

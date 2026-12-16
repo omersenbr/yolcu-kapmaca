@@ -11,6 +11,7 @@ import { careerEndScreen } from './career';
 import { mpStop } from '../net/mp';
 import { endReveal } from './ceremony';
 import { piggyBank } from './shop';
+import { track } from './meta';
 import { DLG } from '../sim/content';
 import { T } from '../sim/util';
 // </auto-imports>
@@ -21,12 +22,17 @@ export function endGame(why) {
   $('nitroBtn').hidden = true;
   $('talkBtn').hidden = true;
   $('taskCard').hidden = true;
+  $('acilBox').hidden = true;
   $('tutor').hidden = true;
   $('adbtns').hidden = true;
   $('adOv').hidden = true;
   if (G.over) return;
   G.over = true;
   $('comic').hidden = true;
+  if (why === 'time') {
+    track('gunBitti');
+    track('rekor', G.money, true);
+  } else if (why === 'hapis') track('hapis');
   if (G.career) return careerEndScreen(why);
   $('again').textContent = 'Tekrar oyna';
   $('swap').textContent = 'Rol değiştir';

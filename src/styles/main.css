@@ -3437,3 +3437,235 @@ body.inmenu .hud {
   width: 76px;
   height: 76px;
 }
+
+/* ================= KALICI İLERLEME: profil rozeti, başarımlar ================= */
+.home .chip .pxp {
+  display: block;
+  height: 6px;
+  margin-top: 3px;
+  border: 1.5px solid #111;
+  border-radius: 4px;
+  background: #e7e0cf;
+  overflow: hidden;
+}
+.home .chip .pxp i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: #ffc20e;
+}
+.home .chip #pMeta {
+  color: #b5401f;
+}
+.home .hnav button {
+  position: relative;
+}
+.home .hnav .nsvg {
+  width: 30px;
+  height: 30px;
+}
+.home .hnav .ndot {
+  position: absolute;
+  top: -6px;
+  right: -4px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #d93636;
+  border: 2.5px solid #111;
+  animation: spulse 1.2s ease-in-out infinite;
+}
+.meta .mlvl {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+.meta .mlvl > div:last-child {
+  flex: 1;
+}
+.meta .mlvl b {
+  font-family: 'Bangers', 'Archivo Black', system-ui, sans-serif;
+  font-weight: 400;
+  font-size: 22px;
+  letter-spacing: 0.6px;
+}
+.meta .mnum {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border: 3.5px solid var(--ink);
+  border-radius: 50%;
+  background: var(--taxi);
+  box-shadow: 3px 3px 0 var(--ink);
+  color: var(--ink);
+  font-family: 'Bangers', 'Archivo Black', system-ui, sans-serif;
+  font-size: 30px;
+}
+.meta .mbar {
+  position: relative;
+  height: 14px;
+  border: 2px solid var(--ink);
+  border-radius: 7px;
+  background: #e7e0cf;
+  overflow: hidden;
+  margin-top: 4px;
+}
+.meta .mbar.big {
+  height: 20px;
+  border-radius: 10px;
+}
+.meta .mbar i {
+  display: block;
+  height: 100%;
+  background: #7dc87a;
+}
+.meta .mbar.big i {
+  background: var(--taxi);
+}
+.meta .mbar em {
+  position: absolute;
+  inset: 0;
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 10px;
+  padding-top: 1px;
+  text-align: center;
+  color: var(--ink);
+}
+.meta .mbar.big em {
+  font-size: 12px;
+  line-height: 16px;
+}
+.meta .mlist {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.meta .mrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 2.5px solid var(--ink);
+  border-radius: 12px;
+  padding: 8px 10px;
+  background: var(--surface);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+.meta .mrow.ready {
+  background: linear-gradient(90deg, rgba(255, 194, 14, 0.35), var(--surface));
+}
+.meta .mrow.done {
+  opacity: 0.72;
+}
+.meta .mtx {
+  flex: 1;
+  min-width: 0;
+}
+.meta .mtx b {
+  font-size: 14px;
+}
+.meta .mtx small {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+}
+.meta .pips {
+  margin-left: 6px;
+  display: inline-flex;
+  gap: 3px;
+  vertical-align: 1px;
+}
+.meta .pip {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1.5px solid var(--ink);
+  background: transparent;
+}
+.meta .pip.on.k0 {
+  background: #c58a4a;
+}
+.meta .pip.on.k1 {
+  background: #c9ccd2;
+}
+.meta .pip.on.k2 {
+  background: var(--taxi);
+}
+.meta .modul,
+.meta .mdone {
+  font-family: 'Bangers', 'Archivo Black', system-ui, sans-serif;
+  font-size: 16px;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+.meta .mrow .sbtn {
+  min-width: 0;
+  font-size: 15px;
+}
+
+/* ================= ACİL YOLCU sayacı ================= */
+.acilbox {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 9px;
+  transform: translateX(-50%) rotate(1.5deg);
+  background: #d93636;
+  color: #fff;
+  border: 3px solid #141414;
+  border-radius: 10px;
+  box-shadow: 3px 3px 0 #141414;
+  pointer-events: none;
+}
+.acilbox[hidden] {
+  display: none;
+}
+.acilbox b {
+  font: 400 18px/1 'Bangers', 'Archivo Black', system-ui, sans-serif;
+  letter-spacing: 1px;
+}
+.acilbox span {
+  min-width: 30px;
+  text-align: center;
+  font: 400 24px/1 'Bangers', 'Archivo Black', system-ui, sans-serif;
+  color: #ffc20e;
+  text-shadow: 2px 2px 0 #141414;
+}
+.acilbox i {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 3px;
+  height: 4px;
+  background: rgba(0, 0, 0, 0.35);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.acilbox em {
+  display: block;
+  height: 100%;
+  background: #ffc20e;
+}
+.acilbox.son {
+  animation: acilp 0.5s ease-in-out infinite alternate;
+}
+@keyframes acilp {
+  to {
+    transform: translateX(-50%) rotate(-1.5deg) scale(1.08);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .acilbox.son {
+    animation: none;
+  }
+}
+.home .chip #pLvl {
+  display: none;
+}

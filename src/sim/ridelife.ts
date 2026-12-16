@@ -47,6 +47,7 @@ export function rideStart(p: Pax) {
 
 /** teslim (kariyer): sayaç, yıldız, kombo, müdavim bahşişi. earned: bu yolculuktan kasaya giren TL */
 export function rideDone(p: Pax, earned: number, sikayet: boolean) {
+  bus.stat('teslim');
   if (!G.career || !G.stats) return;
   const S = G.stats as ShiftStats,
     D = DLG.kariyer;

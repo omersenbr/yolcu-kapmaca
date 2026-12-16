@@ -4479,6 +4479,21 @@
    "metin+": [
     "Kıl payı!"
    ]
+  },
+  "acil": {
+   "iyi": true,
+   "metin": [
+    "Yetiştirdin!",
+    "Dakik!",
+    "Uçtun!"
+   ]
+  },
+  "acilKacti": {
+   "iyi": false,
+   "metin": [
+    "Kaçırdı!",
+    "Geç kaldın!"
+   ]
   }
  },
  "toren": {
@@ -5658,5 +5673,133 @@
   "kazandin": "{vurus} vuruş, {savus} savuşturma, en uzun kombo {kombo}. Ayakta kalan sensin!",
   "kaybettin": "{vurus} vuruş, {savus} savuşturma... ama yere düşen sen oldun.",
   "bosSavus": "Boşa savuştun!"
+ },
+ "meta": {
+  "_not": "Kalıcı ilerleme metinleri: şoför seviyesi unvanları, başarımlar ({hedef} kademe hedefi).",
+  "unvanlar": [
+   "Çaylak",
+   "Direksiyon acemisi",
+   "Durak çırağı",
+   "Yol bilen",
+   "Kestirmeci",
+   "Trafik kurdu",
+   "Usta şoför",
+   "Boğaz’ın tozu",
+   "Gece kartalı",
+   "Şehrin efendisi",
+   "Asfalt efsanesi",
+   "İstanbul’un ta kendisi"
+  ],
+  "seviye": "Seviye {seviye}",
+  "seviyeAtladi": "Seviye atladın! {seviye}. seviye: {unvan}",
+  "seviyeOdul": "Seviye ödülü: {odul}",
+  "xp": "{xp} / {hedef} XP",
+  "baslik": "Başarımlar",
+  "not": "Hedefe ulaşınca ödülünü al. Her başarımın üç kademesi var.",
+  "al": "ÖDÜLÜ AL",
+  "tamam": "TAMAM",
+  "hazir": "Başarım hazır: {ad} ({kademe})",
+  "alindi": "{ad} ({kademe}) ödülü: {odul}",
+  "basarimlar": {
+   "teslim": {
+    "ad": "Yolun yolcusu",
+    "d": "{hedef} yolcu teslim et"
+   },
+   "taksimetre": {
+    "ad": "Taksimetre şişiren",
+    "d": "{hedef} kez yolu uzatıp taksimetreyi şişir"
+   },
+   "turist": {
+    "ad": "Hoş geldin turist",
+    "d": "{hedef} turisti kazıkla"
+   },
+   "kavga": {
+    "ad": "Mahallenin delikanlısı",
+    "d": "{hedef} kavga kazan"
+   },
+   "savus": {
+    "ad": "Kıvrak",
+    "d": "{hedef} kez tam zamanında savuştur"
+   },
+   "kombo": {
+    "ad": "Seri teslimat",
+    "d": "{hedef}’li kombo yap"
+   },
+   "yildiz": {
+    "ad": "Beş yıldızlı",
+    "d": "{hedef} kez beş yıldız al"
+   },
+   "gun": {
+    "ad": "Mesai bitmez",
+    "d": "{hedef} günü sonuna kadar çıkar"
+   },
+   "acil": {
+    "ad": "Yetiştirici",
+    "d": "{hedef} acil yolcuyu zamanında yetiştir"
+   },
+   "kilPayi": {
+    "ad": "Kıl payı",
+    "d": "Nitroyla {hedef} kez kıl payı geç"
+   },
+   "olay": {
+    "ad": "Neler gördük neler",
+    "d": "{hedef} yolculuk olayı yaşa"
+   },
+   "radar": {
+    "ad": "Flaşlı poz",
+    "d": "Radara {hedef} kez yakalan"
+   },
+   "hapis": {
+    "ad": "Sabıkalı",
+    "d": "{hedef} kez nezarete düş"
+   },
+   "koleksiyon": {
+    "ad": "Koleksiyoncu",
+    "d": "Mağazadan {hedef} eşya al"
+   },
+   "rekor": {
+    "ad": "Günün adamı",
+    "d": "Bir günde ₺{hedef} kazan"
+   }
+  }
+ },
+ "acil": {
+  "_not": "Acil yolcu metinleri. {yolcu} yolcu adı, {hedef} varış, {sabi} yolcunun sürücüye hitabı, {sn} kalan saniye, {ikramiye} ödül.",
+  "etiket": "ACİL",
+  "sebepler": [
+   "{sabi}, uçağım kalkıyor! {hedef}, uçar gibi!",
+   "Nikâhıma geç kalıyorum {sabi}! Gelin bekler mi bilmem.",
+   "Sınava giriyorum, kapıyı kapatırlar! {hedef}, çabuk!",
+   "Maç başlıyor {sabi}, ilk yarıyı kaçırırsam ölürüm!",
+   "Patron toplantıyı benimle başlatacak, {hedef} ama ışık hızında!",
+   "Eşim doğuruyor {sabi}! Bas gaza, bas!",
+   "Annem fırına börek koydu, yanarsa beni yakar! {hedef}!",
+   "Vapuru kaçırırsam bir saat beklerim, {sabi} yetiştir ne olur!",
+   "Mülakatım var, geç kalırsam işi başkası kapar!",
+   "Konser kapısı kapanıyor {sabi}! Bilet cebimde yanıyor!",
+   "Noter kapanıyor, tapu gidiyor {sabi}! {hedef}!",
+   "Dişçi randevum, kaçırırsam üç ay sonraya kalıyor!"
+  ],
+  "bindi": "ACİL YOLCU! {yolcu}: “{sebep}” {sn} saniyede yetiştirirsen ikramiye var.",
+  "yetisti": [
+   "Yetiştirdin! {yolcu} ikramiye bıraktı: +₺{ikramiye}",
+   "Tam zamanında! +₺{ikramiye} ikramiye. {yolcu} el öptü.",
+   "Uçtun reis! {yolcu}: “Allah razı olsun!” +₺{ikramiye}"
+  ],
+  "kacti": [
+   "Süre doldu! {yolcu}: “Bitti, kaçırdım...”",
+   "Geç kaldın. {yolcu} telefona bağırıyor.",
+   "Süre bitti. {yolcu} sana bakmıyor bile."
+  ],
+  "gec": [
+   "Geç geldin ama geldin. {yolcu} ikramiye vermedi.",
+   "{yolcu}: “Neyse, başka sefere...” İkramiye yok."
+  ],
+  "kilPayi": [
+   "Kıl payı!",
+   "Sıyırdın!",
+   "Ucuz atlattın!",
+   "Ayna ayna!"
+  ]
  }
 }
