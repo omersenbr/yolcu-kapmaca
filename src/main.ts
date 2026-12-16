@@ -25,6 +25,9 @@ import { juice, juiceFrame } from './ui/juice';
 import { hudFrame } from './ui/hudplus';
 import { isoCfg } from './render/isoView';
 import * as mp from './net/mp';
+import { fight } from './fight/fight';
+import { openPanel } from './dialog/comic';
+import { LOOK } from './sim/passengers';
 /* ================= GİRİŞ NOKTASI: veri ve görselleri yükle, modülleri başlat, döngüyü çalıştır ================= */
 import './styles/main.css';
 import mapUrl from '/data/harita.json?url';
@@ -86,6 +89,9 @@ export async function boot() {
       mp,
       board,
       juice,
+      fight,
+      openPanel,
+      LOOK,
     };
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(buildMap);
 }

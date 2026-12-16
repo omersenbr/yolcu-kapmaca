@@ -84,11 +84,57 @@ export function sfx(name: string) {
       tone('square', 392, 392, 0.12, 0.05);
       tone('square', 330, 330, 0.18, 0.05, 0.13);
       break;
+    case 'yumruk': // tok vuruş
+      thud(0.5);
+      tone('square', 140, 70, 0.07, 0.05);
+      break;
+    case 'tekme': // ağır vuruş
+      thud(0.75);
+      tone('sawtooth', 110, 45, 0.16, 0.07);
+      break;
+    case 'savus': // çelik çınlaması
+      tone('triangle', 1480, 1180, 0.12, 0.09);
+      tone('square', 2200, 1900, 0.06, 0.04, 0.02);
+      break;
+    case 'blok':
+      thud(0.25);
+      tone('triangle', 520, 420, 0.06, 0.05);
+      break;
     case 'geri': // geri sayım tık
       tone('square', 660, 660, 0.08, 0.06);
       break;
     case 'basla':
       tone('square', 990, 990, 0.25, 0.07);
       break;
+  }
+}
+
+/** mağazadan alınan kornalar (yolcu teslim edince ve mağazada “Dinle”de çalar) */
+export function hornSfx(id: string) {
+  if (muted) return;
+  const sq = (f: number, d: number, at: number, v = 0.05) => tone('square', f, f, d, v, at);
+  switch (id) {
+    case 'dolmus': // iki ton, iki kez
+      [0, 0.36].forEach((t) => {
+        sq(523, 0.15, t);
+        sq(392, 0.17, t + 0.17);
+      });
+      break;
+    case 'dugun': // dıt dıt dıt dıııt
+      [0, 0.14, 0.28].forEach((t) => sq(440, 0.09, t));
+      sq(440, 0.5, 0.44);
+      break;
+    case 'ordek': // vak vak
+      [0, 0.24].forEach((t) => tone('sawtooth', 620, 260, 0.16, 0.06, t));
+      break;
+    case 'tir': // kalın, uzun hava kornası
+      tone('sawtooth', 98, 92, 0.9, 0.08);
+      tone('sawtooth', 147, 140, 0.9, 0.05);
+      break;
+    case 'melodi': // kısa neşeli ezgi
+      [392, 392, 392, 523, 659].forEach((f, i) => sq(f, i < 3 ? 0.1 : 0.22, [0, 0.13, 0.26, 0.4, 0.66][i], 0.045));
+      break;
+    default:
+      sfx('korna');
   }
 }

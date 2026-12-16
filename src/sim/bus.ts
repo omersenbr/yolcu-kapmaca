@@ -33,12 +33,14 @@ export interface Bus {
   scene(name: SceneName, arg?: Ent | Pax | Zone | boolean | number, arg2?: number, arg3?: number): void;
   /** ödül/ceza anı: arayüz damga basar, ekranı sarsar, ses çalar (kind: data/dialoglar.json → juice) */
   juice(kind: string, n?: number): void;
+  /** kalıcı ilerleme sayacı (şoför seviyesi, başarımlar); max: en yüksek değeri tut */
+  stat(name: string, n?: number, max?: boolean): void;
   /** gün bitti */
   end(why: 'time' | 'baglandi' | 'hapis' | 'ruhsat'): void;
 }
 
 const noop = () => {};
-export const bus: Bus = { toast: noop, hud: noop, frame: noop, flash: noop, radio: noop, scene: noop, end: noop, juice: noop };
+export const bus: Bus = { toast: noop, hud: noop, frame: noop, flash: noop, radio: noop, scene: noop, end: noop, juice: noop, stat: noop };
 export function bindBus(impl: Partial<Bus>) {
   Object.assign(bus, impl);
 }

@@ -2,18 +2,17 @@
 import { assetUrl } from '../core/assets';
 import { DLG, MANIFEST } from '../sim/content';
 import { $ } from '../core/dom';
-import { DIFF, G, ORN, TL, UNAME, WPN, setDiff, setG, setOrn, setUname, setWpn, tagLevel } from '../sim/state';
-import { T, esc } from '../sim/util';
+import { DIFF, G, TL, UNAME, setDiff, setG, setUname, tagLevel } from '../sim/state';
+import { T } from '../sim/util';
 import { cam, px } from '../render/view';
 import { hudAd } from '../dialog/ads';
 import { stopTimer } from '../dialog/comic';
-import { wIcon } from '../dialog/portraits';
 import { toast } from './hud';
 import { renderLB } from './leaderboard';
 import { pageTurn } from './pageflip';
 import { newGame, nitro } from '../sim/game';
 import type { ShiftOpts } from '../sim/game';
-import { careerMode, nextShift, openCareer } from './career';
+import { careerMode, claimDailyToast, nextShift, openCareer } from './career';
 import { mpEnabled, mpStart, mpStop, mpUrl, setMp } from '../net/mp';
 import { freeformOn, setFreeform } from '../dialog/voice';
 import { clearLearned, myLearned } from '../sim/learn';
@@ -23,6 +22,8 @@ import { countdown } from './ceremony';
 import { hudReset, initHudPlus, openPause } from './hudplus';
 import { initTutorial, startTutorial, stopTutorial, tutorialReset } from './tutorial';
 import { muted, setMuted } from '../audio/sound';
+import { initShop, paintShop } from './shop';
+import { initMeta, paintBadge, paintMeta } from './meta';
 // </auto-imports>
 /* ================= ANA EKRAN: kapak, profil, rol düğmeleri, alttan açılan sayfalar ================= */
 export function toMenu() {
@@ -31,6 +32,7 @@ export function toMenu() {
   $('nitroBtn').hidden = true;
   $('talkBtn').hidden = true;
   $('taskCard').hidden = true;
+  $('acilBox').hidden = true;
   $('pauseOv').hidden = true;
   stopTutorial();
   $('adbtns').hidden = true;
@@ -52,43 +54,17 @@ export let pendingRole = null;
 export function openSheet(k) {
   document.querySelectorAll<HTMLElement>('#start .sheet').forEach((x) => (x.hidden = x.id !== 'sh-' + k));
   if (k === 'lbs') renderLB($('lb'));
+  if (k === 'shop') {
+    claimDailyToast();
+    paintShop();
+  }
+  if (k === 'meta') paintMeta();
 }
 export function closeSheets() {
   document.querySelectorAll<HTMLElement>('#start .sheet').forEach((x) => (x.hidden = true));
 }
-/* mağaza: araç süsleri ve kavga eşyaları (şimdilik bedava) */
-export function paintGarage() {
-  const O = MANIFEST.items.ornaments;
-  $('garage').innerHTML = DLG.shop.ornaments
-    .map(
-      (i) =>
-        `<button data-o="${i.id}" aria-pressed="${i.id === ORN}">${O[i.id] ? `<img alt="" src="${assetUrl(O[i.id])}" style="width:22px;height:22px;object-fit:contain;vertical-align:-6px"> ` : ''}${esc(i.t)}</button>`,
-    )
-    .join('');
-  $('weapons').innerHTML = DLG.shop.weapons
-    .map(
-      (i) =>
-        `<button data-w="${i.id}" aria-pressed="${i.id === WPN}">${wIcon(i.id)} ${esc(i.t)}${i.bonus ? ` +%${Math.round(i.bonus * 100)}` : ''}</button>`,
-    )
-    .join('');
-  $('weapons')
-    .querySelectorAll('button')
-    .forEach((b) =>
-      b.addEventListener('click', () => {
-        setWpn(b.dataset.w);
-        paintGarage();
-      }),
-    );
-  $('garage')
-    .querySelectorAll('button')
-    .forEach((b) =>
-      b.addEventListener('click', () => {
-        setOrn(b.dataset.o);
-        paintGarage();
-      }),
-    );
-}
 export function paintProfile() {
+  paintBadge();
   $('pName').textContent = UNAME || 'Misafir';
   $('pLvl').textContent = `Tag seviye ${tagLevel() + 1} · ${TL().ad}`;
   const a = MANIFEST.characters.taksici && MANIFEST.characters.taksici.smile;
@@ -132,6 +108,8 @@ export function startRole(r, shift?: ShiftOpts) {
   startTutorial();
 }
 export function initMenu() {
+  initShop();
+  initMeta();
   $('uname').value = UNAME;
   // konuşma ayarları: serbest konuşma
   const TU = DLG.serbestSohbet.ui;
@@ -217,11 +195,6 @@ export function initMenu() {
     nitro();
   });
   $('fuelBtn').addEventListener('click', () => hudAd('fuel'));
-  $('garTitle').textContent = DLG.shop.title;
-  $('garNote').textContent = DLG.shop.note;
-  $('ornTitle').textContent = DLG.shop.ornTitle;
-  $('wpnTitle').textContent = DLG.shop.wpnTitle;
-  paintGarage();
   // menü düğmesi: çay molası (oyun durur; oradan ana menüye dönülür)
   $('menuBtn').addEventListener('click', () => {
     if (G && !G.over) openPause();

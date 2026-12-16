@@ -10,6 +10,10 @@ import { LOOK } from '../sim/passengers';
 import { careerEndScreen } from './career';
 import { mpStop } from '../net/mp';
 import { endReveal } from './ceremony';
+import { piggyBank } from './shop';
+import { track } from './meta';
+import { DLG } from '../sim/content';
+import { T } from '../sim/util';
 // </auto-imports>
 /* ================= GÜN SONU: gazete manşeti, rekor, sıralama ================= */
 export function endGame(why) {
@@ -18,12 +22,17 @@ export function endGame(why) {
   $('nitroBtn').hidden = true;
   $('talkBtn').hidden = true;
   $('taskCard').hidden = true;
+  $('acilBox').hidden = true;
   $('tutor').hidden = true;
   $('adbtns').hidden = true;
   $('adOv').hidden = true;
   if (G.over) return;
   G.over = true;
   $('comic').hidden = true;
+  if (why === 'time') {
+    track('gunBitti');
+    track('rekor', G.money, true);
+  } else if (why === 'hapis') track('hapis');
   if (G.career) return careerEndScreen(why);
   $('again').textContent = 'Tekrar oyna';
   $('swap').textContent = 'Rol değiştir';
@@ -56,6 +65,8 @@ export function endGame(why) {
   $('endWhy').textContent = msg;
   $('endMoney').textContent = tlFmt(final);
   $('endBest').textContent = (final > best ? 'Yeni rekor!' : 'Rekorun: ' + tlFmt(best)) + ` (${DF().label})`;
+  const kumbara = why === 'time' && !G.proto ? piggyBank(final) : 0;
+  if (kumbara) $('endBest').textContent += ' · ' + T(DLG.shop.ui.kumbara, { tutar: kumbara.toLocaleString('tr-TR') });
   const fd = $('founder'),
     rank = final > 0 ? addLB(G.role, final) : 0; // zararlı gün sıralamaya girmez
   if (rank === 1 && final > 0) {

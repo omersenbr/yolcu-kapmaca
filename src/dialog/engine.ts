@@ -9,7 +9,11 @@ import { FN, MN } from '../sim/passengers';
 import type { Pax, Vars } from '../sim/types';
 // </auto-imports>
 /* ================= DİYALOG MOTORU: metinler data/dialoglar.json’dan; sorgu düğümleri, şüphe ================= */
-export const sayL = (line: string[], v?: Vars, btn?: string) => say(T(line[0], v), T(line[1], v), btn);
+/** konuşma satırı [konuşan, söz]; çeşitlemeli ise [[konuşan, söz], ...] içinden biri seçilir */
+export const sayL = (line: any[], v?: Vars, btn?: string) => {
+  const l = Array.isArray(line[0]) ? rnd(line) : line;
+  return say(T(l[0], v), T(l[1], v), btn);
+};
 export function rollEnemyWeapon() {
   let x = Math.random();
   for (const w of DLG.shop.enemyWeapons) {
@@ -91,7 +95,7 @@ export async function interrogate(cfg) {
     const tur = KONUSAN[cfg.react] || 'polis',
       SS = DLG.serbestSohbet,
       E = ECO.serbestSohbet;
-    const o = await ask(who(), (pre ? pre + ' ' : '') + T(Q.q, v), opts, null, DF().timer, { serbest: true });
+    const o = await ask(who(), (pre ? pre + ' ' : '') + T(Array.isArray(Q.q) ? rnd(Q.q) : Q.q, v), opts, null, DF().timer, { serbest: true });
     pre = '';
     if (o.kacamak) {
       kacamak++;

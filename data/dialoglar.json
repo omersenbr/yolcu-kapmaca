@@ -13,6 +13,24 @@
    "bad": [
     "Bana bak, yalan söyleme!",
     "Hiç inandırıcı değil birader."
+   ],
+   "good+": [
+    "Eh, mantıklı.",
+    "Tamam, kabul.",
+    "Hadi hayırlısı.",
+    "Bak bu oldu işte."
+   ],
+   "mid+": [
+    "Bana masal anlatma.",
+    "Dur dur, bir daha anlat.",
+    "Hıh, öyle olsun bakalım.",
+    "Yüzün başka söylüyor, ağzın başka."
+   ],
+   "bad+": [
+    "Kime yutturuyorsun sen bunu?",
+    "Bu numaraları biz yirmi yıl önce yaptık!",
+    "Ağzından çıkanı kulağın duysun!",
+    "Yalan söylerken bari gözüme bakma."
    ]
   },
   "police": {
@@ -28,6 +46,23 @@
    "bad": [
     "Bu ifadeler pek tutmuyor.",
     "Hı hı. Devam edin."
+   ],
+   "good+": [
+    "Kayda geçti.",
+    "Makul.",
+    "Tamam, devam edelim."
+   ],
+   "mid+": [
+    "Bir daha söyleyin.",
+    "Telsizden teyit edeceğim.",
+    "Hmm, not düşüyorum.",
+    "Bunu az önce başka türlü anlatmıştınız."
+   ],
+   "bad+": [
+    "Beni oyalamayın.",
+    "Bu üçüncü farklı hikâye.",
+    "Arkadaşım da duydu bunu, tutanağa geçiyor.",
+    "Bu hikâyeyi bu hafta beşinci kez dinliyorum."
    ]
   },
   "durak": {
@@ -42,6 +77,23 @@
    "bad": [
     "Bizi enayi mi sandın?",
     "Laf kalabalığı yapma!"
+   ],
+   "good+": [
+    "Eh, olabilir.",
+    "Tamam, sakin.",
+    "Neyse, geç bakalım."
+   ],
+   "mid+": [
+    "Durağa sorarız bunu.",
+    "Çaycı da duymamış bunu.",
+    "Hıh, öyle mi?",
+    "Telsizde kimse seni tanımıyor ama."
+   ],
+   "bad+": [
+    "Burası bizim durak, burada yalan sökmez!",
+    "Sen bizi turist mi sandın?",
+    "Telsizden herkese duyuracağım seni!",
+    "Yirmi beş yıldır bu duraktayım, bana yalan söyleme!"
    ]
   },
   "route": {
@@ -56,6 +108,23 @@
    "bad": [
     "Beni enayi mi sandın?",
     "Turist miyim ben?"
+   ],
+   "good+": [
+    "Tamam, sana güveniyorum.",
+    "Eh, sen bilirsin.",
+    "Navigasyon da öyle diyor aslında."
+   ],
+   "mid+": [
+    "Haritaya bakıyorum ama...",
+    "Neden hep sağa dönüyoruz?",
+    "Bu köşeyi geçtik sanki?",
+    "Konumumu açtım, bakıyorum."
+   ],
+   "bad+": [
+    "Aynı camiyi ikinci kez geçtik!",
+    "Taksimetre benden hızlı koşuyor!",
+    "Konumumu anneme gönderdim, haberin olsun.",
+    "Bu yolu haritada bile bulamadım!"
    ]
   },
   "taxiPolice": {
@@ -70,6 +139,20 @@
    "bad": [
     "Bu ifadeler pek tutmuyor.",
     "Hı hı. Devam edin."
+   ],
+   "good+": [
+    "Kayda geçti.",
+    "Makul."
+   ],
+   "mid+": [
+    "Kameralara bakacağız.",
+    "Şahitler başka anlatıyor ama.",
+    "Bir daha anlatın."
+   ],
+   "bad+": [
+    "Kamerada her şey görünüyor.",
+    "Bu ifadeyle hakimin karşısına çıkamazsınız.",
+    "Elinizdeki çizik de mi kendiliğinden oldu?"
    ]
   }
  },
@@ -135,6 +218,11 @@
         "Bana ne mi? Senin yüzünden yevmiyeyi çıkaramıyoruz!"
        ]
       }
+     ],
+     "q+": [
+      "Dur bakalım! Kaldırımdan el kaldırdı, sen de durdun. Taksi misin sen?",
+      "Birader, o yolcu bizim duraktan kaçtı, senin arabaya bindi. Açıkla bakalım.",
+      "Hayırdır? Arkadaki abiyi nereden tanıyorsun?"
      ]
     },
     "isim": {
@@ -154,6 +242,10 @@
         ]
        }
       }
+     ],
+     "q+": [
+      "Akrabansa adını söyle, hemen.",
+      "Peki akrabanın adı ne? Hızlı!"
      ]
     },
     "para": {
@@ -184,6 +276,10 @@
         "Uygulama ha? Tamam, anladık!"
        ]
       }
+     ],
+     "q+": [
+      "Yol arkadaşı... Para veriyor mu sana?",
+      "Hayrına mı taşıyorsun yani? Bu devirde?"
      ]
     },
     "yolcu": {
@@ -218,6 +314,10 @@
         "Sen sus, ona soruyorum!"
        ]
       }
+     ],
+     "q+": [
+      "{Ab}, korkma, sen söyle: bu adamı tanıyor musun?",
+      "{Ab}, bir dakika. Bu senin neyin oluyor?"
      ]
     },
     "telefon": {
@@ -260,6 +360,10 @@
         "Nereye kaçıyorsun! Önünü kestik."
        ]
       }
+     ],
+     "q+": [
+      "Telefonu ver, uygulama açık mı bakacağım.",
+      "Göster telefonunu. Ekranda “yolculuk başladı” yazıyorsa biter bu iş."
      ]
     }
    }
@@ -296,6 +400,10 @@
         "İtiraf ettin! Gel bakalım buraya!"
        ]
       }
+     ],
+     "q+": [
+      "Yolcu {eylem}, gözümüzle gördük. Ne kadar kestin?",
+      "Bak, kamerası olan dükkân var orada. Yolcu {eylem}, değil mi?"
      ]
     },
     "plaka": {
@@ -315,6 +423,10 @@
         "Hah, şimdi de akraban oldu!"
        ]
       }
+     ],
+     "q+": [
+      "Plaka aynı, renk aynı, sen aynısın. Ne diyorsun?",
+      "Telsizde plakanı okudular, yanlış mı okudular?"
      ]
     },
     "nerede": {
@@ -381,6 +493,10 @@
         "Nereye kaçıyorsun! Önünü kestik."
        ]
       }
+     ],
+     "q+": [
+      "Telefonu ver, uygulama açık mı bakacağım.",
+      "Ekranı göster bakalım, bildirim düşüyor mu?"
      ]
     }
    }
@@ -401,7 +517,7 @@
    "homeNote": "Mahallendesin, mahalleli yardıma geldi!",
    "win": [
     "Sen",
-    "Saniyede {hız} vuruşla şansını %{şans}’e çıkardın, çark yeşilde durdu. Dövüşüp sıyrıldın!"
+    "{vurus} vuruş, {savus} savuşturma! Taksicileri savuşturup sıyrıldın!"
    ],
    "loseWithPax": [
     "Yolcu",
@@ -413,15 +529,61 @@
    ],
    "summaryWithPax": [
     "Sen",
-    "Şansın %{şans} idi ama çark kırmızıda durdu, yere serildin. Yolcu gitti, parası da gitti. −₺{kayıp}. Neyse ki araba sağlam."
+    "Kavgayı kaybettin, yere serildin. Yolcu gitti, parası da gitti. −₺{kayıp}. Neyse ki araba sağlam."
    ],
    "summaryNoPax": [
     "Sen",
-    "Şansın %{şans} idi ama çark kırmızıda durdu, yere serildin. Cüzdandan ₺{kayıp} eksildi. Neyse ki araba sağlam."
+    "Kavgayı kaybettin, yere serildin. Cüzdandan ₺{kayıp} eksildi. Neyse ki araba sağlam."
    ],
    "haydar": [
     "Taksici",
     "Haydari geceler, hayırlı geceler!"
+   ],
+   "escape+": [
+    [
+     "Sen",
+     "Gaza bastım, dikiz aynasında el kol sallıyorlardı."
+    ],
+    [
+     "Sen",
+     "Yan sokaktan kıvrıldım, telsizde adımı söylüyorlardı."
+    ]
+   ],
+   "pass+": [
+    [
+     "Taksici",
+     "Tamam tamam, yanlış araç. Ama seni gözüme kestirdim."
+    ],
+    [
+     "Taksici",
+     "Hadi bas git, bugün keyfim yerinde."
+    ]
+   ],
+   "pretext+": [
+    [
+     "Taksici",
+     "Ağzın iyi laf yapıyor ama gözün kaçıyor. Korsancısın sen!"
+    ]
+   ],
+   "loseWithPax+": [
+    [
+     "Yolcu",
+     "Ben bu kavganın içinde yokum! İniyorum, paramı da verin!"
+    ],
+    [
+     "Yolcu",
+     "Kuzen falan değiliz! Ben gidiyorum!"
+    ]
+   ],
+   "loseNoPax+": [
+    [
+     "Taksici",
+     "Bu sokakta bir daha seni görürsek araban ayaklanır!"
+    ],
+    [
+     "Taksici",
+     "Git uygulamana söyle, burası bizim!"
+    ]
    ]
   }
  },
@@ -475,6 +637,10 @@
         "Eşleştiniz demek. Not alıyorum."
        ]
       }
+     ],
+     "q+": [
+      "İyi günler. Ehliyet, ruhsat. Arkadaki kişi kim oluyor?",
+      "Trafik ekipleri, rutin kontrol. Yolcunuzla ne yakınlığınız var?"
      ]
     },
     "isim": {
@@ -494,6 +660,10 @@
         ]
        }
       }
+     ],
+     "q+": [
+      "Adını soyadını söyler misiniz?",
+      "Tam adı ne? Kimlikten bakacağım."
      ]
     },
     "çapraz": {
@@ -575,6 +745,10 @@
         "Ücret alındığını kabul ettiniz."
        ]
       }
+     ],
+     "q+": [
+      "Bu yolculuk için para aldınız mı?",
+      "Ücret konuştunuz mu, nakit mi kart mı?"
      ]
     },
     "tutanak": {
@@ -631,6 +805,10 @@
         "İtiraf ettiniz. Tutanak tutuyorum."
        ]
       }
+     ],
+     "q+": [
+      "Ehliyet ruhsat. Az önce indirdiğiniz kişi kimdi?",
+      "Az önce yolcu {eylemSiz}, kendisiyle yakınlığınız ne?"
      ]
     },
     "nerede": {
@@ -682,6 +860,10 @@
        "d": 0.15,
        "next": "tutanak"
       }
+     ],
+     "q+": [
+      "Telefonunuzu görebilir miyim?",
+      "Telefonunuza bakalım, son bildirim neymiş?"
      ]
     },
     "tutanak": {
@@ -732,6 +914,36 @@
    "final": [
     "{polis}",
     "60 gün trafikten men, araç yediemin otoparkına. Ceza da yazıldı."
+   ],
+   "pass+": [
+    [
+     "{polis}",
+     "Belgeler tamam. Dikkatli gidin."
+    ],
+    [
+     "{polis}",
+     "Tamam, bu seferlik bir şey yok. İyi akşamlar."
+    ]
+   ],
+   "pretextReply+": [
+    [
+     "Sen",
+     "Memur bey, o tespihler annemin hatırası..."
+    ],
+    [
+     "Sen",
+     "Ama dün muayeneden geçti bu araba!"
+    ]
+   ],
+   "final+": [
+    [
+     "{polis}",
+     "Araç çekiciyle otoparka gidiyor. Yolcu da cezasını aldı, dışarıda bekliyor."
+    ],
+    [
+     "{polis}",
+     "İdari para cezası, ehliyete el koyma, araç bağlama. Hayırlı olsun."
+    ]
    ]
   },
   "lawyer": {
@@ -756,7 +968,33 @@
     "{polis}",
     "Avukatınız trafikte kalmış. Kusura bakmayın, işlem devam ediyor."
    ],
-   "feeToast": "Avukat ücreti kesildi: −₺{ücret}"
+   "feeToast": "Avukat ücreti kesildi: −₺{ücret}",
+   "call+": [
+    [
+     "Avukat (telefonda)",
+     "Hiçbir şey imzalama! Hiçbir şey! Şu an duruşmadayım, beni memura ver!"
+    ],
+    [
+     "Avukat (telefonda)",
+     "Müvekkilim yolcuyla nişanlı, nişan yüzüğü de elimde, fotoğrafını atıyorum!"
+    ]
+   ],
+   "success+": [
+    [
+     "{polis}",
+     "Tutanakta usul hatası var. Gidebilirsiniz, ama gözüm üstünüzde."
+    ]
+   ],
+   "fail+": [
+    [
+     "{polis}",
+     "Avukatınızın sesi geldi ama kendisi gelmedi. İşlem devam."
+    ],
+    [
+     "{polis}",
+     "Avukatınız yanlış karakolu aramış. Kusura bakmayın."
+    ]
+   ]
   }
  },
  "sting": {
@@ -779,6 +1017,24 @@
   "runLine": [
    "Yolcu",
    "Kaç bakalım, nereye kadar!"
+  ],
+  "begOk+": [
+   [
+    "Yolcu",
+    "Of... tamam, bu seferlik. Ama ben seni unutmam."
+   ]
+  ],
+  "begNo+": [
+   [
+    "Yolcu",
+    "Ekmek parası mı? Benim ekmeğimi sen yiyorsun!"
+   ]
+  ],
+  "runLine+": [
+   [
+    "Yolcu",
+    "Kaç kaç! Plakan bizim grupta artık!"
+   ]
   ]
  },
  "pickup": {
@@ -867,7 +1123,85 @@
   ],
   "infoEvent": " {etkinlik} kalabalığı, taksi bulmak zor: yüksek fiyata daha kolay razı olur.",
   "fixedYesEvent": "Bu kalabalıkta başka taksi mi bulacağım? Tamam, gidelim.",
-  "lateComplain": "Mecbur kaldım diye kazıkladın! Beyaz Masa’ya yazıyorum."
+  "lateComplain": "Mecbur kaldım diye kazıkladın! Beyaz Masa’ya yazıyorum.",
+  "greet+": [
+   "{Sabi}, müsait misin? {hedefDat} gideceğim.",
+   "Pardon, {hedefDat} gider misin? Kısa ama acil.",
+   "Selam {sabi}, kartla ödesem olur mu? {hedefDat} gidiyorum."
+  ],
+  "excuses+": [
+   {
+    "t": "Kontağı kapattım, yemeğe gidiyorum.",
+    "c": 0.4
+   },
+   {
+    "t": "Benzin ışığı yandı, oraya yetmez.",
+    "c": 0.35
+   },
+   {
+    "t": "POS cihazı çekmiyor, nakit yoksa olmaz.",
+    "c": 0.4
+   },
+   {
+    "t": "Kusura bakma, prostatım var, o trafiğe giremem.",
+    "c": 0.25
+   },
+   {
+    "t": "O sokaklar dar, geçen hafta aynamı kırdım.",
+    "c": 0.3
+   },
+   {
+    "t": "Arkadaş birazdan devralacak, ben paydos ettim.",
+    "c": 0.35
+   },
+   {
+    "t": "Az önce yıkattım, ıslak ayakkabıyla binme.",
+    "c": 0.2
+   },
+   {
+    "t": "Orası başka durağın bölgesi, onlar kızar.",
+    "c": 0.45
+   }
+  ],
+  "fun+": [
+   {
+    "t": "Ben sadece valizli yolcu alıyorum. Valizin var mı?",
+    "c": 0.25,
+    "line": "Valizim yok ama hayallerim büyük. Tamam, yürürüm."
+   },
+   {
+    "t": "Taksimetre güncelleme alıyor, yüzde kaçta bilmiyorum.",
+    "c": 0.3,
+    "line": "Taksimetre de mi güncelleme alıyor? Pes vallahi."
+   },
+   {
+    "t": "Bugün astroloğum kısa yollardan uzak dur dedi.",
+    "c": 0.2,
+    "line": "Burcuna da şikayet ederim seni!"
+   },
+   {
+    "t": "Bu araba yokuş inmeyi sevmiyor, darılıyor.",
+    "c": 0.2,
+    "line": "Araba da mı nazlı? Peki, ben otobüse binerim."
+   },
+   {
+    "t": "Ben aslında taksici değilim, arabayı park ediyordum.",
+    "c": 0.25,
+    "line": "Tepede ışık yanıyor ama. Neyse, anladım."
+   }
+  ],
+  "noComplaint+": [
+   "Bu şehirde yürümek taksi beklemekten hızlı zaten.",
+   "Kısa mesafe de para {sabi}! Neyse...",
+   "Tamam, yeğenim uygulamadan çağırır.",
+   "Bir dahakine valizle geleyim, belki o zaman alırsın."
+  ],
+  "complaint+": [
+   "Şikayet sitesine yazıyorum, başlığı da hazır: “Kısa mesafe beyefendisi”!",
+   "Plakanı not ettim, CİMER’e kadar giderim!",
+   "Hikâyeye attım, takipçilerim plakanı ezberledi bile.",
+   "Taksiciler Odası’nı arıyorum, numarası kayıtlı bende!"
+  ]
  },
  "tourist": {
   "caption": "{semt}, elinde haritayla bekleyen bir turist.",
@@ -944,7 +1278,42 @@
    "Polis",
    "Görüntüler üzerine soruşturma başlatıldı. Fahiş ücret ve dolandırıcılık: ruhsatınız iptal, aracınız bağlandı."
   ],
-  "infoEvent": " {etkinlik} kalabalığı, taksi bulmak zor."
+  "infoEvent": " {etkinlik} kalabalığı, taksi bulmak zor.",
+  "greet+": [
+   "Hello! {hedef}, please? Taksimetre... open?",
+   "Merhaba! {hedef}! Not long way please, I have Google Maps.",
+   "Taksi! {hedef}? Card okay? Kart?"
+  ],
+  "scams+": [
+   {
+    "t": "Taksimetre turist modunda, dolar gösteriyor.",
+    "mult": 5,
+    "acc": 0.35,
+    "no": "Tourist mode? Taksimetrede böyle düğme yok, my friend!"
+   },
+   {
+    "t": "Kişi başı fiyat. Üç kişi, üç fiyat.",
+    "mult": 3,
+    "acc": 0.45,
+    "no": "Per person? This is taxi, not bus!"
+   },
+   {
+    "t": "Otoyol, köprü, tünel... hepsi ayrı para.",
+    "mult": 4,
+    "acc": 0.4,
+    "no": "So many money... ben vapur binmek, bye!"
+   },
+   {
+    "t": "Ben rehberim de aynı zamanda, rehberlik dahil.",
+    "mult": 6,
+    "acc": 0.3,
+    "no": "Rehber? You only say “trafik, trafik”!"
+   }
+  ],
+  "scamYes+": [
+   "Okay... İstanbul memories. Expensive memories.",
+   "Fine. Ama ben yorum yazmak, beş yıldız değil."
+  ]
  },
  "turf": {
   "speaker": "Durakçı",
@@ -977,6 +1346,11 @@
       "t": "Kusura bakma, yolcuyu size bırakayım.",
       "end": "yield"
      }
+    ],
+    "q+": [
+     "Kardeşim, burası durak! Sırayı bekleyen üç araç var, görmüyor musun?",
+     "Hop! Bu yolcu bizim duraktan, sen nereden çıktın?",
+     "Yeni misin sen? Bu durağın yolcusunu kapmak ne demek?"
     ]
    },
    "arama": {
@@ -1030,6 +1404,10 @@
        "Arama kaydı mı yer kaplıyor? Bizi enayi mi sandın?"
       ]
      }
+    ],
+    "q+": [
+     "Telefonla çağırdıysa göster, arama kaydı orada.",
+     "Seni aradı mı? Hadi aç telefonu, görelim."
     ]
    },
    "yeni": {
@@ -1071,6 +1449,10 @@
        "Büyüğünü hatırlamıyorsun ha? Gel buraya!"
       ]
      }
+    ],
+    "q+": [
+     "Seni kim yetiştirdi, ustan kim?",
+     "Hangi duraktansın? Telsiz kanalın kaç?"
     ]
    }
   },
@@ -1093,7 +1475,7 @@
    ],
    "win": [
     "Sen",
-    "Saniyede {hız} vuruşla şansın %{şans} oldu, çark yeşilde durdu. Durakçıları savuşturdun, yolcu hâlâ seninle!"
+    "{vurus} vuruş, {savus} savuşturma! Durakçıları savuşturdun, yolcu hâlâ seninle!"
    ],
    "lose": [
     "Durakçı",
@@ -1101,11 +1483,45 @@
    ],
    "loseSummary": [
     "Sen",
-    "Şansın %{şans} idi ama çark kırmızıda durdu. Hem dayak yedin hem yolcu gitti. −₺150"
+    "Kavgayı kaybettin. Hem dayak yedin hem yolcu gitti. −₺150"
    ],
    "haydar": [
     "Durakçı",
     "Haydari geceler, hayırlı geceler!"
+   ],
+   "yield+": [
+    [
+     "Durakçı",
+     "Akıllı çocuksun. Gel bir çay iç, sonra sıraya geç."
+    ]
+   ],
+   "pass+": [
+    [
+     "Durakçı",
+     "Yüzün tanıdık geldi, bu seferlik. Bir daha olmasın."
+    ]
+   ],
+   "takePax+": [
+    [
+     "Durakçı",
+     "{Ab}, sen bizim arabaya buyur, taksimetre açık, ikram da var."
+    ],
+    [
+     "Durakçı",
+     "Yolcuyu bırak, kendin git. Burada kural belli."
+    ]
+   ],
+   "takeNoPax+": [
+    [
+     "Durakçı",
+     "Hadi yolun açık olsun. Bu taraftan da geçme."
+    ]
+   ],
+   "lose+": [
+    [
+     "Durakçı",
+     "Çay ocağına kadar sesimiz geliyordu, yine de bilmedin!"
+    ]
    ]
   }
  },
@@ -1135,6 +1551,11 @@
       "t": "Haklısın {ab}, normal ücreti ver yeter.",
       "end": "discount"
      }
+    ],
+    "q+": [
+     "Abi buradan mı gidilir? Harita başka yol gösteriyor!",
+     "Bir dakika, biz bu sokaktan az önce geçmedik mi?",
+     "Neden bu taraftan geldik? Navigasyonda yirmi dakika yazıyordu!"
     ]
    },
    "kaza": {
@@ -1157,6 +1578,10 @@
       "d": 0.35,
       "next": "taksimetre"
      }
+    ],
+    "q+": [
+     "Kaza mı? Hangi kaza? Ben görmedim.",
+     "Kaza nerede oldu? Haritada kırmızı bir şey yok."
     ]
    },
    "navi": {
@@ -1188,6 +1613,10 @@
       "d": 0.2,
       "next": "taksimetre"
      }
+    ],
+    "q+": [
+     "Navigasyonu açsana o zaman.",
+     "Telefonda haritayı aç, bakalım."
     ]
    },
    "kestirme": {
@@ -1209,6 +1638,10 @@
        "Dalga mı geçiyorsun benimle!"
       ]
      }
+    ],
+    "q+": [
+     "Kestirme mi? Taksimetre ₺{taksimetre} olmuş ama!",
+     "Bu kestirmeyse uzun yol neymiş? ₺{taksimetre}!"
     ]
    },
    "taksimetre": {
@@ -1230,6 +1663,10 @@
        "Dalga mı geçiyorsun benimle!"
       ]
      }
+    ],
+    "q+": [
+     "Taksimetre ₺{taksimetre}, bu nasıl iş?",
+     "₺{taksimetre} mi? Ben bu parayla hafta sonu tatile giderim!"
     ]
    }
   },
@@ -1250,6 +1687,32 @@
    "police": [
     "Polis",
     "Yolu uzatmaktan şikayet var. Ceza kesildi."
+   ],
+   "discount+": [
+    [
+     "{yolcu}",
+     "Eh, insaflı adammışsın. Sağ ol."
+    ]
+   ],
+   "pass+": [
+    [
+     "{yolcu}",
+     "Neyse, uzatmayacağım. Al paranı."
+    ],
+    [
+     "{yolcu}",
+     "Tamam ama bir dahakine navigasyon açık gidelim."
+    ]
+   ],
+   "fail+": [
+    [
+     "{yolcu}",
+     "₺{normal} veriyorum, gerisini Beyaz Masa’ya anlat!"
+    ],
+    [
+     "{yolcu}",
+     "Normal ücret ₺{normal}. Fazlasını şikayet sitesinde konuşuruz!"
+    ]
    ]
   }
  },
@@ -1508,7 +1971,7 @@
   "fightNoteHelp": "Meslektaşın da yanında!",
   "lost": [
    "Sen",
-   "Şansın %{şans} idi ama çark kırmızıda durdu. Şüpheli sıyrılıp kaçtı."
+   "Yere düştün, şüpheli sıyrılıp kaçtı."
   ],
   "won": [
    "Sen",
@@ -1521,6 +1984,230 @@
   "paxJoins": [
    "{yolcu}",
    "Tamam tamam, sizinle geliyorum..."
+  ],
+  "helpLine+": [
+   [
+    "Meslektaş",
+    "Gel kardeşim, gel! Bu üç gündür bizim duraktan yolcu kapıyor."
+   ]
+  ],
+  "letReal+": [
+   [
+    "Tag’ci",
+    "Abi helal olsun, bir dahakine sizin duraktan geçmem."
+   ]
+  ],
+  "letInnocent+": [
+   [
+    "Tag’ci",
+    "Abi ben de az kalsın sizin durağa yazılacaktım, iyi ki yazılmamışım."
+   ]
+  ],
+  "talkYes+": [
+   [
+    "{yolcu}",
+    "Peki, taksiyle gideyim. Ama taksimetre açık olsun!"
+   ]
+  ],
+  "talkNoReal+": [
+   [
+    "{yolcu}",
+    "Taksi çağırdım gelmedi, bunu çağırdım geldi. Hangisine bineyim?"
+   ]
+  ],
+  "talkNoInnocent+": [
+   [
+    "{yolcu}",
+    "Bu benim eniştem! Fotoğraflarımız var, açayım mı Instagram’ı?"
+   ]
+  ],
+  "innocentHit+": [
+   [
+    "{kurban}",
+    "Ben kuzenimi düğüne götürüyordum! Düğün de karakolda olacak artık!"
+   ]
+  ],
+  "paxJoins+": [
+   [
+    "{yolcu}",
+    "Tamam, kavga etmeyin. Ben sizinle geliyorum, yeter ki bağırmayın."
+   ]
+  ],
+  "pool+": [
+   {
+    "t": "Yolcu niye ön koltukta?",
+    "need": "pax",
+    "real": [
+     {
+      "p": 0.5,
+      "lines": [
+       [
+        "Tag’ci",
+        "Arkada... şey, arkada bebek koltuğu var abi."
+       ],
+       [
+        "{yolcu}",
+        "Ne bebek koltuğu? Sen bana öne otur demedin mi?"
+       ]
+      ],
+      "d": 0.4
+     },
+     {
+      "lines": [
+       [
+        "Tag’ci",
+        "Midesi bulanıyor abi, önde rahat ediyor."
+       ]
+      ],
+      "d": 0.05
+     }
+    ],
+    "innocent": {
+     "lines": [
+      [
+       "{yolcu}",
+       "Kardeşim o benim, arkada kim oturur?"
+      ]
+     ],
+     "d": -0.25
+    }
+   },
+   {
+    "t": "Yolcuya sor: “Nakit mi ödüyorsun?”",
+    "need": "pax",
+    "real": [
+     {
+      "p": 0.55,
+      "lines": [
+       [
+        "{yolcu}",
+        "Kartla ödeyecektim ama nakit istedi, uygulamadan iptal et dedi."
+       ]
+      ],
+      "d": 0.45
+     },
+     {
+      "lines": [
+       [
+        "{yolcu}",
+        "Para mı? Ne parası, akrabayız diyorum."
+       ]
+      ],
+      "d": -0.05
+     }
+    ],
+    "innocent": {
+     "lines": [
+      [
+       "{yolcu}",
+       "Kendi kuzenime para mı vereceğim abi?"
+      ]
+     ],
+     "d": -0.3
+    }
+   },
+   {
+    "t": "Arabanın fotoğrafını çek, gruba atacağım.",
+    "need": "any",
+    "real": [
+     {
+      "p": 0.5,
+      "lines": [
+       [
+        "Tag’ci",
+        "Abi dur, çekme! Şey... arabam fotojenik değil."
+       ]
+      ],
+      "d": 0.35
+     },
+     {
+      "lines": [
+       [
+        "Tag’ci",
+        "Çek abi, çek. Bir de selfie çekelim istersen."
+       ]
+      ],
+      "d": -0.05
+     }
+    ],
+    "innocent": {
+     "lines": [
+      [
+       "Tag’ci",
+       "Çek abi, aile grubuna da atarım, annem sever."
+      ]
+     ],
+     "d": -0.25
+    }
+   },
+   {
+    "t": "Bagajı aç bakayım.",
+    "need": "any",
+    "real": [
+     {
+      "p": 0.45,
+      "lines": [
+       [
+        "Bagaj",
+        "İçinden yedek telefon şarjları, su şişeleri ve “Hoş geldiniz” yazılı nane şekerleri çıktı."
+       ]
+      ],
+      "d": 0.45
+     },
+     {
+      "lines": [
+       [
+        "Bagaj",
+        "Stepne, kriko, bir de yarım çuval patates."
+       ]
+      ],
+      "d": -0.05
+     }
+    ],
+    "innocent": {
+     "lines": [
+      [
+       "Bagaj",
+       "Çocuk arabası, bebek bezi ve bir kutu baklava."
+      ]
+     ],
+     "d": -0.3
+    }
+   },
+   {
+    "t": "Telefona “Yolculuk tamamlandı” bildirimi düştü, gördüm!",
+    "need": "any",
+    "real": [
+     {
+      "p": 0.5,
+      "lines": [
+       [
+        "Tag’ci",
+        "O... şey, o kargo uygulaması abi. Kargom teslim edildi."
+       ]
+      ],
+      "d": 0.35
+     },
+     {
+      "lines": [
+       [
+        "Tag’ci",
+        "Spor uygulaması abi, on bin adımı tamamladım."
+       ]
+      ],
+      "d": 0
+     }
+    ],
+    "innocent": {
+     "lines": [
+      [
+       "Tag’ci",
+       "Al bak, yemek siparişi. Lahmacun geliyor."
+      ]
+     ],
+     "d": -0.25
+    }
+   }
   ]
  },
  "taxiPolice": {
@@ -1549,6 +2236,10 @@
       "d": 0.1,
       "next": "eller"
      }
+    ],
+    "q+": [
+     "{kavgaYeri} tarafında arbede olmuş. Sizi gördük diyorlar.",
+     "Az önce {kavgaYeri} civarında yumruk sallayan taksici siz misiniz?"
     ]
    },
    "sarılma": {
@@ -1620,6 +2311,10 @@
        "Görürüz. Siz de bizimle geliyorsunuz."
       ]
      }
+    ],
+    "q+": [
+     "Ellerinizdeki kızarıklık ne?",
+     "Gömleğiniz niye yırtık peki?"
     ]
    }
   },
@@ -1636,6 +2331,22 @@
    "final": [
     "{polis}",
     "Darp ve kamu düzenini bozmaktan nezarete. Gerisini hakim bey bilir."
+   ],
+   "pass+": [
+    [
+     "{polis}",
+     "Kamera kaydı bulanık çıktı. Bu seferlik gidin."
+    ],
+    [
+     "{polis}",
+     "Karşı taraf şikayetçi olmadı. Ama bir dahakine kavga değil, şikayet edin."
+    ]
+   ],
+   "final+": [
+    [
+     "{polis}",
+     "Nezarete. Telefonunuzu ve tespihinizi bırakın."
+    ]
    ]
   },
   "torpil": {
@@ -1664,7 +2375,38 @@
     "{polis}",
     "Kim olursan ol, tutanak tutanaktır."
    ],
-   "debt": "{torpil} bu iyiliği unutmayacak: sonraki 2 yolcunun yarısı onun."
+   "debt": "{torpil} bu iyiliği unutmayacak: sonraki 2 yolcunun yarısı onun.",
+   "patrons+": [
+    "Odada nöbetçi eniştem",
+    "Mahallenin muhtarı Cemil Abi",
+    "Dayımın bacanağı"
+   ],
+   "call+": [
+    [
+     "Telefondaki ses",
+     "Evladım, ben {torpil}. O çocuk bizim çocuk, damarlarında taksimetre akar."
+    ],
+    [
+     "Telefondaki ses",
+     "Alo? Alo? Ben {torpil}... çekmiyor burası... o bizim oğlan diyorum!"
+    ]
+   ],
+   "success+": [
+    [
+     "{polis}",
+     "Peki efendim, bir yanlış anlaşılma olmuş. Gidebilirsiniz."
+    ]
+   ],
+   "fail+": [
+    [
+     "{polis}",
+     "{torpil} kim? Bizim amirin tanıdığı yok öyle biri."
+    ],
+    [
+     "{polis}",
+     "Telefonu kapatın lütfen, burası karakol, akraba buluşması değil."
+    ]
+   ]
   }
  },
  "ads": {
@@ -1796,9 +2538,9 @@
  },
  "shop": {
   "title": "Mağaza",
-  "note": "Prototipte hepsi bedava; ileride mağazada satılacak.",
+  "note": "Kasandaki ₺ ve turistlerden kazandığın $ ile alınır. Hızlı günün kârının bir kısmı da kasana kumbara olarak düşer.",
   "ornTitle": "Araç süsleri",
-  "wpnTitle": "Kavga eşyaları (kazanma şansına eklenir)",
+  "wpnTitle": "Kavga eşyaları (dövüşte hasar ve özel hamle)",
   "weapons": [
    {
     "id": "none",
@@ -1931,7 +2673,88 @@
     "p": 0.2
    }
   ],
-  "enemyLine": "Rakibin elinde: {eşya} (−%{ceza})"
+  "enemyLine": "Rakibin elinde: {eşya} (−%{ceza})",
+  "ui": {
+   "kasa": "Kasa",
+   "dolar": "Dolar",
+   "sekmeler": {
+    "firsat": "Fırsat",
+    "sus": "Süsler",
+    "kavga": "Kavga",
+    "korna": "Korna"
+   },
+   "al": "AL",
+   "tak": "TAK",
+   "takili": "TAKILI",
+   "dinle": "Dinle",
+   "yetmez": "Para yetmiyor",
+   "nadirlik": {
+    "siradan": "Sıradan",
+    "nadir": "Nadir",
+    "efsane": "Efsane"
+   },
+   "aldin": "{esya} senin! Hayırlı olsun, {sabi}... yani reis.",
+   "aldinListe": [
+    "{esya} senin! Hayırlı olsun reis.",
+    "{esya} alındı. Mahallede konuşulur.",
+    "{esya} geldi. Kasaya dua et.",
+    "{esya} takıldı mı? Takılmadıysa tak!"
+   ],
+   "yetmezListe": [
+    "Kasada o kadar yok reis.",
+    "Kart çekmiyor, bozuk da yok.",
+    "Dolar lazım, dolar! Turist bul."
+   ],
+   "sandikBaslik": "Günün sandığı",
+   "sandikAc": "AÇ",
+   "sandikYarin": "Yarın yine gel",
+   "sandikNot": "Her gün bir sandık bedava.",
+   "sandikTL": "Sandıktan ₺{tutar} çıktı!",
+   "sandikUSD": "Sandıktan ${tutar} çıktı! Turist parası.",
+   "sandikEsya": "Sandıktan {esya} çıktı!",
+   "firsatBaslik": "Günün fırsatı",
+   "firsatNot": "%{indirim} indirim, gece yarısına kadar.",
+   "firsatYok": "Bugünlük fırsat kalmadı, hepsi sende.",
+   "kurBaslik": "Döviz bürosu",
+   "kurNot": "1 $ = ₺{kur} (alış)",
+   "kurAl": "{usd} $ al",
+   "kurSat": "{usd} $ boz",
+   "kumbara": "Kumbaraya +₺{tutar} (kariyer kasası)",
+   "koleksiyon": "Koleksiyon: {sahip}/{toplam}"
+  },
+  "horns": [
+   {
+    "id": "standart",
+    "t": "Fabrika kornası",
+    "d": "Bip bip. Sıradan ama dürüst."
+   },
+   {
+    "id": "dolmus",
+    "t": "Dolmuş kornası",
+    "d": "İki ton: “Var mı inen?”"
+   },
+   {
+    "id": "dugun",
+    "t": "Düğün konvoyu",
+    "d": "Dıt dıt dıt dıııt! Gelin arabası arkada."
+   },
+   {
+    "id": "ordek",
+    "t": "Ördek kornası",
+    "d": "Vak vak. Kimse ciddiye almaz."
+   },
+   {
+    "id": "tir",
+    "t": "TIR havası",
+    "d": "Boğaz Köprüsü titrer."
+   },
+   {
+    "id": "melodi",
+    "t": "Melodili korna",
+    "d": "Kırk yıllık taksicinin gururu."
+   }
+  ],
+  "hornTitle": "Kornalar (yolcu teslim edince çalar)"
  },
  "tagLevels": {
   "intro": "Aracın: {arac} · Seviye {seviye}",
@@ -2164,7 +2987,8 @@
   "eskiTaksi": "Eski taksi",
   "yeniTaksi": "Yeni taksi",
   "senin": "SENİN",
-  "pahali": "Kasa yetmez"
+  "pahali": "Kasa yetmez",
+  "olayMasraf": "(−₺{masraf} masraf)"
  },
  "yolculukOlaylari": [
   {
@@ -3269,6 +4093,16 @@
    "kenar": [
     "Ne diyorsun evladım, duymadım.",
     "Öyle öyle."
+   ],
+   "genel+": [
+    "Ne diyeyim, hayat işte.",
+    "Haklısın da kime anlatacaksın.",
+    "Öyle öyle, bu şehir böyle.",
+    "Vay be, ilk defa duyuyorum."
+   ],
+   "kenar+": [
+    "Bizim zamanımızda böyle değildi.",
+    "Allah sonumuzu hayır etsin."
    ]
   },
   "kufur": {
@@ -3318,7 +4152,153 @@
    "profilKopyalandi": "Kopyalandı. Claude’a yapıştır, oyuna eklesin.",
    "profilSil": "Hepsini sil",
    "profilSilOnay": "Öğrettiğin bütün cevaplar silinsin mi?"
-  }
+  },
+  "konular+": [
+   {
+    "id": "tagTaksi",
+    "anahtar": [
+     "tag",
+     "uygulama",
+     "korsan",
+     "taksici kavga",
+     "uber",
+     "korsan taksi"
+    ],
+    "puan": 0.05,
+    "cevap": {
+     "genel": [
+      "Ben ikisine de biniyorum, hangisi önce gelirse.",
+      "Geçen gün taksiciler bir Tag’i sıkıştırdı, yolcu arada kaldı. Film gibiydi.",
+      "Uygulamada fiyat iki katına çıkınca taksiye döndüm, sonra o da gitmedi, yürüdüm."
+     ],
+     "turist": [
+      "Tag? Taxi? I don't understand the war, but very dramatic!",
+      "In my country, also taxi angry with apps. Same same."
+     ],
+     "ogrenci": [
+      "Abi Tag’de indirim kodu var ama hep iptal ediyorlar.",
+      "Biz yurttan dörder kişi bölüşüyoruz, kimse bilmesin."
+     ],
+     "kenar": [
+      "Bizim oralara ikisi de gelmez evladım, ben şanslıyım bugün."
+     ]
+    }
+   },
+   {
+    "id": "plaka",
+    "anahtar": [
+     "plaka",
+     "plaka fiyatı",
+     "taksi plakası",
+     "ticari plaka"
+    ],
+    "puan": 0.1,
+    "cevap": {
+     "genel": [
+      "Plaka mı? Duydum ki bir plaka iki daire ediyormuş.",
+      "Plaka alsam emekli olurum herhalde, değil mi?",
+      "Bu fiyata plaka değil altın külçe."
+     ],
+     "turist": [
+      "License plate is so expensive? Like a house? Crazy!"
+     ],
+     "zengin": [
+      "Ben de yatırım için düşünmüştüm, borsa daha az stresli."
+     ]
+    }
+   },
+   {
+    "id": "zam",
+    "anahtar": [
+     "zam",
+     "enflasyon",
+     "benzin",
+     "mazot",
+     "kira",
+     "hayat pahalı",
+     "maaş"
+    ],
+    "puan": 0.1,
+    "cevap": {
+     "genel": [
+      "Benzine yine zam gelmiş, sizin işiniz de zor.",
+      "Maaş yatıyor, kira çıkıyor, aradaki üç saniye benim.",
+      "Her şeye zam, bir sabır kaldı zamsız."
+     ],
+     "turist": [
+      "Prices change every week here? Wow.",
+      "My hotel... price changed in one night!"
+     ],
+     "ogrenci": [
+      "Burs yetmiyor abi, bu yolculuk benim haftalık bütçem."
+     ],
+     "kenar": [
+      "Pazara gittim, domatese bakıp geri döndüm."
+     ]
+    }
+   },
+   {
+    "id": "kisaMesafe",
+    "anahtar": [
+     "kısa mesafe",
+     "yakın",
+     "hemen şurası",
+     "yürüme mesafesi"
+    ],
+    "puan": -0.05,
+    "cevap": {
+     "genel": [
+      "Kısa ama ayaklarım su topladı, kusura bakma.",
+      "Biliyorum yakın, ama üç taksi beni almadı zaten.",
+      "Kısa mesafe deyince taksiciler kaçıyor, sen iyisin."
+     ],
+     "turist": [
+      "Short way, yes, but Google says forty minutes walk!"
+     ]
+    }
+   },
+   {
+    "id": "deprem",
+    "anahtar": [
+     "deprem",
+     "sallandı",
+     "fay",
+     "bina"
+    ],
+    "puan": 0.05,
+    "cevap": {
+     "genel": [
+      "Geçen gece bir sallandı, hâlâ kendime gelemedim.",
+      "Bina eski, her gün dua ediyorum.",
+      "Çantamı hazırladım, kapının yanında duruyor."
+     ],
+     "turist": [
+      "Earthquake? Oh no, I don't like this topic!"
+     ]
+    }
+   },
+   {
+    "id": "yolCalismasi",
+    "anahtar": [
+     "yol çalışması",
+     "kazı",
+     "asfalt",
+     "metro inşaatı",
+     "yol kapalı"
+    ],
+    "puan": 0.05,
+    "cevap": {
+     "genel": [
+      "Bu yolu üç yıldır kazıyorlar, ne çıkacak merak ediyorum.",
+      "Metro yapıyorlarmış, ben emekli olunca açılır.",
+      "Geçen hafta asfaltladılar, bu hafta kazıyorlar."
+     ],
+     "turist": [
+      "Everywhere construction! İstanbul is building forever?"
+     ]
+    }
+   }
+  ]
  },
  "gorunum": {
   "baslik": "Görünüm",
@@ -3338,6 +4318,10 @@
     "YAĞ GİBİ!",
     "BİR SONRAKİNE!",
     "KAPIDAN KAPIYA!"
+   ],
+   "metin+": [
+    "Tıkır tıkır!",
+    "Bereketli yolculuk!"
    ]
   },
   "sisti": {
@@ -3346,6 +4330,10 @@
     "TAKSİMETRE ŞAHA KALKTI!",
     "YOLU UZATTIN, KESEYİ DOLDURDUN!",
     "BOĞAZ TURU DAHİL!"
+   ],
+   "metin+": [
+    "Yolcu kaçtı!",
+    "Bekleyen bekledi, gitti."
    ]
   },
   "kazik": {
@@ -3354,6 +4342,10 @@
     "KAZIK ATILDI!",
     "WELCOME TO İSTANBUL!",
     "TURİST TARİFESİ!"
+   ],
+   "metin+": [
+    "Taksimetre uçtu!",
+    "Hesap kabardı!"
    ]
   },
   "teslimTag": {
@@ -3363,6 +4355,10 @@
     "TERTEMİZ İŞ!",
     "BEŞ YILDIZLIK!",
     "DURAKÇILARIN HABERİ YOK!"
+   ],
+   "metin+": [
+    "Beş yıldız kokuyor!",
+    "Sessiz sedasız!"
    ]
   },
   "goruldun": {
@@ -3371,6 +4367,10 @@
     "GÖRÜLDÜN!",
     "DURAK UYANDI!",
     "BAS GAZA!"
+   ],
+   "metin+": [
+    "Telsize düştün!",
+    "Durak seni gördü!"
    ]
   },
   "sikayet": {
@@ -3379,6 +4379,10 @@
     "ŞİKAYET!",
     "ZABITAYA YAZILDIN!",
     "BİR YILDIZ!"
+   ],
+   "metin+": [
+    "Beyaz Masa’ya gitti!",
+    "Şikayet sitesinde manşet!"
    ]
   },
   "radar": {
@@ -3387,6 +4391,10 @@
     "FLAŞ!",
     "CEZA YAZILDI!",
     "GÜLÜMSE, ÇEKİLDİN!"
+   ],
+   "metin+": [
+    "Flaş patladı!",
+    "Gülümse, çekildin!"
    ]
   },
   "ceza": {
@@ -3422,6 +4430,10 @@
     "HAYDARİ!",
     "YERE SERDİN!",
     "PATAKLADIN!"
+   ],
+   "metin+": [
+    "Tespih sallanıyor!",
+    "Kral sensin!"
    ]
   },
   "kavgaKaybetti": {
@@ -3429,6 +4441,9 @@
    "metin": [
     "NAKAVT!",
     "DAYAĞI YEDİN!"
+   ],
+   "metin+": [
+    "Yere kapaklandın!"
    ]
   },
   "para": {
@@ -3441,6 +4456,10 @@
     "SIYRILDIN!",
     "TOZ OL!",
     "DURAKÇILAR TOZ YUTTU!"
+   ],
+   "metin+": [
+    "Toz duman!",
+    "Arkanda kaldılar!"
    ]
   },
   "yuttular": {
@@ -3456,6 +4475,24 @@
    "metin": [
     "PAÇAYI KURTARDIN!",
     "İYİ ÇALIŞMALAR AMİRİM!"
+   ],
+   "metin+": [
+    "Kıl payı!"
+   ]
+  },
+  "acil": {
+   "iyi": true,
+   "metin": [
+    "Yetiştirdin!",
+    "Dakik!",
+    "Uçtun!"
+   ]
+  },
+  "acilKacti": {
+   "iyi": false,
+   "metin": [
+    "Kaçırdı!",
+    "Geç kaldın!"
    ]
   }
  },
@@ -3589,5 +4626,1180 @@
   "_not": "Yolcunun sürücüye hitabı ({sabi}, {Sabi}). {ab} ise sürücünün yolcuya hitabı (yolcunun cinsiyetinden).",
   "sabi": "abi",
   "Sabi": "Abi"
+ },
+ "late+": [
+  "Kafadan hesap mı yapıyorsun?",
+  "O kadar düşündüysen yalandır.",
+  "Cevap yolda mı, trafiğe mi takıldı?",
+  "Bu kadar beklettiğine göre iyi bir hikâye bu."
+ ],
+ "timeout+": [
+  "Dilini kedi mi yedi?",
+  "Cevap yok, not aldım.",
+  "Hadi, bekliyoruz!",
+  "Sessizlik de bir cevap, ama kötü bir cevap."
+ ],
+ "pretexts+": [
+  "Plaka lambası yanmıyor, gece görünmüyorsunuz.",
+  "Egzoz muayenesinin süresi geçmiş, araç duman atıyor.",
+  "Torpidodan ruhsat yerine pilav tarifi çıktı. Ruhsat nerede?",
+  "Arkadaki yolcu kemer takmamış.",
+  "Arka camdaki “Kader” yazısı görüşü kapatıyor.",
+  "Kornanın sesi yönetmeliğin üstünde, bu korna değil düğün davulu.",
+  "Dikiz aynasındaki tespihler görüşü kapatıyor, otuz üç tane saydım."
+ ],
+ "yolculukOlaylari+": [
+  {
+   "id": "kartPos",
+   "rol": "taxi",
+   "agirlik": 1,
+   "soru": "{Sabi}, kartla ödeyeceğim, POS var değil mi?",
+   "secenekler": [
+    {
+     "t": "Var tabii, buyur",
+     "bahsis": 0,
+     "puan": 0.5,
+     "cevap": "Oh, bu şehirde bir ilk. Teşekkürler!"
+    },
+    {
+     "t": "Bozuk, ATM’de duralım",
+     "bahsis": 0,
+     "puan": -0.5,
+     "cevap": "Hep aynı bozuk POS... Neyse, duralım."
+    },
+    {
+     "t": "Kartla olursa yüzde on fazla",
+     "bahsis": 60,
+     "puan": -0.8,
+     "cevap": "Bu ne biçim iş! Tamam, veriyorum ama yazacağım bunu."
+    }
+   ],
+   "turist": {
+    "soru": "Card, okay? Visa? I have no lira, only card.",
+    "cevap": [
+     "Perfect! Türkiye very modern!",
+     "ATM? Okay okay... my bank, big commission.",
+     "Ten percent more? Hmm. Okay, but I write review."
+    ]
+   }
+  },
+  {
+   "id": "navigasyon",
+   "rol": "taxi",
+   "agirlik": 1,
+   "soru": "{Sabi}, navigasyonu açar mısın? Yolu biliyor musun emin olayım.",
+   "secenekler": [
+    {
+     "t": "Açtım, sesi de açık",
+     "bahsis": 0,
+     "puan": 0.4,
+     "cevap": "Süper, içim rahatladı."
+    },
+    {
+     "t": "Ben bu şehrin navigasyonuyum",
+     "bahsis": 0,
+     "puan": -0.1,
+     "cevap": "Peki usta, sana güveniyorum... galiba."
+    },
+    {
+     "t": "Sen tarif et, ben bilmiyorum oraları",
+     "bahsis": 0,
+     "puan": -0.4,
+     "cevap": "Ben mi tarif edeceğim? Taksiye niye bindim o zaman?"
+    }
+   ],
+   "turist": {
+    "soru": "You know the way? Google Maps, please open?",
+    "cevap": [
+     "Great! Now I relax.",
+     "You are human GPS? Wow, okay!",
+     "I... show you the way? But I am tourist!"
+    ]
+   }
+  },
+  {
+   "id": "ustu",
+   "rol": "any",
+   "agirlik": 1,
+   "soru": "Bende sadece bin lira var, üstünü verebilir misin?",
+   "secenekler": [
+    {
+     "t": "Veririm, bozuğum var",
+     "bahsis": 0,
+     "puan": 0.4,
+     "cevap": "Harikasın, kimse bozamamıştı."
+    },
+    {
+     "t": "Üstü yok, gelince bozdururuz",
+     "bahsis": 0,
+     "puan": -0.2,
+     "cevap": "Bakkal mı arayacağız şimdi? Tamam."
+    },
+    {
+     "t": "Bozuk yok, kalsın mı?",
+     "bahsis": 150,
+     "puan": -0.7,
+     "cevap": "Kalsın mı?! Neyse, acelem var. Ama bir daha binmem."
+    }
+   ],
+   "turist": {
+    "soru": "I have only big money... change, possible?",
+    "cevap": [
+     "Thank you! Very honest!",
+     "Okay, we find shop.",
+     "Keep it?! Hmm. İstanbul expensive lesson."
+    ]
+   }
+  },
+  {
+   "id": "sohbetCi",
+   "rol": "taxi",
+   "agirlik": 1,
+   "soru": "Abi sen hep taksici miydin?",
+   "secenekler": [
+    {
+     "t": "Eskiden mühendistim, sorma",
+     "bahsis": 0,
+     "puan": 0.4,
+     "cevap": "Vay be, hayat işte. Ben de mühendisim, korkuyorum şimdi."
+    },
+    {
+     "t": "Benim hayatım roman, yazsam kitap olur",
+     "bahsis": 0,
+     "puan": 0.5,
+     "cevap": "Anlat abi, yol uzun zaten!"
+    },
+    {
+     "t": "Önüne bak, ben yola bakayım",
+     "bahsis": 0,
+     "puan": -0.4,
+     "cevap": "Tamam, sustum."
+    }
+   ],
+   "turist": {
+    "soru": "You always taxi driver? Before, what job?",
+    "cevap": [
+     "Engineer! Wow. Life is crazy.",
+     "Your life is a book? I buy it!",
+     "Okay, okay, I am quiet."
+    ]
+   }
+  },
+  {
+   "id": "hizli",
+   "rol": "any",
+   "agirlik": 1,
+   "soru": "{Sabi}, biraz yavaş gider misin? Midem kötü.",
+   "secenekler": [
+    {
+     "t": "Tabii, yavaşlıyorum",
+     "bahsis": 0,
+     "puan": 0.4,
+     "cevap": "Sağ ol, hayatımı kurtardın."
+    },
+    {
+     "t": "Bu yol böyle, tutun",
+     "bahsis": 0,
+     "puan": -0.4,
+     "cevap": "Kemeri sıktım, dua ediyorum."
+    }
+   ],
+   "turist": {
+    "soru": "Slowly please... my stomach, not good.",
+    "cevap": [
+     "Thank you, my friend!",
+     "Okay... I hold. I pray."
+    ]
+   }
+  },
+  {
+   "id": "sigaraKoku",
+   "rol": "taxi",
+   "agirlik": 1,
+   "soru": "Araba amma sigara kokuyor {sabi}. Camı açar mısın?",
+   "secenekler": [
+    {
+     "t": "Açtım, kusura bakma",
+     "bahsis": 0,
+     "puan": 0.3,
+     "cevap": "Sorun değil, sağ ol."
+    },
+    {
+     "t": "Bir tane de ben yakayım mı?",
+     "bahsis": 0,
+     "puan": -0.7,
+     "cevap": "Yok, sağ ol! Bu yasak değil miydi?"
+    }
+   ],
+   "turist": {
+    "soru": "Smell... cigarette? Window open please?",
+    "cevap": [
+     "Thank you, fresh air!",
+     "No no! Smoking forbidden, no?"
+    ]
+   }
+  },
+  {
+   "id": "onKoltuk",
+   "rol": "tag",
+   "agirlik": 1,
+   "soru": "Öne mi oturayım arkaya mı? Polis durdurursa ne diyeceğiz?",
+   "secenekler": [
+    {
+     "t": "Öne otur, kuzenimsin",
+     "bahsis": 0,
+     "puan": 0.2,
+     "cevap": "Tamam kuzen! Adım ne benim bu arada?"
+    },
+    {
+     "t": "Arkaya geç, normal yolcusun",
+     "bahsis": 0,
+     "puan": 0.1,
+     "cevap": "Peki, ama elimi sallamayayım yolda."
+    },
+    {
+     "t": "Sorarlarsa eşimin dayısının oğlu de",
+     "bahsis": 0,
+     "puan": 0.3,
+     "cevap": "Çok karışık oldu, ezberliyorum: eşinin dayısının oğlu..."
+    }
+   ]
+  },
+  {
+   "id": "nakitIptal",
+   "rol": "tag",
+   "agirlik": 0.6,
+   "soru": "Uygulamadan iptal edeyim, sana elden vereyim, ucuz olsun mu?",
+   "secenekler": [
+    {
+     "t": "Olmaz, kurallara uyalım",
+     "bahsis": 0,
+     "puan": 0.3,
+     "cevap": "Saygı duydum, dürüst adamsın."
+    },
+    {
+     "t": "Olur, ver elden",
+     "bahsis": 180,
+     "puan": -0.2,
+     "cevap": "Al, hayırlı olsun. Ama yıldızını da vermeyeyim o zaman."
+    },
+    {
+     "t": "Uygulama yüzde kırk kesiyor zaten",
+     "bahsis": 120,
+     "puan": 0,
+     "cevap": "Vay, bu kadar mı? Al, sen kazan bari."
+    }
+   ]
+  },
+  {
+   "id": "ayniArac",
+   "rol": "tag",
+   "agirlik": 0.6,
+   "soru": "Uygulamada araç beyaz görünüyordu, bu gri. Plaka da tutmuyor gibi?",
+   "secenekler": [
+    {
+     "t": "Boyattım, güncellemeyi unuttum",
+     "bahsis": 0,
+     "puan": -0.1,
+     "cevap": "Gri de yakışmış. Neyse..."
+    },
+    {
+     "t": "O fotoğraf eski, bu yeni",
+     "bahsis": 0,
+     "puan": 0.1,
+     "cevap": "Tamam, inandım."
+    },
+    {
+     "t": "İstersen in, başkasını çağır",
+     "bahsis": 0,
+     "puan": -0.6,
+     "cevap": "Yok yok, bindik artık."
+    }
+   ]
+  },
+  {
+   "id": "taksicilerBakiyor",
+   "rol": "tag",
+   "agirlik": 0.6,
+   "soru": "Şu duraktaki taksiciler bize bakıyor! Eğilip saklanayım mı?",
+   "secenekler": [
+    {
+     "t": "Eğil, kafanı gösterme",
+     "bahsis": 0,
+     "puan": 0.3,
+     "cevap": "Koltuğun altında ayakkabı tekiniz var bu arada."
+    },
+    {
+     "t": "Rahat ol, el salla",
+     "bahsis": 0,
+     "puan": -0.2,
+     "cevap": "El salladım, biri bize doğru yürüyor!"
+    },
+    {
+     "t": "Telefonla konuşur gibi yap",
+     "bahsis": 0,
+     "puan": 0.4,
+     "cevap": "Alo anne... evet kuzenimle gidiyorum... oldu mu?"
+    }
+   ]
+  },
+  {
+   "id": "hoparlor",
+   "rol": "any",
+   "agirlik": 1,
+   "soru": "(Yolcu telefonu hoparlörde, görüntülü konuşuyor) Teyze, bak taksideyim, şoför abiye selam ver!",
+   "secenekler": [
+    {
+     "t": "Selam teyzeciğim!",
+     "bahsis": 0,
+     "puan": 0.5,
+     "cevap": "Teyzem seni çok sevdi, yemeğe çağırıyor."
+    },
+    {
+     "t": "Sesi kısar mısın",
+     "bahsis": 0,
+     "puan": -0.2,
+     "cevap": "Peki, kulaklık takıyorum."
+    }
+   ],
+   "turist": {
+    "soru": "(Görüntülü arama) Mom, look! Real İstanbul taxi! Say hello!",
+    "cevap": [
+     "My mom loves you! She says “teşekkür”!",
+     "Sorry sorry, I use headphones."
+    ]
+   }
+  },
+  {
+   "id": "yolTarifi",
+   "rol": "any",
+   "agirlik": 1,
+   "soru": "Burada sağa dön, sonra bakkalın oradan sola, sonra eski fırının yerinden... yok yok, geri dön!",
+   "secenekler": [
+    {
+     "t": "Navigasyondan gidelim abi",
+     "bahsis": 0,
+     "puan": 0.2,
+     "cevap": "Haklısın, ben karıştırdım."
+    },
+    {
+     "t": "Dediğin gibi, sabırla",
+     "bahsis": 30,
+     "puan": 0.5,
+     "cevap": "Üç kere döndük ama geldik! Bu da senin."
+    },
+    {
+     "t": "Önce kendin bir karar ver",
+     "bahsis": 0,
+     "puan": -0.4,
+     "cevap": "Tamam, kızma... sola. Yok, sağa."
+    }
+   ],
+   "turist": {
+    "soru": "Turn right... no, left! Google says... sorry, Google confused!",
+    "cevap": [
+     "Yes, Google is better than me.",
+     "Thank you for patience! Tip for you.",
+     "Sorry sorry, I am lost too!"
+    ]
+   }
+  },
+  {
+   "id": "ekonomi",
+   "rol": "any",
+   "agirlik": 0.6,
+   "soru": "Abi şu plakalar kaç para oldu şimdi? Duyduk ki ev fiyatı.",
+   "secenekler": [
+    {
+     "t": "Ev mi? Villa fiyatı!",
+     "bahsis": 0,
+     "puan": 0.4,
+     "cevap": "Hahaha, yanlış meslekteyim ben!"
+    },
+    {
+     "t": "Sorma, kirayla çalışıyorum",
+     "bahsis": 0,
+     "puan": 0.3,
+     "cevap": "Kolay gelsin abi, zor iş."
+    },
+    {
+     "t": "Uygulamaya geç, rahat et",
+     "bahsis": 0,
+     "puan": -0.1,
+     "cevap": "Taksiciye uygulama önermek... cesaret."
+    }
+   ],
+   "turist": {
+    "soru": "How much... license plate taxi? I hear very expensive!",
+    "cevap": [
+     "Villa price?! Wow, wrong job for me!",
+     "Ahh, rent. Hard life, my friend.",
+     "Application? Hmm, okay."
+    ]
+   }
+  },
+  {
+   "id": "ucak",
+   "rol": "any",
+   "agirlik": 0.6,
+   "soru": "{Sabi}, uçağım kırk dakikaya kalkıyor! Yetiştirir misin?",
+   "secenekler": [
+    {
+     "t": "Tutun, kestirmeden gidiyorum",
+     "bahsis": 200,
+     "puan": 0.6,
+     "cevap": "Yetiştik! Al, bu da senin hakkın!"
+    },
+    {
+     "t": "Kurallara göre gideriz, yetişir",
+     "bahsis": 0,
+     "puan": 0,
+     "cevap": "Tamam ama terliyorum bak."
+    },
+    {
+     "t": "Kırk dakika mı? Zor, bir dahakine erken çık",
+     "bahsis": 0,
+     "puan": -0.5,
+     "cevap": "Nasihat değil hız istiyorum!"
+    }
+   ],
+   "turist": {
+    "soru": "My flight! Forty minutes! Please, fast fast!",
+    "cevap": [
+     "We made it! Here, for you, hero!",
+     "Okay, okay, safe is good... I sweat.",
+     "Next time early? Thank you, very helpful..."
+    ]
+   },
+   "prof": [
+    "havalimani",
+    "turist",
+    "plaza",
+    "zengin"
+   ]
+  },
+  {
+   "id": "kedi",
+   "rol": "any",
+   "agirlik": 0.6,
+   "soru": "Kedim de var, taşıma çantasında. Sorun olur mu?",
+   "secenekler": [
+    {
+     "t": "Olur mu, gelsin pisicik",
+     "bahsis": 0,
+     "puan": 0.6,
+     "cevap": "Mırnav da teşekkür ediyor!"
+    },
+    {
+     "t": "Alerjim var ama tamam",
+     "bahsis": 0,
+     "puan": 0.2,
+     "cevap": "Hapşırma, kedim ürküyor."
+    },
+    {
+     "t": "Kediyle olmaz, in",
+     "bahsis": 0,
+     "puan": -0.8,
+     "cevap": "Kediye bile tahammülün yok, ayıp!"
+    }
+   ],
+   "turist": {
+    "soru": "I have cat in bag, okay? Very small cat!",
+    "cevap": [
+     "Cat says thank you! Miyav!",
+     "Allergy? Oh sorry... bless you!",
+     "No cat? Okay, we walk. Sad cat."
+    ]
+   }
+  },
+  {
+   "id": "arkadasAlma",
+   "rol": "taxi",
+   "agirlik": 0.6,
+   "soru": "Yolda üç arkadaşı daha alalım mı? Aynı yere gidiyoruz.",
+   "secenekler": [
+    {
+     "t": "Dört kişi sığar, beşi olmaz",
+     "bahsis": 0,
+     "puan": 0.3,
+     "cevap": "Tamam, biri kucakta... şaka şaka."
+    },
+    {
+     "t": "Alalım, kişi başı alırım",
+     "bahsis": 100,
+     "puan": -0.5,
+     "cevap": "Kişi başı taksi mi olur? Neyse, ödedik."
+    },
+    {
+     "t": "Taksimetre açık, durup bekleriz",
+     "bahsis": 0,
+     "puan": 0.2,
+     "cevap": "Tamam, hemen gelecekler... beş dakika... on."
+    }
+   ],
+   "turist": {
+    "soru": "Three friends also? Same place! Possible?",
+    "cevap": [
+     "Okay, four people max. Rules!",
+     "Per person? This is bus or taxi?",
+     "Okay, they come... five minutes... ten..."
+    ]
+   }
+  },
+  {
+   "id": "canliYayin",
+   "rol": "taxi",
+   "agirlik": 0.6,
+   "soru": "Selam takipçiler, taksideyiz! {Sabi}, taksimetre açık değil mi, kameraya göster.",
+   "secenekler": [
+    {
+     "t": "Açık, buyur kameraya",
+     "bahsis": 0,
+     "puan": 0.6,
+     "cevap": "Bakın millet, dürüst taksici var! Beğen butonu!"
+    },
+    {
+     "t": "Kamerayı kapat lütfen",
+     "bahsis": 0,
+     "puan": -0.3,
+     "cevap": "Tamam ama yayında “şüpheli” yazdılar."
+    },
+    {
+     "t": "Kameraya el salla, bir de türkü söyle",
+     "bahsis": 50,
+     "puan": 0.4,
+     "cevap": "Yorumlar patladı! Bağış geldi, yarısı senin!"
+    }
+   ],
+   "turist": {
+    "soru": "Hello followers! Real İstanbul taxi! Taximeter on? Show camera!",
+    "cevap": [
+     "Look guys, honest driver! Like!",
+     "Okay... but chat says “suspicious”.",
+     "Wow, singing driver! Donation! Half for you!"
+    ]
+   }
+  },
+  {
+   "id": "hastane",
+   "rol": "any",
+   "agirlik": 0.6,
+   "soru": "{Sabi}, kardeşim hastanede, acil durum! Hızlı gider misin?",
+   "secenekler": [
+    {
+     "t": "Dörtlüleri yaktım, sıkı tutun",
+     "bahsis": 150,
+     "puan": 0.6,
+     "cevap": "Allah razı olsun, yetiştik!"
+    },
+    {
+     "t": "Hızlı ama kurallara uyarak",
+     "bahsis": 0,
+     "puan": 0.3,
+     "cevap": "Haklısın, kaza yapmayalım."
+    },
+    {
+     "t": "Ben ambulans değilim",
+     "bahsis": 0,
+     "puan": -0.8,
+     "cevap": "Ne kadar kalpsiz bir laf bu!"
+    }
+   ]
+  },
+  {
+   "id": "kiraciGos",
+   "rol": "any",
+   "agirlik": 0.6,
+   "soru": "Abi bir saniye, şu binanın önünde dur, kiracıma bağıracağım, iki dakika.",
+   "secenekler": [
+    {
+     "t": "Beklerim, taksimetre işler",
+     "bahsis": 0,
+     "puan": 0.1,
+     "cevap": "Tamam, hemen... (on dakika sonra) kusura bakma!"
+    },
+    {
+     "t": "Bekleme yok, devam",
+     "bahsis": 0,
+     "puan": -0.3,
+     "cevap": "Peki, telefonla bağırırım o zaman."
+    }
+   ]
+  },
+  {
+   "id": "bagajKoli",
+   "rol": "any",
+   "agirlik": 0.6,
+   "soru": "Bagaja bir koli koyacağım, biraz ağır. Bir el atar mısın?",
+   "secenekler": [
+    {
+     "t": "Atarım, buyur",
+     "bahsis": 80,
+     "puan": 0.5,
+     "cevap": "Belin sağ olsun abi, al şu da çay parası."
+    },
+    {
+     "t": "Bel fıtığım var, kendin koy",
+     "bahsis": 0,
+     "puan": -0.2,
+     "cevap": "Tamam, ben koydum, sen bak."
+    }
+   ],
+   "turist": {
+    "soru": "Big box in trunk! Help please? Very heavy!",
+    "cevap": [
+     "Thank you, strong man! Tip for you!",
+     "Back pain? Oh sorry, I do it."
+    ]
+   }
+  },
+  {
+   "id": "takipEt",
+   "rol": "any",
+   "agirlik": 0.3,
+   "soru": "{Sabi}, şu öndeki beyaz arabayı takip et! Kocam o, kızlarla gidiyor!",
+   "secenekler": [
+    {
+     "t": "Tutun, takipteyiz!",
+     "bahsis": 300,
+     "puan": 0.7,
+     "cevap": "Yakaladık! Al bu da senin, film gibiydi!"
+    },
+    {
+     "t": "Olmaz, karışmam",
+     "bahsis": 0,
+     "puan": -0.2,
+     "cevap": "Peki... ama içim içimi yiyor."
+    },
+    {
+     "t": "Takip ücreti ayrı",
+     "bahsis": 150,
+     "puan": 0.1,
+     "cevap": "Pazarlık yapmanın sırası mı! Tamam, öde, sür!"
+    }
+   ],
+   "fem": true
+  },
+  {
+   "id": "gelin",
+   "rol": "any",
+   "agirlik": 0.3,
+   "soru": "Ben gelinim, düğünüme geç kaldım! Kornaya bas, millet yol versin!",
+   "secenekler": [
+    {
+     "t": "Korna çalıyorum, mutluluklar!",
+     "bahsis": 250,
+     "puan": 0.8,
+     "cevap": "Herkes alkışlıyor! Bahşişi damat versin, ben de veriyorum!"
+    },
+    {
+     "t": "Kornaya basmak yasak",
+     "bahsis": 0,
+     "puan": -0.4,
+     "cevap": "Düğünüm var diyorum, yönetmelik diyor!"
+    }
+   ],
+   "prof": [
+    "zengin",
+    "plaza",
+    "kenar"
+   ],
+   "fem": true
+  },
+  {
+   "id": "dogum",
+   "rol": "any",
+   "agirlik": 0.3,
+   "soru": "{Sabi}... sanırım... su geldi! Doğum başladı!",
+   "secenekler": [
+    {
+     "t": "Dörtlüler yandı, en yakın hastane!",
+     "bahsis": 400,
+     "puan": 1.0,
+     "cevap": "Yetiştik! Bebeğin adını sizin adınızı koyacağız!"
+    },
+    {
+     "t": "Panik yok, nefes al, ver",
+     "bahsis": 100,
+     "puan": 0.5,
+     "cevap": "Nefes al, ver... siz de nefes alın abi, morardınız!"
+    },
+    {
+     "t": "Koltuk yeni, dikkat!",
+     "bahsis": 0,
+     "puan": -1.0,
+     "cevap": "Koltuk mu?! Şu an koltuk mu?!",
+     "masraf": 300
+    }
+   ],
+   "fem": true
+  },
+  {
+   "id": "sarhos",
+   "rol": "any",
+   "agirlik": 0.3,
+   "soru": "Abiii... beni evime götür. Adres mi? Mavi kapılı ev. Yok yeşil.",
+   "secenekler": [
+    {
+     "t": "Telefonda adresine bakalım",
+     "bahsis": 0,
+     "puan": 0.5,
+     "cevap": "Haa, oradaymış! Sen meleksin abi."
+    },
+    {
+     "t": "Mavi kapı mı yeşil kapı mı, karar ver",
+     "bahsis": 0,
+     "puan": 0,
+     "cevap": "Hangisi daha güzelse o."
+    },
+    {
+     "t": "Kenara çek... arabada kusma!",
+     "bahsis": 0,
+     "puan": -0.3,
+     "cevap": "Kusmadım... henüz. Ama koltuğa biraz döküldü.",
+     "masraf": 250
+    }
+   ],
+   "saat": [
+    [
+     23,
+     5
+    ]
+   ]
+  },
+  {
+   "id": "kuzu",
+   "rol": "any",
+   "agirlik": 0.3,
+   "soru": "Bayram için kuzu aldım, bagaja sığar mı? Uslu kuzudur.",
+   "secenekler": [
+    {
+     "t": "Sığar, ama arabayı süpürürsün",
+     "bahsis": 0,
+     "puan": 0.3,
+     "cevap": "Meee! Kuzu teşekkür ediyor."
+    },
+    {
+     "t": "Kuzu bagajda olmaz, arkaya otursun",
+     "bahsis": 100,
+     "puan": 0.6,
+     "cevap": "Kuzu cama kafasını dayadı, herkes bizi çekiyor!"
+    },
+    {
+     "t": "Hayvan taşımam",
+     "bahsis": 0,
+     "puan": -0.5,
+     "cevap": "Kuzunun gönlü kırıldı."
+    }
+   ],
+   "prof": [
+    "kenar"
+   ]
+  },
+  {
+   "id": "unutulanCanta",
+   "rol": "any",
+   "agirlik": 0.3,
+   "soru": "Bir dakika! Arka koltukta bir çanta var, sizin mi? İçinde... çok para var!",
+   "secenekler": [
+    {
+     "t": "Polise teslim edelim",
+     "bahsis": 0,
+     "puan": 0.8,
+     "cevap": "Dürüst insan kalmış! Ben de haberlere çıkarım herhalde."
+    },
+    {
+     "t": "Sahibini kendim bulurum",
+     "bahsis": 0,
+     "puan": 0.5,
+     "cevap": "Helal olsun, mahallede konuşulur bu."
+    },
+    {
+     "t": "Ne çantası, görmedim",
+     "bahsis": 0,
+     "puan": -1.0,
+     "cevap": "Ben gördüm ama! Plakanı da gördüm!"
+    }
+   ],
+   "turist": {
+    "soru": "Wait! Bag here... lots of money! Yours?",
+    "cevap": [
+     "Honest man! I take photo, Instagram hero!",
+     "You find owner? Wow, respect!",
+     "You didn't see? I saw! I saw!"
+    ]
+   }
+  },
+  {
+   "id": "filmSeti",
+   "rol": "any",
+   "agirlik": 0.3,
+   "soru": "Ben dizi oyuncusuyum, sizi bir sahnede oynatabilirim. Bir repliğiniz olsun ister misiniz?",
+   "secenekler": [
+    {
+     "t": "Olur, “Nereye abla?” derim",
+     "bahsis": 0,
+     "puan": 0.6,
+     "cevap": "Mükemmel! Sezon finalinde görüşürüz."
+    },
+    {
+     "t": "Ben kameradan korkarım",
+     "bahsis": 0,
+     "puan": 0.1,
+     "cevap": "Yazık, yetenek var sende."
+    },
+    {
+     "t": "Önce bahşiş, sonra replik",
+     "bahsis": 0,
+     "puan": -0.3,
+     "cevap": "Oyunculuğun bu kadarı fazla."
+    }
+   ],
+   "prof": [
+    "zengin",
+    "plaza"
+   ]
+  },
+  {
+   "id": "yanlisArac",
+   "rol": "tag",
+   "agirlik": 0.3,
+   "soru": "Siz Mehmet Bey değil misiniz? Ben Mehmet Bey’in arabasını çağırmıştım...",
+   "secenekler": [
+    {
+     "t": "Benim, bugün yüzüm farklı",
+     "bahsis": 0,
+     "puan": -0.2,
+     "cevap": "Hmm... sakal bırakmışsınız galiba."
+    },
+    {
+     "t": "Değilim ama aynı yöne gidiyorum",
+     "bahsis": 0,
+     "puan": 0.2,
+     "cevap": "Olsun, siz de güzelsiniz. Devam."
+    },
+    {
+     "t": "İn, yanlış araçtasın",
+     "bahsis": 0,
+     "puan": -0.1,
+     "cevap": "Ama yağmur yağıyor... peki."
+    }
+   ]
+  },
+  {
+   "id": "taksiciYolcu",
+   "rol": "tag",
+   "agirlik": 0.3,
+   "soru": "Bak kardeşim, ben de taksiciyim ama arabam serviste. Kimseye söyleme.",
+   "secenekler": [
+    {
+     "t": "Sır aramızda, abi",
+     "bahsis": 100,
+     "puan": 0.7,
+     "cevap": "Sen adamsın. Duraktakilere seni iyi anlatırım."
+    },
+    {
+     "t": "Taksiciler de mi Tag’e biniyor?",
+     "bahsis": 0,
+     "puan": 0.2,
+     "cevap": "Sorma kardeşim, hayat çelişki dolu."
+    },
+    {
+     "t": "Bu konuşmayı kaydediyorum",
+     "bahsis": 0,
+     "puan": -0.6,
+     "cevap": "Şaka şaka! Ben bir şey demedim!"
+    }
+   ]
+  },
+  {
+   "id": "medyum",
+   "rol": "any",
+   "agirlik": 0.3,
+   "soru": "{Sabi}, ben medyumum. Avucunuza bakabilir miyim? Bugün bir kaza görüyorum.",
+   "secenekler": [
+    {
+     "t": "Direksiyonu bırakamam {ab}",
+     "bahsis": 0,
+     "puan": 0.3,
+     "cevap": "Haklısınız, kaza oydu zaten."
+    },
+    {
+     "t": "Kaza değil, sürpriz bahşiş gör",
+     "bahsis": 0,
+     "puan": 0.4,
+     "cevap": "Hmm... evet... bir bahşiş görüyorum. Ama benden değil."
+    },
+    {
+     "t": "Ben fala inanmam",
+     "bahsis": 0,
+     "puan": -0.2,
+     "cevap": "Fal da size inanmıyor."
+    }
+   ]
+  },
+  {
+   "id": "vlogKavga",
+   "rol": "taxi",
+   "agirlik": 0.3,
+   "soru": "Hey! Siz geçen hafta viral olan taksici değil misiniz? “Kısa mesafe gitmem” videosundaki?",
+   "secenekler": [
+    {
+     "t": "Benzetmişsin, ben dürüstüm",
+     "bahsis": 0,
+     "puan": 0.2,
+     "cevap": "Haklısınız, o daha uzun bıyıklıydı."
+    },
+    {
+     "t": "Evet, ama değiştim",
+     "bahsis": 0,
+     "puan": 0.5,
+     "cevap": "Vay be! İkinci videoyu çekiyorum: “Taksici değişti”!"
+    },
+    {
+     "t": "Sana ne, telefonu kapat",
+     "bahsis": 0,
+     "puan": -0.8,
+     "cevap": "Kapattım... ama ses kaydı açık."
+    }
+   ]
+  },
+  {
+   "id": "teyzeYemek",
+   "rol": "any",
+   "agirlik": 0.3,
+   "soru": "Evladım, sarma yaptım, al bir tane. Hayır demek yok!",
+   "secenekler": [
+    {
+     "t": "Eline sağlık teyze",
+     "bahsis": 0,
+     "puan": 0.7,
+     "cevap": "Bir tane daha al, zayıflamışsın."
+    },
+    {
+     "t": "Sürerken yiyemem teyze",
+     "bahsis": 0,
+     "puan": 0.2,
+     "cevap": "Peki, kutuya koydum, akşam yersin."
+    },
+    {
+     "t": "Diyetteyim",
+     "bahsis": 0,
+     "puan": -0.2,
+     "cevap": "Diyet mi? Sarmayı reddeden adam görmedim!"
+    }
+   ],
+   "prof": [
+    "kenar"
+   ]
+  },
+  {
+   "id": "ruhsatHayran",
+   "rol": "any",
+   "agirlik": 0.3,
+   "soru": "Abi bu araba kaç model? Benim babamın da aynısı vardı, içinde büyüdüm!",
+   "secenekler": [
+    {
+     "t": "Emektardır, bir şey olmaz",
+     "bahsis": 0,
+     "puan": 0.4,
+     "cevap": "Kokusu bile aynı... duygulandım."
+    },
+    {
+     "t": "Yeni model, yanlış hatırlıyorsun",
+     "bahsis": 0,
+     "puan": 0.1,
+     "cevap": "Olabilir, çocukken her şey büyük görünüyordu."
+    }
+   ]
+  }
+ ],
+ "dovus": {
+  "_not": "Yetenekli dövüş metinleri (src/fight/brawl.ts).",
+  "baslik": "Kavga",
+  "sen": "Sen",
+  "tus": {
+   "savus": "SAVUŞ",
+   "yumruk": "YUMRUK",
+   "tekme": "TEKME",
+   "ozel": "ÖZEL"
+  },
+  "ipucu": [
+   "Sarı ! görünce SAVUŞ’a bas; tam zamanında basarsan rakip sersemler. Kırmızı !!’dan ancak tam zamanında kurtulursun.",
+   "Gard alana yumruk işlemez, TEKME gardı kırar. Hamle kuranı tekmeyle durdurursun.",
+   "Nefesini idare et: boşa savuşursan açık verirsin, soluksuz kalırsan daha çok yersin.",
+   "Kesintisiz vuruşlar kombo yapar; kombo dolunca ÖZEL hamlen açılır."
+  ],
+  "coklu": "{n} kişi birden üstüne geliyor! Rakibe dokunarak hedef seç.",
+  "eldeki": "Elinde {eşya}: özel hamlen “{ozel}”",
+  "ozel": {
+   "none": "KAFA!",
+   "tespih": "TESPİH ŞAKLATMA!",
+   "gloves": "SERİ YUMRUK!",
+   "bat": "SOPA SAVURMA!",
+   "haydar": "HAYDAR!"
+  },
+  "kombo": "{n}’li kombo!",
+  "gard": "GARD",
+  "gardKirdi": "GARD KIRILDI!",
+  "kestin": "KESTİN!",
+  "sersem": "★★",
+  "blok": "BLOK",
+  "nefesYok": "Nefes!",
+  "savusturdun": [
+   "SAVUŞTURDUN!",
+   "TAM ZAMANINDA!",
+   "HOP!"
+  ],
+  "ses": {
+   "vur": [
+    "PAT!",
+    "ŞAK!",
+    "ÇAT!",
+    "TAK!"
+   ],
+   "yedin": [
+    "KÜT!",
+    "PAF!",
+    "BAM!",
+    "ÇAAAT!"
+   ],
+   "yere": [
+    "YERE SERİLDİ!",
+    "NAKAVT!",
+    "YAT AŞAĞI!"
+   ]
+  },
+  "kazandin": "{vurus} vuruş, {savus} savuşturma, en uzun kombo {kombo}. Ayakta kalan sensin!",
+  "kaybettin": "{vurus} vuruş, {savus} savuşturma... ama yere düşen sen oldun.",
+  "bosSavus": "Boşa savuştun!"
+ },
+ "meta": {
+  "_not": "Kalıcı ilerleme metinleri: şoför seviyesi unvanları, başarımlar ({hedef} kademe hedefi).",
+  "unvanlar": [
+   "Çaylak",
+   "Direksiyon acemisi",
+   "Durak çırağı",
+   "Yol bilen",
+   "Kestirmeci",
+   "Trafik kurdu",
+   "Usta şoför",
+   "Boğaz’ın tozu",
+   "Gece kartalı",
+   "Şehrin efendisi",
+   "Asfalt efsanesi",
+   "İstanbul’un ta kendisi"
+  ],
+  "seviye": "Seviye {seviye}",
+  "seviyeAtladi": "Seviye atladın! {seviye}. seviye: {unvan}",
+  "seviyeOdul": "Seviye ödülü: {odul}",
+  "xp": "{xp} / {hedef} XP",
+  "baslik": "Başarımlar",
+  "not": "Hedefe ulaşınca ödülünü al. Her başarımın üç kademesi var.",
+  "al": "ÖDÜLÜ AL",
+  "tamam": "TAMAM",
+  "hazir": "Başarım hazır: {ad} ({kademe})",
+  "alindi": "{ad} ({kademe}) ödülü: {odul}",
+  "basarimlar": {
+   "teslim": {
+    "ad": "Yolun yolcusu",
+    "d": "{hedef} yolcu teslim et"
+   },
+   "taksimetre": {
+    "ad": "Taksimetre şişiren",
+    "d": "{hedef} kez yolu uzatıp taksimetreyi şişir"
+   },
+   "turist": {
+    "ad": "Hoş geldin turist",
+    "d": "{hedef} turisti kazıkla"
+   },
+   "kavga": {
+    "ad": "Mahallenin delikanlısı",
+    "d": "{hedef} kavga kazan"
+   },
+   "savus": {
+    "ad": "Kıvrak",
+    "d": "{hedef} kez tam zamanında savuştur"
+   },
+   "kombo": {
+    "ad": "Seri teslimat",
+    "d": "{hedef}’li kombo yap"
+   },
+   "yildiz": {
+    "ad": "Beş yıldızlı",
+    "d": "{hedef} kez beş yıldız al"
+   },
+   "gun": {
+    "ad": "Mesai bitmez",
+    "d": "{hedef} günü sonuna kadar çıkar"
+   },
+   "acil": {
+    "ad": "Yetiştirici",
+    "d": "{hedef} acil yolcuyu zamanında yetiştir"
+   },
+   "kilPayi": {
+    "ad": "Kıl payı",
+    "d": "Nitroyla {hedef} kez kıl payı geç"
+   },
+   "olay": {
+    "ad": "Neler gördük neler",
+    "d": "{hedef} yolculuk olayı yaşa"
+   },
+   "radar": {
+    "ad": "Flaşlı poz",
+    "d": "Radara {hedef} kez yakalan"
+   },
+   "hapis": {
+    "ad": "Sabıkalı",
+    "d": "{hedef} kez nezarete düş"
+   },
+   "koleksiyon": {
+    "ad": "Koleksiyoncu",
+    "d": "Mağazadan {hedef} eşya al"
+   },
+   "rekor": {
+    "ad": "Günün adamı",
+    "d": "Bir günde ₺{hedef} kazan"
+   }
+  }
+ },
+ "acil": {
+  "_not": "Acil yolcu metinleri. {yolcu} yolcu adı, {hedef} varış, {sabi} yolcunun sürücüye hitabı, {sn} kalan saniye, {ikramiye} ödül.",
+  "etiket": "ACİL",
+  "sebepler": [
+   "{sabi}, uçağım kalkıyor! {hedef}, uçar gibi!",
+   "Nikâhıma geç kalıyorum {sabi}! Gelin bekler mi bilmem.",
+   "Sınava giriyorum, kapıyı kapatırlar! {hedef}, çabuk!",
+   "Maç başlıyor {sabi}, ilk yarıyı kaçırırsam ölürüm!",
+   "Patron toplantıyı benimle başlatacak, {hedef} ama ışık hızında!",
+   "Eşim doğuruyor {sabi}! Bas gaza, bas!",
+   "Annem fırına börek koydu, yanarsa beni yakar! {hedef}!",
+   "Vapuru kaçırırsam bir saat beklerim, {sabi} yetiştir ne olur!",
+   "Mülakatım var, geç kalırsam işi başkası kapar!",
+   "Konser kapısı kapanıyor {sabi}! Bilet cebimde yanıyor!",
+   "Noter kapanıyor, tapu gidiyor {sabi}! {hedef}!",
+   "Dişçi randevum, kaçırırsam üç ay sonraya kalıyor!"
+  ],
+  "bindi": "ACİL YOLCU! {yolcu}: “{sebep}” {sn} saniyede yetiştirirsen ikramiye var.",
+  "yetisti": [
+   "Yetiştirdin! {yolcu} ikramiye bıraktı: +₺{ikramiye}",
+   "Tam zamanında! +₺{ikramiye} ikramiye. {yolcu} el öptü.",
+   "Uçtun reis! {yolcu}: “Allah razı olsun!” +₺{ikramiye}"
+  ],
+  "kacti": [
+   "Süre doldu! {yolcu}: “Bitti, kaçırdım...”",
+   "Geç kaldın. {yolcu} telefona bağırıyor.",
+   "Süre bitti. {yolcu} sana bakmıyor bile."
+  ],
+  "gec": [
+   "Geç geldin ama geldin. {yolcu} ikramiye vermedi.",
+   "{yolcu}: “Neyse, başka sefere...” İkramiye yok."
+  ],
+  "kilPayi": [
+   "Kıl payı!",
+   "Sıyırdın!",
+   "Ucuz atlattın!",
+   "Ayna ayna!"
+  ]
  }
 }

@@ -26,6 +26,7 @@
   <button class="talkBtn" id="talkBtn" hidden aria-label="Yolcuyla konuş"><img alt="" src="/assets/ui/i_radio.webp"><span>KONUŞ</span></button>
   <div class="flash" id="flash"></div>
   <div class="taskcard" id="taskCard" hidden></div>
+  <div class="acilbox" id="acilBox" hidden><b id="acilLbl"></b><span id="acilSn"></span><i><em id="acilBar"></em></i></div>
   <div class="tutor" id="tutor" hidden></div>
   <div class="juiceLayer" id="juiceLayer"></div>
   <div class="overlay pauseov" id="pauseOv" hidden><div class="card"><h2 id="pauseTitle"></h2><p id="pauseTxt"></p><div class="row"><button class="btn" id="pauseGo"></button><button class="btn alt" id="pauseQuit"></button></div><small id="pauseNote"></small></div></div>
@@ -50,7 +51,7 @@
     <img class="hbg" alt="" src="/assets/ui/cover.jpg">
     <div class="hshade"></div>
     <div class="htop">
-      <button class="chip" id="profBtn" aria-label="Profil"><span class="av" id="pAv"></span><span class="pt"><b id="pName">Misafir</b><small id="pLvl">Tag seviye 1</small></span></button>
+      <button class="chip" id="profBtn" aria-label="Profil"><span class="av" id="pAv"></span><span class="pt"><b id="pName">Misafir</b><small id="pMeta"></small><small id="pLvl">Tag seviye 1</small><span class="pxp"><i id="pXp"></i></span></span></button>
       <button class="ibtn" data-sheet="help" aria-label="Nasıl oynanır"><b>?</b></button>
     </div>
     <h1 class="hlogo">Yolcu<br>Kapmaca</h1>
@@ -63,11 +64,13 @@
     </div>
     <nav class="hnav" aria-label="Menü">
       <button data-sheet="shop"><img alt="" src="/assets/ui/i_bag.webp"><span>Mağaza</span></button>
+      <button data-sheet="meta"><svg class="nsvg" viewBox="0 0 48 48" aria-hidden="true"><path d="M14 4h8l4 12h-8zM34 4h-8l-4 12h8z" fill="#d93636" stroke="#111" stroke-width="3" stroke-linejoin="round"/><circle cx="24" cy="30" r="13" fill="#ffc20e" stroke="#111" stroke-width="3.5"/><path d="M24 22l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" fill="#fbf6ea" stroke="#111" stroke-width="2" stroke-linejoin="round"/></svg><span>Başarım</span><em class="ndot" id="metaDot" hidden></em></button>
       <button data-sheet="lbs"><img alt="" src="/assets/ui/i_trophy.webp"><span>Sıralama</span></button>
       <button data-sheet="prof"><img alt="" src="/assets/ui/i_gear.webp"><span>Profil</span></button>
     </nav>
     <div class="sheet" id="sh-shop" hidden><div class="shead"><b>Mağaza</b><button class="sx" aria-label="Kapat">✕</button></div>
-      <div class="garage"><b id="garTitle" hidden>Mağaza</b><small id="garNote"></small><small id="ornTitle"></small><div id="garage"></div><small id="wpnTitle" style="margin-top:8px"></small><div id="weapons"></div></div></div>
+      <div id="shopBody" class="shop"></div></div>
+    <div class="sheet" id="sh-meta" hidden><div class="shead"><b>Başarımlar</b><button class="sx" aria-label="Kapat">✕</button></div><div id="metaBody" class="shop meta"></div></div>
     <div class="sheet" id="sh-lbs" hidden><div class="shead"><b>Sıralama</b><button class="sx" aria-label="Kapat">✕</button></div><div class="lb" id="lb"></div></div>
     <div class="sheet" id="sh-prof" hidden><div class="shead"><b>Profil</b><button class="sx" aria-label="Kapat">✕</button></div>
       <label class="nm" id="nmWrap">Kullanıcı adın<input id="uname" maxlength="16" autocomplete="nickname" placeholder="ör. Kadıköylü Reis"></label>

@@ -2,12 +2,14 @@
 import { $ } from '../core/dom';
 import { bindBus } from '../sim/bus';
 import { G } from '../sim/state';
+import { DLG } from '../sim/content';
 import * as tagScenes from '../dialog/tagScenes';
 import * as taxiScenes from '../dialog/taxiScenes';
 import { endGame } from './endscreen';
 import { rideEvent } from '../dialog/rideEvents';
 import { paxChat } from '../dialog/paxChat';
 import { juice } from './juice';
+import { track } from './meta';
 import { freeformOn } from '../dialog/voice';
 import { cinematic } from '../sim/game';
 import { radio, toast, updHud } from './hud';
@@ -37,6 +39,7 @@ export function initBindings() {
     radio,
     end: endGame,
     juice,
+    stat: track,
     flash() {
       const fl = $('flash');
       fl.classList.add('on');
@@ -51,6 +54,16 @@ export function initBindings() {
       $('fuelBtn').classList.toggle('on', G.freeFuel > 0);
       const c = G.player.carry;
       $('talkBtn').hidden = !(c && !G.busy && !G.over && freeformOn());
+      // acil yolcu sayacı
+      const R = G.acil,
+        ab = $('acilBox');
+      ab.hidden = !R || G.over;
+      if (R) {
+        $('acilLbl').textContent = DLG.acil.etiket;
+        $('acilSn').textContent = R.done ? '0' : String(Math.ceil(R.left));
+        ($('acilBar') as HTMLElement).style.width = (100 * R.left) / R.total + '%';
+        ab.classList.toggle('son', R.left < 6);
+      }
     },
     scene(name, ...args) {
       (SCENES[name] as (...a: any[]) => unknown)(...args);

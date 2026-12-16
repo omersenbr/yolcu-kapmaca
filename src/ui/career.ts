@@ -54,17 +54,22 @@ function paintMode() {
 /** rol: hangi bölüm görünsün (ana ekranda basılan rol düğmesi) */
 export function openCareer(role?: string) {
   if (K.refreshTasks(C, Date.now())) saveCareer();
+  claimDailyToast();
+  tab = 'vardiya';
+  render();
+  openSheet('career');
+  if (role) $(role === 'tag' ? 'cs-tag' : 'cs-taxi').scrollIntoView({ block: 'nearest' });
+}
+
+/** günlük giriş ödülü (kariyer sayfası ya da mağaza açılınca) */
+export function claimDailyToast() {
+  if (!C) return;
   const r = K.claimDaily(C, Date.now());
   if (r) {
     toast(T(S().girisOdul, { seri: r.seri, odul: tl(r.odul) }));
     saveCareer();
   }
-  tab = 'vardiya';
-  render();
-  openSheet('career');
-  if (role) $(role === 'tag' ? 'cs-tag' : 'cs-taxi').scrollIntoView({ block: 'start' });
 }
-
 function btn(act: string, text: string, ok = true, alt = false) {
   return `<button class="btn${alt ? ' alt' : ''}" data-act="${act}"${ok ? '' : ' disabled'}>${esc(text)}</button>`;
 }

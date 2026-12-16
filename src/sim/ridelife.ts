@@ -47,6 +47,7 @@ export function rideStart(p: Pax) {
 
 /** teslim (kariyer): sayaç, yıldız, kombo, müdavim bahşişi. earned: bu yolculuktan kasaya giren TL */
 export function rideDone(p: Pax, earned: number, sikayet: boolean) {
+  bus.stat('teslim');
   if (!G.career || !G.stats) return;
   const S = G.stats as ShiftStats,
     D = DLG.kariyer;
@@ -154,9 +155,9 @@ export function maybeSpawnMudavim(): Pax | null {
   };
 }
 
-/** yolculuk sırasında bir kez olay kartı açılsın mı (kariyer) */
+/** yolculuk sırasında bir kez olay kartı açılsın mı (prototip davranışında hiç açılmaz) */
 export function maybeRideEvent(p: Pax): boolean {
-  if (!G.career || p.olayBakildi || (p.driven || 0) < ECO.olay.mesafe) return false;
+  if (G.proto || p.olayBakildi || (p.driven || 0) < ECO.olay.mesafe) return false;
   p.olayBakildi = true;
   return Math.random() < ECO.olay.ihtimal;
 }
