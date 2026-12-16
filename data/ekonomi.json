@@ -386,5 +386,14 @@
     "inisCezasi": 400,
     "ogrenmeEsik": 0.6,
     "ogrenilenPuan": 0.1
+  },
+  "yogunluk": {
+    "_açıklama": "Yolcular kalabalık bölgelerde birikmesin. Harita blok×blok karelik parçalara bölünür. Sokağı en sık parçalar (sokak sayısında yogunYuzde dilimi ve üstü) ya da bekleyen yolcusu esik ve üstü olan parçalar kalabalık sayılır; orada doğacak yolcunun azalt oranı başka yere gider (0,14: ölçümde kalabalık bölgelerde bekleyen yolcu ~%20 azalır): sıradan yolcu ücra bir köşeye (sokak sayısı ucraYuzde diliminin altında, bekleyen yolcusu en fazla ucraEnFazla olan parça), turist kalabalık olmayan başka bir gezi noktasına. Olay dalgaları hariç.",
+    "blok": 12,
+    "yogunYuzde": 80,
+    "ucraYuzde": 40,
+    "ucraEnFazla": 1,
+    "esik": 6,
+    "azalt": 0.14
   }
 }

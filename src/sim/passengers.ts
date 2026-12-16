@@ -1,5 +1,5 @@
 // <auto-imports>
-import { MANIFEST } from './content';
+import { ECO, MANIFEST } from './content';
 import { G, demand, mods } from './state';
 import { rnd } from './util';
 import { ASIA, DIRS, KIYI, MERKEZ, STREETS, TARIHI, WORK, ZONES, district, tch, zoneAt } from './grid';
@@ -166,6 +166,78 @@ export function ZONE_POOL(z) {
     );
   return _zonePools[z.name];
 }
+/* ---- yoğunluk: yolcular kalabalık bölgelerde birikmesin, arada bir ıssız köşelere düşsün (ECO.yogunluk) ---- */
+let _dens: Int16Array | null = null,
+  _densW = 0,
+  _densAt = -1,
+  _densN = -1;
+/** blok başına bekleyen yolcu sayısı; aynı karede tekrar sayılmaz */
+function densGrid(B: number) {
+  if (_densAt === G.clock && _densN === G.pax.length && _dens) return _dens;
+  _densW = Math.ceil(260 / B);
+  if (!_dens || _dens.length !== _densW * _densW) _dens = new Int16Array(_densW * _densW);
+  else _dens.fill(0);
+  for (const q of G.pax) if (q.state === 'wait') _dens[Math.floor(q.y / B) * _densW + Math.floor(q.x / B)]++;
+  _densAt = G.clock;
+  _densN = G.pax.length;
+  return _dens;
+}
+const densAt = (g: Int16Array, B: number, x: number, y: number) => g[Math.floor(y / B) * _densW + Math.floor(x / B)];
+/** blokların sokak sayısı (sabit) ve kalabalık/ücra sınırları */
+let _streetB: Int16Array | null = null,
+  _denseLim = 0,
+  _remoteLim = 0;
+function streetBlocks(B: number) {
+  if (_streetB) return _streetB;
+  const w = Math.ceil(260 / B);
+  _streetB = new Int16Array(w * w);
+  for (const t of STREETS) _streetB[Math.floor(t[1] / B) * w + Math.floor(t[0] / B)]++;
+  const v = Array.from(_streetB)
+    .filter((x) => x > 0)
+    .sort((a, b) => a - b);
+  const Y = ECO.yogunluk;
+  _denseLim = v[Math.floor((v.length * Y.yogunYuzde) / 100)];
+  _remoteLim = v[Math.floor((v.length * Y.ucraYuzde) / 100)];
+  return _streetB;
+}
+/** kalabalık bloğa düşen yolcunun bir kısmı için başka yer ara (bulamazsa null):
+ *  sıradan yolcu ücra bir köşeye, turist kalabalık olmayan başka bir gezi noktasına gider */
+function spreadTile(t: number[], tour: boolean): number[] | null {
+  const Y = ECO.yogunluk;
+  if (!Y || G.proto) return null;
+  const B = Y.blok,
+    g = densGrid(B),
+    sb = streetBlocks(B);
+  // sıradan yolcu: sokağı en sık bölgeler; turist: o an kalabalıklaşmış gezi noktası
+  const crowded = tour ? densAt(g, B, t[0], t[1]) >= Y.esik : densAt(sb, B, t[0], t[1]) >= _denseLim;
+  if (!crowded || Math.random() >= Y.azalt) return null;
+  for (let i = 0; i < 40; i++) {
+    const u = tour ? rnd(TOUR_POOL()) : rnd(STREETS);
+    if (
+      tour
+        ? densAt(g, B, u[0], u[1]) > Y.esik - 3
+        : densAt(sb, B, u[0], u[1]) >= _remoteLim || densAt(g, B, u[0], u[1]) > Y.ucraEnFazla
+    )
+      continue;
+    if (!okSpot(u)) continue;
+    return u;
+  }
+  return null;
+}
+/** yolcu bu karede doğabilir mi (otoyol, otoyol kenarı, oyuncunun dibi, dolu kare değil) */
+function okSpot(t: number[]) {
+  if (tch(t[0], t[1]) === 'A') return false;
+  if (
+    DIRS.some((v) => {
+      const q = tch(t[0] + v[0], t[1] + v[1]);
+      return q === 'A' || q === 'e';
+    })
+  )
+    return false;
+  const P = G.player;
+  if (P && Math.abs(P.x - t[0]) + Math.abs(P.y - t[1]) < 3) return false;
+  return !G.pax.some((p) => p.x === t[0] && p.y === t[1]);
+}
 export function spawnPax() {
   // kariyer: ara sıra bir müdavim kendi semtinde çıkar
   const md = maybeSpawnMudavim();
@@ -181,7 +253,7 @@ export function spawnPax() {
   const pool = tour ? TOUR_POOL() : inZone ? ZONE_POOL(z) : STREETS;
   const P = G.player;
   for (let i = 0; i < 20; i++) {
-    const t = rnd(pool);
+    let t = rnd(pool);
     if (tch(t[0], t[1]) === 'A') continue;
     if (
       Math.random() < 0.95 &&
@@ -193,6 +265,8 @@ export function spawnPax() {
       continue;
     if (P && Math.abs(P.x - t[0]) + Math.abs(P.y - t[1]) < 3) continue;
     if (G.pax.some((p) => p.x === t[0] && p.y === t[1])) continue;
+    const far = !inZone ? spreadTile(t, tour) : null;
+    if (far) t = far;
     const np: Pax = {
       x: t[0],
       y: t[1],

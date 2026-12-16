@@ -8,7 +8,7 @@ import { LOOK } from '../sim/passengers';
 import { chatOpening, chatReply } from '../sim/chat';
 import { forget, teach } from '../sim/learn';
 import { profanity } from '../sim/nlu';
-import { handsFreeOn, setHandsFree, setTeach, teachOn } from './voice';
+import { setTeach, teachOn } from './voice';
 import { rideDone } from '../sim/ridelife';
 import type { Pax } from '../sim/types';
 import { closePanel, freeRow, openPanel, setBubble, setCast, ui } from './comic';
@@ -68,12 +68,11 @@ export function paxChat(p: Pax) {
         npc(T(O.duzeltSor, { soru: last }), 'neutral');
       });
   };
-  /** yolcu konuşur; eller serbestse sözü bitince mikrofon açılır */
+  /** yolcu konuşur */
   const npc = (text: string, mood: string) => {
     setBubble(L.name, text);
     cast(mood);
     drawTools();
-    row.autoListen();
   };
   const row = freeRow((text) => {
     log.textContent = '“' + text + '”';
@@ -115,7 +114,7 @@ export function paxChat(p: Pax) {
   }, S.yer);
   const inp = row.inp;
   ui.answers.appendChild(tools);
-  // sohbet ayarları: öğretme modu ve eller serbest
+  // sohbet ayarı: öğretme modu
   const opts = document.createElement('div');
   opts.className = 'chatopts';
   const chk = (label: string, on: boolean, set: (v: boolean) => void) => {
@@ -131,7 +130,6 @@ export function paxChat(p: Pax) {
     opts.appendChild(l);
   };
   chk(O.mod, teachOn(), setTeach);
-  chk(O.elSerbest, handsFreeOn(), setHandsFree);
   ui.answers.appendChild(opts);
   const end = document.createElement('button');
   end.className = 'ans go';
