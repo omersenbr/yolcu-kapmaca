@@ -8,6 +8,7 @@ import { face } from '../dialog/portraits';
 import { LOOK } from '../sim/passengers';
 import type { Look } from '../sim/types';
 import { bus } from '../sim/bus';
+import { brawl } from './brawl';
 // </auto-imports>
 export interface FightOpts {
   bonus?: number;
@@ -23,8 +24,14 @@ export interface FightResult {
   hits: number;
   rate: number;
   ch: number;
+  /** yetenekli dövüşte: savuşturma sayısı ve en uzun kombo */
+  parries?: number;
+  combo?: number;
 }
-/* ================= DÖVÜŞ: VUR’a hızlı bas, şansını yükselt, çark karar versin =================
+/* ================= DÖVÜŞ =================
+   Oyunda yetenekli dövüş oynanır (brawl.ts). Aşağıdaki VUR + çark prototipin dövüşüdür; yalnızca prototip
+   davranışında (yk-prototip=1, eşitlik testi) oynanır.
+   Eski: VUR’a hızlı bas, şansını yükselt, çark karar versin.
    Kavga eşyaları şansa eklenir (tespih +%4, eldiven +%6, sopa +%10, Haydar +%16); rakip eşyası düşer. */
 
 export function fight(
@@ -44,6 +51,7 @@ export function fight(
       bonus: (opt.bonus || 0) + ECO.cokOyunculu.yardimBonus,
     };
   }
+  if (!G || !G.proto) return brawl(n, enemyLooks, youLook, enemyName, opt);
   return new Promise<FightResult>((res) => {
     const N = clamp(n, 1, 3);
     ui.panel.className = 'panel fight';

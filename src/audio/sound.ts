@@ -84,6 +84,22 @@ export function sfx(name: string) {
       tone('square', 392, 392, 0.12, 0.05);
       tone('square', 330, 330, 0.18, 0.05, 0.13);
       break;
+    case 'yumruk': // tok vuruş
+      thud(0.5);
+      tone('square', 140, 70, 0.07, 0.05);
+      break;
+    case 'tekme': // ağır vuruş
+      thud(0.75);
+      tone('sawtooth', 110, 45, 0.16, 0.07);
+      break;
+    case 'savus': // çelik çınlaması
+      tone('triangle', 1480, 1180, 0.12, 0.09);
+      tone('square', 2200, 1900, 0.06, 0.04, 0.02);
+      break;
+    case 'blok':
+      thud(0.25);
+      tone('triangle', 520, 420, 0.06, 0.05);
+      break;
     case 'geri': // geri sayım tık
       tone('square', 660, 660, 0.08, 0.06);
       break;

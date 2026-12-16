@@ -154,9 +154,9 @@ export function maybeSpawnMudavim(): Pax | null {
   };
 }
 
-/** yolculuk sırasında bir kez olay kartı açılsın mı (kariyer) */
+/** yolculuk sırasında bir kez olay kartı açılsın mı (prototip davranışında hiç açılmaz) */
 export function maybeRideEvent(p: Pax): boolean {
-  if (!G.career || p.olayBakildi || (p.driven || 0) < ECO.olay.mesafe) return false;
+  if (G.proto || p.olayBakildi || (p.driven || 0) < ECO.olay.mesafe) return false;
   p.olayBakildi = true;
   return Math.random() < ECO.olay.ihtimal;
 }

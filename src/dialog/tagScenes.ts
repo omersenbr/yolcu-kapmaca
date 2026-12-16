@@ -74,7 +74,7 @@ export async function tagVsTaxi(n) {
     'Taksici',
     home ? { bonus: 0.25, ally: LOOK.komsu, note: O.homeNote, enemyWeapon: EW } : { enemyWeapon: EW },
   );
-  const fv: Vars = { ...v, hız: r.rate.toFixed(1).replace('.', ','), şans: Math.round(r.ch * 100) };
+  const fv: Vars = { ...v, hız: r.rate.toFixed(1).replace('.', ','), şans: Math.round(r.ch * 100), vurus: r.hits, savus: r.parries || 0 };
   if (r.win) {
     ui.panel.className = 'panel taxi';
     setCast([
