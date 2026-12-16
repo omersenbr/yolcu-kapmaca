@@ -2538,9 +2538,9 @@
  },
  "shop": {
   "title": "Mağaza",
-  "note": "Prototipte hepsi bedava; ileride mağazada satılacak.",
+  "note": "Kasandaki ₺ ve turistlerden kazandığın $ ile alınır. Hızlı günün kârının bir kısmı da kasana kumbara olarak düşer.",
   "ornTitle": "Araç süsleri",
-  "wpnTitle": "Kavga eşyaları (kazanma şansına eklenir)",
+  "wpnTitle": "Kavga eşyaları (dövüşte hasar ve özel hamle)",
   "weapons": [
    {
     "id": "none",
@@ -2673,7 +2673,88 @@
     "p": 0.2
    }
   ],
-  "enemyLine": "Rakibin elinde: {eşya} (−%{ceza})"
+  "enemyLine": "Rakibin elinde: {eşya} (−%{ceza})",
+  "ui": {
+   "kasa": "Kasa",
+   "dolar": "Dolar",
+   "sekmeler": {
+    "firsat": "Fırsat",
+    "sus": "Süsler",
+    "kavga": "Kavga",
+    "korna": "Korna"
+   },
+   "al": "AL",
+   "tak": "TAK",
+   "takili": "TAKILI",
+   "dinle": "Dinle",
+   "yetmez": "Para yetmiyor",
+   "nadirlik": {
+    "siradan": "Sıradan",
+    "nadir": "Nadir",
+    "efsane": "Efsane"
+   },
+   "aldin": "{esya} senin! Hayırlı olsun, {sabi}... yani reis.",
+   "aldinListe": [
+    "{esya} senin! Hayırlı olsun reis.",
+    "{esya} alındı. Mahallede konuşulur.",
+    "{esya} geldi. Kasaya dua et.",
+    "{esya} takıldı mı? Takılmadıysa tak!"
+   ],
+   "yetmezListe": [
+    "Kasada o kadar yok reis.",
+    "Kart çekmiyor, bozuk da yok.",
+    "Dolar lazım, dolar! Turist bul."
+   ],
+   "sandikBaslik": "Günün sandığı",
+   "sandikAc": "AÇ",
+   "sandikYarin": "Yarın yine gel",
+   "sandikNot": "Her gün bir sandık bedava.",
+   "sandikTL": "Sandıktan ₺{tutar} çıktı!",
+   "sandikUSD": "Sandıktan ${tutar} çıktı! Turist parası.",
+   "sandikEsya": "Sandıktan {esya} çıktı!",
+   "firsatBaslik": "Günün fırsatı",
+   "firsatNot": "%{indirim} indirim, gece yarısına kadar.",
+   "firsatYok": "Bugünlük fırsat kalmadı, hepsi sende.",
+   "kurBaslik": "Döviz bürosu",
+   "kurNot": "1 $ = ₺{kur} (alış)",
+   "kurAl": "{usd} $ al",
+   "kurSat": "{usd} $ boz",
+   "kumbara": "Kumbaraya +₺{tutar} (kariyer kasası)",
+   "koleksiyon": "Koleksiyon: {sahip}/{toplam}"
+  },
+  "horns": [
+   {
+    "id": "standart",
+    "t": "Fabrika kornası",
+    "d": "Bip bip. Sıradan ama dürüst."
+   },
+   {
+    "id": "dolmus",
+    "t": "Dolmuş kornası",
+    "d": "İki ton: “Var mı inen?”"
+   },
+   {
+    "id": "dugun",
+    "t": "Düğün konvoyu",
+    "d": "Dıt dıt dıt dıııt! Gelin arabası arkada."
+   },
+   {
+    "id": "ordek",
+    "t": "Ördek kornası",
+    "d": "Vak vak. Kimse ciddiye almaz."
+   },
+   {
+    "id": "tir",
+    "t": "TIR havası",
+    "d": "Boğaz Köprüsü titrer."
+   },
+   {
+    "id": "melodi",
+    "t": "Melodili korna",
+    "d": "Kırk yıllık taksicinin gururu."
+   }
+  ],
+  "hornTitle": "Kornalar (yolcu teslim edince çalar)"
  },
  "tagLevels": {
   "intro": "Aracın: {arac} · Seviye {seviye}",

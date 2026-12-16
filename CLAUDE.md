@@ -26,7 +26,7 @@ Prototipteki ana sistemler:
 - **Tag seviyeleri:** Teslim edilen yolcu sayısıyla 5 seviye (0, 8, 20, 38, 60): emektar hatchback → kompakt sedan → yeni hatchback → kompakt SUV → siyah lüks sedan. Seviye arttıkça ücret (×1,0 → ×1,5), yolcu sabrı ve bahşiş ihtimali artar. Seviye kalıcı.
 - **Gün süresi:** Kolay 10, Orta 8, Zor 6 dakika (05:00’ten başlayıp tam gün).
 - **Reklamla son şans (simüle):** Tag’ci avukat arar, taksici torpil (“Sen benim kim olduğumu biliyor musun?”). Telsiz istihbaratı ve benzin kartı ödüllü reklam fikirleri.
-- **Mağaza:** 16 araç süsü ve 4 kavga eşyası; şimdilik hepsi bedava, fiyatlar veri dosyasında.
+- **Mağaza:** (`src/sim/shop.ts` kurallar, `src/ui/shop.ts` ekran; fiyatlar `ekonomi.json` → `magaza`, metinler `dialoglar.json` → `shop`) Cüzdan kariyerin cüzdanıdır: ₺ kasa ve turist doları ($). 16 araç süsü, 4 kavga eşyası, 6 korna (yolcu teslim edince çalar, sesler `sound.ts` → `hornSfx`); nadirlik (sıradan/nadir/efsane), bazıları yalnız dolarla. Fırsat sekmesi: günlük bedava sandık, günün fırsatı (%40 indirim), döviz bürosu. Hızlı günün kârının %25’i kariyer kasasına kumbara olarak düşer. Sahip olunanlar `yk-sahip`.
 - **Sıralama:** Şimdilik yerel (localStorage), rol başına ilk 10.
 - **Sunum:** Sorgu paneli açılırken kamera olaya yaklaşır ve o kare panelin arka planı olur (“donmuş kare”). Ekran geçişlerinde ekranın kendisi sağ alt köşesinden kıvrılarak çevrilir (~0,68 sn, yaklaşık 40 kare). Ana ekran mobil oyun düzeninde: tam ekran kapak, profil rozeti, iki büyük rol düğmesi, alt menü, alttan açılan sayfalar.
 

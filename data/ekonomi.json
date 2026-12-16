@@ -446,5 +446,43 @@
       "bat": { "hasar": 26, "hepsi": true },
       "haydar": { "hasar": 50 }
     }
+  },
+  "magaza": {
+    "_not": "Fiyatlar: tl = kariyer kasasından ₺, usd = turist doları. nadirlik: siradan, nadir, efsane. hizliPay: hızlı günün kârının kumbaraya giden payı.",
+    "hizliPay": 0.25,
+    "esyalar": {
+      "nazar": { "tl": 4000, "n": "siradan" },
+      "tree": { "tl": 2500, "n": "siradan" },
+      "star": { "tl": 5000, "n": "siradan" },
+      "dice": { "tl": 6000, "n": "siradan" },
+      "flag": { "tl": 6000, "n": "siradan" },
+      "lashes": { "tl": 8000, "n": "siradan" },
+      "fes": { "tl": 12000, "n": "nadir" },
+      "dog": { "tl": 14000, "n": "nadir" },
+      "checker": { "tl": 15000, "n": "nadir" },
+      "carpet": { "tl": 18000, "n": "nadir" },
+      "flames": { "tl": 22000, "n": "nadir" },
+      "eagle": { "usd": 25, "n": "nadir" },
+      "led": { "tl": 30000, "n": "efsane" },
+      "disco": { "usd": 40, "n": "efsane" },
+      "horn": { "usd": 60, "n": "efsane" },
+      "crown": { "usd": 90, "n": "efsane" },
+      "tespih": { "tl": 7500, "n": "siradan" },
+      "gloves": { "tl": 20000, "n": "nadir" },
+      "bat": { "tl": 45000, "n": "nadir" },
+      "haydar": { "usd": 120, "n": "efsane" },
+      "dolmus": { "tl": 3000, "n": "siradan" },
+      "ordek": { "tl": 5000, "n": "siradan" },
+      "dugun": { "tl": 12000, "n": "nadir" },
+      "tir": { "tl": 18000, "n": "nadir" },
+      "melodi": { "usd": 30, "n": "efsane" }
+    },
+    "firsatIndirim": 40,
+    "sandik": {
+      "tl": [1500, 6000],
+      "usd": [2, 8],
+      "agirlik": { "tl": 55, "usd": 33, "esya": 12 }
+    },
+    "kurAdim": 10
   }
 }

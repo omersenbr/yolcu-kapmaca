@@ -7,7 +7,8 @@ import { DLG, MANIFEST } from '../sim/content';
 import { G, TL, tagLevel } from '../sim/state';
 import { levelUp } from './ceremony';
 import { T, tlFmt } from '../sim/util';
-import { muted, sfx } from '../audio/sound';
+import { hornSfx, muted, sfx } from '../audio/sound';
+import { horn } from '../sim/shop';
 import { playerScr } from '../render/view';
 
 let seed = 7;
@@ -141,6 +142,7 @@ function fly(d: number, usd = false) {
 let lastStamp = 0;
 export function juice(kind: string, n?: number) {
   if (kind === 'seviye' && G) setTimeout(() => levelUp(TL().ad, 'tag' + (tagLevel() + 1)), 1800);
+  if (/^(teslim|teslimTag|sisti|kazik)$/.test(kind)) setTimeout(() => hornSfx(horn()), 380);
   const J = DLG.juice && DLG.juice[kind];
   if (!J) return;
   const layer = $('juiceLayer');
