@@ -162,7 +162,8 @@ export async function pickupDialog(p) {
     ];
   }
   if (foreign) opts.splice(1, 0, { t: T(S.notMine, v), kind: 'notmine' });
-  const o = await ask(L.name, T(p.refused ? S.greetAgain : S.greet, v), opts, info);
+  const g = p.refused ? S.greetAgain : S.greet; // çeşitlemeyle liste olabilir
+  const o = await ask(L.name, T(Array.isArray(g) ? rnd(g) : g, v), opts, info);
   if (o.kind === 'take') {
     setCast([
       { svg: face(LOOK.taxi1, 'smile'), name: 'Sen' },

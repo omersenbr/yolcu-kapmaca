@@ -12,7 +12,7 @@ import { renderLB } from './leaderboard';
 import { pageTurn } from './pageflip';
 import { newGame, nitro } from '../sim/game';
 import type { ShiftOpts } from '../sim/game';
-import { careerMode, nextShift, openCareer } from './career';
+import { careerMode, claimDailyToast, nextShift, openCareer } from './career';
 import { mpEnabled, mpStart, mpStop, mpUrl, setMp } from '../net/mp';
 import { freeformOn, setFreeform } from '../dialog/voice';
 import { clearLearned, myLearned } from '../sim/learn';
@@ -54,7 +54,10 @@ export let pendingRole = null;
 export function openSheet(k) {
   document.querySelectorAll<HTMLElement>('#start .sheet').forEach((x) => (x.hidden = x.id !== 'sh-' + k));
   if (k === 'lbs') renderLB($('lb'));
-  if (k === 'shop') paintShop();
+  if (k === 'shop') {
+    claimDailyToast();
+    paintShop();
+  }
   if (k === 'meta') paintMeta();
 }
 export function closeSheets() {

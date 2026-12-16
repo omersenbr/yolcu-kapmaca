@@ -3669,3 +3669,134 @@ body.inmenu .hud {
 .home .chip #pLvl {
   display: none;
 }
+
+/* ================= DÜZELTMELER: çakışmalar ve yatay ekran ================= */
+/* logo ve alt yazı dokunuşu yutmasın (masaüstünde “?” düğmesinin üstüne biniyordu) */
+.home .hlogo,
+.home .hsub {
+  pointer-events: none;
+}
+/* bildirim balonu görev kartı ve acil sayacının altına insin, onları örtmesin */
+.toast {
+  top: 84px;
+}
+/* yatay telefon: logo gizlenir, roller yan yana */
+@media (orientation: landscape) and (max-height: 560px) {
+  .home .hlogo,
+  .home .hsub {
+    display: none;
+  }
+  .home .hplay {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    bottom: 84px;
+    left: 190px;
+    right: 64px;
+  }
+  .home .hplay > #modeSel,
+  .home .hplay > #diff {
+    grid-column: 1 / -1;
+  }
+  .home .hnav button {
+    padding: 3px 0 4px;
+  }
+  .home .hnav img,
+  .home .hnav .nsvg {
+    width: 24px;
+    height: 24px;
+  }
+  .toast {
+    top: 64px;
+  }
+  /* sorgu ve kavga paneli iki sütun: solda sahne, sağda balon ve cevaplar */
+  .comic {
+    padding: 6px;
+  }
+  .panel {
+    max-width: 860px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    grid-template-areas:
+      'cap cap'
+      'cast bubble'
+      'cast meter'
+      'cast timer'
+      'cast answers';
+    grid-template-rows: auto auto auto auto 1fr;
+    column-gap: 12px;
+    align-items: start;
+    padding: 8px 10px 10px;
+  }
+  .panel > .cap {
+    grid-area: cap;
+  }
+  .panel > .cast {
+    grid-area: cast;
+  }
+  .panel > .bubble {
+    grid-area: bubble;
+  }
+  .panel > .meter {
+    grid-area: meter;
+  }
+  .panel > .timer {
+    grid-area: timer;
+  }
+  .panel > .answers {
+    grid-area: answers;
+  }
+  .tutor {
+    right: 120px;
+    bottom: 12px;
+    left: 110px;
+  }
+}
+/* geniş ekran: menü öğeleri ekran boyunca uzamasın */
+@media (min-width: 700px) and (min-height: 561px) {
+  .home .hplay {
+    left: 50%;
+    right: auto;
+    width: 560px;
+    transform: translateX(-50%);
+  }
+  .home .hnav {
+    left: 50%;
+    right: auto;
+    width: 640px;
+    transform: translateX(-50%);
+  }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  .panel.brawl .bctl .ans {
+    min-height: 0;
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+}
+/* alttan açılan sayfalar hep açık renk kâğıt: koyu temada kartlar koyulaşmasın */
+.home .sheet {
+  --surface: #fbfaf7;
+  --text: #18191c;
+  --muted: #5d6068;
+}
+@media (min-width: 760px) {
+  .home .sheet {
+    left: 50%;
+    right: auto;
+    width: 720px;
+    transform: translateX(-50%);
+  }
+}
+.home .sheet {
+  color-scheme: light;
+}
+@media (max-width: 380px) {
+  .endstamp {
+    right: 2px;
+    padding: 14px 14px;
+  }
+  .endstamp b {
+    font-size: 21px;
+  }
+}

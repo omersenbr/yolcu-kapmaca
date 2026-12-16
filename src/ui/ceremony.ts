@@ -86,6 +86,8 @@ export function endReveal(why: string, final: number, rekor: boolean) {
     } else {
       el.textContent = txt; // son değer hesaplanan metinle birebir
       st.hidden = false;
+      // damga kazanç rakamının yanına basılır; üstteki döküm satırlarını örtmesin
+      if (st.offsetParent === el.offsetParent) st.style.top = el.offsetTop + el.offsetHeight / 2 - st.offsetHeight / 2 + 'px';
       sfx(good ? 'iyi' : 'kotu');
     }
   };
