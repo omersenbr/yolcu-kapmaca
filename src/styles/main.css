@@ -3762,3 +3762,477 @@ body.inmenu .hud {
     flex: 1;
   }
 }
+
+/* ================= OYUN HİSSİ KATMANI =================
+   Dergi karikatürü dili korunur (mürekkep kontur, tram noktası, düz renk); üstüne mobil oyun hissi:
+   basılınca içine gömülen kalın düğmeler (alt mürekkep derinliği + üst parlak şerit), kurdele başlıklar,
+   logonun arkasında dönen ışın patlaması, cüzdan çubuğu, zıplayarak gelen ekran öğeleri. */
+:root {
+  --depth: 0 5px 0 var(--ink);
+  --depth-on: 0 1px 0 var(--ink);
+  --hi: inset 0 4px 0 rgba(255, 255, 255, 0.42);
+  --lo: inset 0 -5px 0 rgba(0, 0, 0, 0.16);
+  --dots: radial-gradient(rgba(0, 0, 0, 0.09) 1.2px, transparent 1.5px) 0 0 / 7px 7px;
+  --dots-w: radial-gradient(rgba(255, 255, 255, 0.22) 1.2px, transparent 1.5px) 0 0 / 7px 7px;
+  --pop: cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+@keyframes gPop {
+  from {
+    transform: scale(0.4) rotate(-8deg);
+    opacity: 0;
+  }
+}
+@keyframes gRise {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+}
+@keyframes gSpin {
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+@keyframes gShine {
+  0%,
+  70% {
+    transform: translateX(-120%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(320%) skewX(-20deg);
+  }
+}
+
+/* ---- ana ekran ---- */
+.home .hburst {
+  position: absolute;
+  left: 50%;
+  top: 140px;
+  width: 640px;
+  height: 640px;
+  transform: translate(-50%, -50%);
+  background: repeating-conic-gradient(rgba(255, 210, 60, 0.42) 0 9deg, rgba(255, 210, 60, 0) 9deg 18deg);
+  -webkit-mask: radial-gradient(circle, #000 18%, transparent 62%);
+  mask: radial-gradient(circle, #000 18%, transparent 62%);
+  animation: gSpin 60s linear infinite;
+  pointer-events: none;
+  z-index: 1;
+}
+.home .hlogo {
+  font-size: 68px;
+  -webkit-text-stroke: 4px #111;
+  text-shadow:
+    0 6px 0 #111,
+    5px 6px 0 #111;
+  animation: gPop 0.7s var(--pop) both;
+}
+.home .hlogo::first-line {
+  color: #fff;
+}
+.home .hsub {
+  animation: gRise 0.5s 0.25s ease-out both;
+}
+.home .hplay {
+  animation: gRise 0.45s 0.1s ease-out both;
+}
+.home .hnav {
+  animation: gRise 0.45s 0.2s ease-out both;
+}
+
+/* profil rozeti ve cüzdan çubuğu */
+.home .htop {
+  gap: 8px;
+}
+.home .chip {
+  box-shadow: var(--depth);
+}
+.home .hwallet {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+.home .hwallet[hidden],
+.home .hwallet span[hidden] {
+  display: none;
+}
+.home .chip {
+  min-width: 0;
+  flex-shrink: 1;
+}
+.home .chip .pt {
+  min-width: 0;
+}
+.home .chip b,
+.home .chip small {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.home .hwallet span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 10px 2px 3px;
+  background: #1d1d22;
+  border: 3px solid #111;
+  border-radius: 999px;
+  box-shadow: 0 3px 0 #111;
+  color: #fff;
+  font:
+    400 17px/1 'Bangers',
+    'Archivo Black',
+    sans-serif;
+  letter-spacing: 0.6px;
+}
+.home .hwallet i.cur {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 2px solid #111;
+  border-radius: 50%;
+  font:
+    800 12px/1 system-ui,
+    sans-serif;
+  font-style: normal;
+  color: #111;
+  background: #ffc20e;
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.2);
+}
+.home .hwallet i.cur.usd {
+  background: #7dc87a;
+}
+.home .ibtn {
+  box-shadow: var(--depth), var(--hi);
+  background: #ffc20e;
+}
+.home .ibtn:active {
+  transform: translateY(4px);
+  box-shadow: var(--depth-on);
+}
+@media (max-width: 370px) {
+  .home .hwallet span {
+    font-size: 15px;
+    padding-right: 7px;
+  }
+}
+
+/* rol düğmeleri: büyük, basılınca gömülen oyun kartları */
+.home .role {
+  position: relative;
+  overflow: hidden;
+  border-width: 3.5px;
+  border-radius: 18px;
+  padding: 12px 64px 12px 14px;
+  box-shadow:
+    0 6px 0 #111,
+    var(--hi),
+    var(--lo);
+  transition:
+    transform 0.06s,
+    box-shadow 0.06s;
+}
+.home .role.taxi {
+  background: var(--dots), #ffc20e;
+}
+.home .role.tag {
+  background: var(--dots), #7b86ff;
+}
+.home .role:active {
+  transform: translateY(5px);
+  box-shadow:
+    0 1px 0 #111,
+    var(--hi);
+}
+.home .role .rt b {
+  font-size: 32px;
+  -webkit-text-stroke: 1.5px #111;
+  paint-order: stroke fill;
+  color: #fff;
+  text-shadow: 0 3px 0 #111;
+}
+.home .role .rcar {
+  filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.45));
+}
+/* sağda yuvarlak “oyna” rozeti */
+.home .role::after {
+  content: '';
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  width: 42px;
+  height: 42px;
+  margin-top: -21px;
+  border: 3px solid #111;
+  border-radius: 50%;
+  background:
+    linear-gradient(#111, #111) center / 0 0 no-repeat,
+    #fbf6ea;
+  box-shadow:
+    0 3px 0 #111,
+    inset 0 -4px 0 rgba(0, 0, 0, 0.15);
+}
+.home .role::before {
+  content: '';
+  position: absolute;
+  right: 23px;
+  top: 50%;
+  margin-top: -10px;
+  border-style: solid;
+  border-width: 10px 0 10px 17px;
+  border-color: transparent transparent transparent #d93636;
+  z-index: 1;
+  filter: drop-shadow(1px 0 0 #111) drop-shadow(-1px 0 0 #111) drop-shadow(0 1px 0 #111) drop-shadow(0 -1px 0 #111);
+}
+.home .role.taxi:not([disabled])::after,
+.home .role.taxi:not([disabled])::before {
+  animation: gBadge 1.1s ease-in-out infinite;
+}
+@keyframes gBadge {
+  50% {
+    scale: 1.12;
+  }
+}
+.home .role .rt {
+  position: relative;
+}
+/* parlama geçişi */
+.home .role.taxi .rt::after {
+  content: '';
+  position: absolute;
+  top: -20px;
+  bottom: -20px;
+  left: 0;
+  width: 40px;
+  background: rgba(255, 255, 255, 0.35);
+  animation: gShine 4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* mod ve zorluk seçimi: mürekkep yuvada kayan düğmeler */
+.home .diff {
+  gap: 4px;
+  padding: 4px;
+  background: rgba(17, 17, 17, 0.88);
+  border: 3px solid #111;
+  border-radius: 999px;
+  box-shadow: 0 4px 0 #111;
+  align-self: center;
+  width: 100%;
+  max-width: 360px;
+}
+.home .diff button {
+  max-width: none;
+  border: 2.5px solid transparent;
+  background: transparent;
+  color: #fbf6ea;
+  box-shadow: none;
+  padding: 7px 0 6px;
+  transition:
+    transform 0.08s,
+    background 0.1s;
+}
+.home .diff button[aria-pressed='true'] {
+  background: #ffc20e;
+  color: #111;
+  border-color: #111;
+  box-shadow:
+    0 3px 0 #000,
+    inset 0 3px 0 rgba(255, 255, 255, 0.5);
+  transform: translateY(-1px);
+}
+.home .diff button:active {
+  transform: translateY(2px);
+}
+.home .mode button[aria-pressed='true'] {
+  background: #ff6b5b;
+  color: #fff;
+  -webkit-text-stroke: 0.8px #111;
+}
+
+/* alt menü */
+.home .hnav button {
+  border-width: 3px;
+  border-radius: 16px;
+  box-shadow:
+    0 5px 0 #111,
+    var(--hi),
+    var(--lo);
+  background: var(--dots), #fbf6ea;
+  transition: transform 0.06s;
+}
+.home .hnav button:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 #111;
+}
+.home .hnav button:active img,
+.home .hnav button:active .nsvg {
+  transform: scale(1.15) rotate(-6deg);
+}
+.home .hnav img,
+.home .hnav .nsvg {
+  transition: transform 0.12s var(--pop);
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.3));
+}
+
+/* ---- alttan açılan sayfalar ---- */
+.home .sheet {
+  background: var(--dots), #fbf6ea;
+  border: 4px solid #111;
+  border-bottom: 0;
+  border-radius: 24px 24px 0 0;
+  padding-top: 20px;
+  animation: sheetUp 0.32s var(--pop);
+}
+.home .sheet::before {
+  /* tutamaç */
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 7px;
+  width: 54px;
+  height: 6px;
+  margin-left: -27px;
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.25);
+}
+@media (min-width: 760px) {
+  .home .sheet {
+    animation: none;
+  }
+}
+.home .shead {
+  margin-bottom: 12px;
+}
+/* kurdele başlık */
+.home .shead b {
+  position: relative;
+  display: inline-block;
+  padding: 6px 26px 4px 18px;
+  font-size: 27px;
+  color: #fff;
+  -webkit-text-stroke: 1.5px #111;
+  paint-order: stroke fill;
+  text-shadow: 0 3px 0 #111;
+  background: #d93636;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 50%, 100% 100%, 0 100%, 10px 50%);
+  transform: rotate(-1.5deg);
+  margin-left: -6px;
+  filter: drop-shadow(0 3px 0 #111);
+}
+.home .shead {
+  filter: drop-shadow(0 0 0 transparent);
+}
+.home .sx {
+  background: #ff6b5b;
+  color: #fff;
+  box-shadow:
+    0 4px 0 #111,
+    inset 0 3px 0 rgba(255, 255, 255, 0.4);
+  font:
+    400 20px/1 'Bangers',
+    sans-serif;
+}
+.home .sx:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #111;
+}
+
+/* ---- genel düğmeler ---- */
+.btn {
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  box-shadow: var(--depth), var(--hi), var(--lo);
+  color: #111;
+  transition: transform 0.06s;
+}
+.btn.alt {
+  background: #fbf6ea;
+  color: #111;
+  border-color: var(--ink);
+}
+.btn:active,
+.role:active.btn {
+  transform: translateY(4px);
+  box-shadow: var(--depth-on);
+}
+
+/* mağaza ve başarım kartları */
+.shop .stabs button {
+  border-width: 3px;
+  box-shadow: 0 3px 0 var(--ink);
+}
+.shop .stabs button[aria-pressed='true'] {
+  box-shadow:
+    0 5px 0 var(--ink),
+    inset 0 3px 0 rgba(255, 255, 255, 0.5);
+  transform: translateY(-3px);
+}
+.shop .scard {
+  box-shadow: 0 5px 0 var(--ink);
+  border-radius: 16px;
+}
+.shop .scard.own {
+  box-shadow: 0 3px 0 var(--ink);
+}
+.shop .sbtn {
+  box-shadow:
+    0 4px 0 var(--ink),
+    inset 0 3px 0 rgba(255, 255, 255, 0.4);
+  transition: transform 0.06s;
+}
+.shop .sbtn:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--ink);
+}
+.shop .wallet span {
+  background: #1d1d22;
+  color: #fff;
+  border-width: 3px;
+  box-shadow: 0 3px 0 var(--ink);
+}
+
+/* ---- gün sonu kartı: zıplayarak gelir, para ışın patlamasının önünde ---- */
+#end:not([hidden]) .card {
+  animation: gPop 0.5s var(--pop) both;
+}
+#end .big {
+  position: relative;
+  isolation: isolate;
+}
+#end .big::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 260px;
+  height: 260px;
+  transform: translate(-50%, -50%);
+  background: repeating-conic-gradient(rgba(255, 194, 14, 0.5) 0 10deg, rgba(255, 194, 14, 0) 10deg 20deg);
+  -webkit-mask: radial-gradient(circle, #000 20%, transparent 64%);
+  mask: radial-gradient(circle, #000 20%, transparent 64%);
+  animation: gSpin 24s linear infinite;
+  z-index: -1;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .home .hburst,
+  #end .big::before,
+  .home .role.taxi::after,
+  .home .role.taxi::before,
+  .home .role.taxi .rt::after {
+    animation: none !important;
+  }
+}
+@media (max-height: 700px) {
+  .home .hlogo {
+    font-size: 54px;
+    top: 58px;
+  }
+  .home .hsub {
+    top: 160px;
+  }
+  .home .hburst {
+    top: 115px;
+  }
+}
