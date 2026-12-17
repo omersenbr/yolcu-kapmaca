@@ -1290,7 +1290,7 @@ button:focus-visible {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 22%;
+  object-position: 50% 40%;
 }
 .home .hshade {
   position: absolute;
@@ -4234,5 +4234,15 @@ body.inmenu .hud {
   }
   .home .hburst {
     top: 115px;
+  }
+}
+/* dikey ekranda kapaktaki olay (taksici, Tag aracı) düğmelerin üstünde kalsın: görsel biraz yukarı kayar */
+@media (orientation: portrait) {
+  .home .hbg {
+    inset: auto;
+    top: -13%;
+    left: 0;
+    height: 113%;
+    object-position: 50% 0;
   }
 }

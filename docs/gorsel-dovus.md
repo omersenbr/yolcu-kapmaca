@@ -1,9 +1,15 @@
 # Yandan dövüş: görsel listesi ve Gemini istemleri
 
-Dövüş (`src/fight/side.ts`) şimdilik geçici çizimle çalışıyor: `src/fight/rig.ts` içindeki iskelet,
-mürekkep konturlu düz renkli kol, bacak ve gövdeyi kodla çiziyor; kafa olarak karakter portresi kesilip takılıyor.
-Çizimler gelince aynı kemiklere parça parça giydirilecek (kesme parça / “cutout” animasyon). Animasyon kodda
-olduğu için **her karakterden tek bir parça sayfası** yeterli; poz poz çizim gerekmez.
+Dövüş (`src/fight/side.ts`) parça çizimleriyle çalışıyor: her karakter için tek bir parça sayfası
+(kafa, gövde, pelvis, üst kol, ön kol, yumruk, uyluk, baldır, ayakkabı) `src/fight/rig.ts` içindeki iskeletin
+kemiklerine giydirilir (kesme parça / “cutout” animasyon). Animasyon kodda olduğu için poz poz çizim gerekmez.
+Çizimi olmayan karakter düz renkli geçici çizime ve portre kafaya düşer.
+
+**Hazır olanlar** (Nano Banana, 2K; kaynaklar `kaynak/dovus/`): taksici, durakçı, Tag’ci, polis parça sayfaları ve
+yandan dövüş sahnesi (`assets/ui/fight_bg.webp`, akşamüstü İstanbul sokağı; zemin oranı `ekonomi.json` →
+`dovus.sahneZemin`). Kesme: `python3 scripts/cut_fighter_parts.py <karakter> kaynak/dovus/<karakter>_parca.webp`
+→ `assets/fighters/<karakter>/`, eklem noktaları manifest → `fighters`. Sırada: gizli taksici (şimdi taksici
+gövdesi + portre kafa), büyük abi.
 
 ## İskelet ve parçalar
 
@@ -80,5 +86,8 @@ black boots, no badge text.
 3. `assets/fighters/<karakter>/` altına `head.webp`, `torso.webp`, `pelvis.webp`, `uarm.webp`, `farm.webp`,
    `fist.webp`, `thigh.webp`, `shin.webp`, `shoe.webp`; her parçanın iki eklem noktası manifest’e
    (`fighters.<karakter>.<parça>.uc = [[x1,y1],[x2,y2]]`, piksel) yazılır.
-4. `rig.ts` → `drawFighter` her kemik için parça görselini iki uç noktası kemiğin iki ucuna gelecek şekilde
-   döndürüp ölçekleyerek çizer; görsel yoksa bugünkü düz renkli çizime düşer.
+4. `rig.ts` → `drawSkinned` her kemik için parça görselini iki uç noktası kemiğin iki ucuna gelecek şekilde
+   döndürüp ölçekleyerek çizer; arka kol ve bacak koyulaştırılmış kopyadan çizilir.
+
+Gemini sayfayı 3×3 ızgara çizer; Nano Banana bazen ince ızgara çizgisi ekler, betik hücreyi içeriden keser.
+Gövdede omuz yerinde ten renkli leke kalırsa gömlek rengine boyanır (taksicide yapıldı).
