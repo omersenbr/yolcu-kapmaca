@@ -38,9 +38,11 @@ export function loadCareer() {
     C.durak = rnd(ZONES).name;
     saveCareer();
   }
+  dispatchEvent(new Event('yk-cuzdan'));
 }
 export function saveCareer() {
   if (C) save(KEY, JSON.stringify(C));
+  dispatchEvent(new Event('yk-cuzdan')); // ana ekrandaki cüzdan çubuğu tazelenir
 }
 
 /* ---- ana ekrandaki “Hızlı gün / Kariyer” seçimi ---- */

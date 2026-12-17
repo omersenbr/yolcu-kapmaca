@@ -5615,23 +5615,24 @@
   }
  ],
  "dovus": {
-  "_not": "Yetenekli dövüş metinleri (src/fight/brawl.ts).",
+  "_not": "Yandan dövüş metinleri (src/fight/side.ts).",
   "baslik": "Kavga",
   "sen": "Sen",
   "tus": {
-   "savus": "SAVUŞ",
+   "geri": "GERİ",
+   "ileri": "İLERİ",
+   "savun": "SAVUN",
    "yumruk": "YUMRUK",
    "tekme": "TEKME",
    "ozel": "ÖZEL"
   },
   "ipucu": [
-   "Sarı ! görünce SAVUŞ’a bas; tam zamanında basarsan rakip sersemler. Kırmızı !!’dan ancak tam zamanında kurtulursun.",
-   "Gard alana yumruk işlemez, TEKME gardı kırar. Hamle kuranı tekmeyle durdurursun.",
-   "Nefesini idare et: boşa savuşursan açık verirsin, soluksuz kalırsan daha çok yersin.",
-   "Kesintisiz vuruşlar kombo yapar; kombo dolunca ÖZEL hamlen açılır."
+   "Sarı ! çıkınca SAVUN’a bas. Vuruş inmeden hemen önce basarsan savuşturursun, rakip sersemler.",
+   "Kırmızı !! savunmayı kırar: GERİ bas, kaç. Boşa sallayan rakip açık verir, dal!",
+   "Gard alana yumruk işlemez; TEKME gardı kırar. Hamle kuran yumrukla durmaz, tekmeyle kesersin.",
+   "Seri vuruş kombo yapar; kombo dolunca ÖZEL hamlen açılır."
   ],
-  "coklu": "{n} kişi birden üstüne geliyor! Rakibe dokunarak hedef seç.",
-  "eldeki": "Elinde {eşya}: özel hamlen “{ozel}”",
+  "coklu": "{n} kişiler, sırayla gelecekler. Hepsini yere ser!",
   "ozel": {
    "none": "KAFA!",
    "tespih": "TESPİH ŞAKLATMA!",
@@ -5639,13 +5640,12 @@
    "bat": "SOPA SAVURMA!",
    "haydar": "HAYDAR!"
   },
-  "kombo": "{n}’li kombo!",
+  "kombo": "{n} KOMBO!",
   "gard": "GARD",
   "gardKirdi": "GARD KIRILDI!",
   "kestin": "KESTİN!",
   "sersem": "★★",
   "blok": "BLOK",
-  "nefesYok": "Nefes!",
   "savusturdun": [
    "SAVUŞTURDUN!",
    "TAM ZAMANINDA!",
@@ -5672,7 +5672,18 @@
   },
   "kazandin": "{vurus} vuruş, {savus} savuşturma, en uzun kombo {kombo}. Ayakta kalan sensin!",
   "kaybettin": "{vurus} vuruş, {savus} savuşturma... ama yere düşen sen oldun.",
-  "bosSavus": "Boşa savuştun!"
+  "raunt": "RAUNT {n}",
+  "basla": "DÖVÜŞ!",
+  "nakavt": "NAKAVT!",
+  "siradaki": "SIRADAKİ!",
+  "sureBitti": "SÜRE BİTTİ!",
+  "kazandinBaslik": "KAZANDIN!",
+  "kaybettinBaslik": "YERE SERİLDİN!",
+  "acik": "AÇIK!",
+  "kacti": "KAÇTIN!",
+  "tabela": "TAKSİ DURAĞI",
+  "yardim": "{ad} daldı!",
+  "eldeki": "Elinde {eşya}: özel hamlen “{ozel}”"
  },
  "meta": {
   "_not": "Kalıcı ilerleme metinleri: şoför seviyesi unvanları, başarımlar ({hedef} kademe hedefi).",

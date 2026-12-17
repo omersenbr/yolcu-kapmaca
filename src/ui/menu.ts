@@ -12,7 +12,7 @@ import { renderLB } from './leaderboard';
 import { pageTurn } from './pageflip';
 import { newGame, nitro } from '../sim/game';
 import type { ShiftOpts } from '../sim/game';
-import { careerMode, claimDailyToast, nextShift, openCareer } from './career';
+import { career, careerMode, claimDailyToast, nextShift, openCareer } from './career';
 import { mpEnabled, mpStart, mpStop, mpUrl, setMp } from '../net/mp';
 import { freeformOn, setFreeform } from '../dialog/voice';
 import { clearLearned, myLearned } from '../sim/learn';
@@ -62,9 +62,21 @@ export function openSheet(k) {
 }
 export function closeSheets() {
   document.querySelectorAll<HTMLElement>('#start .sheet').forEach((x) => (x.hidden = true));
+  paintWallet();
 }
+/** ana ekranın cüzdan çubuğu: kariyer kasası ve turist doları */
+export function paintWallet() {
+  const c = career();
+  $('hWallet').hidden = !c;
+  if (!c) return;
+  $('hTl').textContent = Math.round(c.kasa).toLocaleString('tr-TR');
+  $('hUsd').textContent = Math.round(c.dolar).toLocaleString('tr-TR');
+  ($('hUsd').parentElement as HTMLElement).hidden = !c.dolar;
+}
+addEventListener('yk-cuzdan', () => paintWallet());
 export function paintProfile() {
   paintBadge();
+  paintWallet();
   $('pName').textContent = UNAME || 'Misafir';
   $('pLvl').textContent = `Tag seviye ${tagLevel() + 1} · ${TL().ad}`;
   const a = MANIFEST.characters.taksici && MANIFEST.characters.taksici.smile;

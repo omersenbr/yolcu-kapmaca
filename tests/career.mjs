@@ -45,7 +45,7 @@ const playShift = () => page.evaluate(async () => {
   for (let f = 1; f < 20000; f++) {
     if (!document.getElementById('end').hidden) return f;
     const comic = document.getElementById('comic');
-    if (!comic.hidden) { if (f % 6 === 0) { const b = document.querySelector('#answers button'); if (b) b.click(); } }
+    if (!comic.hidden) { if (f % 6 === 0) { const b = document.querySelector('#answers .punch') || document.querySelector('#answers button'); if (b) b.click(); } }
     else if (f % 40 === 0) window.dispatchEvent(new KeyboardEvent('keydown', { key: ['ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowLeft'][(f / 40) % 4] }));
     F.step(1, 1000 / 30);
     if (f % 30 === 0) await F.realFrame();
