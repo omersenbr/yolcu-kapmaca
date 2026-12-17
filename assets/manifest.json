@@ -466,7 +466,8 @@
   "fx_burst_red": "assets/ui/fx_burst_red.webp",
   "news_head": "assets/ui/news_head.jpg",
   "page": "assets/ui/page.jpg",
-  "cover": "assets/ui/cover.jpg"
+  "cover": "assets/ui/cover.jpg",
+  "fight_bg": "assets/ui/fight_bg.webp"
  },
  "cars_iso": {
   "_not": "2.5D araçlar (sabit kamera): 'on' aracın önü sol alta bakar, 'arka' araç sağ üste gider; diğer iki yön aynalanır. olcek: kaynak pikselin kare boyuna oranı için referans genişlik.",
@@ -1421,6 +1422,557 @@
      [
       456,
       75
+     ]
+    ]
+   }
+  }
+ },
+ "fighters": {
+  "_not": "Yandan dövüş parça çizimleri (src/fight/rig.ts). uc: iki eklem noktası, piksel.",
+  "taksici": {
+   "head": {
+    "file": "assets/fighters/taksici/head.webp",
+    "w": 214,
+    "h": 300,
+    "uc": [
+     [
+      99,
+      282
+     ],
+     [
+      107,
+      135
+     ]
+    ]
+   },
+   "torso": {
+    "file": "assets/fighters/taksici/torso.webp",
+    "w": 232,
+    "h": 300,
+    "uc": [
+     [
+      98,
+      12
+     ],
+     [
+      119,
+      276
+     ]
+    ]
+   },
+   "pelvis": {
+    "file": "assets/fighters/taksici/pelvis.webp",
+    "w": 300,
+    "h": 299,
+    "uc": [
+     [
+      150,
+      75
+     ],
+     [
+      150,
+      224
+     ]
+    ]
+   },
+   "uarm": {
+    "file": "assets/fighters/taksici/uarm.webp",
+    "w": 136,
+    "h": 300,
+    "uc": [
+     [
+      76,
+      36
+     ],
+     [
+      70,
+      263
+     ]
+    ]
+   },
+   "farm": {
+    "file": "assets/fighters/taksici/farm.webp",
+    "w": 114,
+    "h": 300,
+    "uc": [
+     [
+      46,
+      36
+     ],
+     [
+      81,
+      263
+     ]
+    ]
+   },
+   "fist": {
+    "file": "assets/fighters/taksici/fist.webp",
+    "w": 300,
+    "h": 154,
+    "uc": [
+     [
+      60,
+      77
+     ],
+     [
+      240,
+      77
+     ]
+    ]
+   },
+   "thigh": {
+    "file": "assets/fighters/taksici/thigh.webp",
+    "w": 153,
+    "h": 300,
+    "uc": [
+     [
+      75,
+      36
+     ],
+     [
+      96,
+      263
+     ]
+    ]
+   },
+   "shin": {
+    "file": "assets/fighters/taksici/shin.webp",
+    "w": 116,
+    "h": 300,
+    "uc": [
+     [
+      52,
+      36
+     ],
+     [
+      60,
+      263
+     ]
+    ]
+   },
+   "shoe": {
+    "file": "assets/fighters/taksici/shoe.webp",
+    "w": 300,
+    "h": 168,
+    "uc": [
+     [
+      114,
+      25
+     ],
+     [
+      285,
+      118
+     ]
+    ]
+   }
+  },
+  "durakci": {
+   "head": {
+    "file": "assets/fighters/durakci/head.webp",
+    "w": 272,
+    "h": 300,
+    "uc": [
+     [
+      126,
+      282
+     ],
+     [
+      136,
+      135
+     ]
+    ]
+   },
+   "torso": {
+    "file": "assets/fighters/durakci/torso.webp",
+    "w": 223,
+    "h": 300,
+    "uc": [
+     [
+      98,
+      12
+     ],
+     [
+      118,
+      276
+     ]
+    ]
+   },
+   "pelvis": {
+    "file": "assets/fighters/durakci/pelvis.webp",
+    "w": 282,
+    "h": 300,
+    "uc": [
+     [
+      141,
+      75
+     ],
+     [
+      141,
+      225
+     ]
+    ]
+   },
+   "uarm": {
+    "file": "assets/fighters/durakci/uarm.webp",
+    "w": 148,
+    "h": 300,
+    "uc": [
+     [
+      81,
+      36
+     ],
+     [
+      69,
+      263
+     ]
+    ]
+   },
+   "farm": {
+    "file": "assets/fighters/durakci/farm.webp",
+    "w": 129,
+    "h": 300,
+    "uc": [
+     [
+      55,
+      36
+     ],
+     [
+      89,
+      263
+     ]
+    ]
+   },
+   "fist": {
+    "file": "assets/fighters/durakci/fist.webp",
+    "w": 261,
+    "h": 226,
+    "uc": [
+     [
+      52,
+      113
+     ],
+     [
+      209,
+      113
+     ]
+    ]
+   },
+   "thigh": {
+    "file": "assets/fighters/durakci/thigh.webp",
+    "w": 155,
+    "h": 300,
+    "uc": [
+     [
+      72,
+      36
+     ],
+     [
+      82,
+      263
+     ]
+    ]
+   },
+   "shin": {
+    "file": "assets/fighters/durakci/shin.webp",
+    "w": 121,
+    "h": 300,
+    "uc": [
+     [
+      58,
+      36
+     ],
+     [
+      60,
+      263
+     ]
+    ]
+   },
+   "shoe": {
+    "file": "assets/fighters/durakci/shoe.webp",
+    "w": 300,
+    "h": 139,
+    "uc": [
+     [
+      114,
+      21
+     ],
+     [
+      285,
+      97
+     ]
+    ]
+   }
+  },
+  "tag": {
+   "head": {
+    "file": "assets/fighters/tag/head.webp",
+    "w": 258,
+    "h": 300,
+    "uc": [
+     [
+      128,
+      282
+     ],
+     [
+      129,
+      135
+     ]
+    ]
+   },
+   "torso": {
+    "file": "assets/fighters/tag/torso.webp",
+    "w": 183,
+    "h": 300,
+    "uc": [
+     [
+      64,
+      12
+     ],
+     [
+      92,
+      276
+     ]
+    ]
+   },
+   "pelvis": {
+    "file": "assets/fighters/tag/pelvis.webp",
+    "w": 250,
+    "h": 300,
+    "uc": [
+     [
+      125,
+      75
+     ],
+     [
+      125,
+      225
+     ]
+    ]
+   },
+   "uarm": {
+    "file": "assets/fighters/tag/uarm.webp",
+    "w": 120,
+    "h": 300,
+    "uc": [
+     [
+      66,
+      36
+     ],
+     [
+      59,
+      263
+     ]
+    ]
+   },
+   "farm": {
+    "file": "assets/fighters/tag/farm.webp",
+    "w": 118,
+    "h": 300,
+    "uc": [
+     [
+      44,
+      36
+     ],
+     [
+      78,
+      263
+     ]
+    ]
+   },
+   "fist": {
+    "file": "assets/fighters/tag/fist.webp",
+    "w": 292,
+    "h": 251,
+    "uc": [
+     [
+      58,
+      126
+     ],
+     [
+      234,
+      126
+     ]
+    ]
+   },
+   "thigh": {
+    "file": "assets/fighters/tag/thigh.webp",
+    "w": 142,
+    "h": 300,
+    "uc": [
+     [
+      74,
+      36
+     ],
+     [
+      79,
+      263
+     ]
+    ]
+   },
+   "shin": {
+    "file": "assets/fighters/tag/shin.webp",
+    "w": 112,
+    "h": 300,
+    "uc": [
+     [
+      54,
+      36
+     ],
+     [
+      55,
+      263
+     ]
+    ]
+   },
+   "shoe": {
+    "file": "assets/fighters/tag/shoe.webp",
+    "w": 300,
+    "h": 153,
+    "uc": [
+     [
+      114,
+      23
+     ],
+     [
+      285,
+      107
+     ]
+    ]
+   }
+  },
+  "polis": {
+   "head": {
+    "file": "assets/fighters/polis/head.webp",
+    "w": 249,
+    "h": 300,
+    "uc": [
+     [
+      120,
+      282
+     ],
+     [
+      124,
+      135
+     ]
+    ]
+   },
+   "torso": {
+    "file": "assets/fighters/polis/torso.webp",
+    "w": 191,
+    "h": 300,
+    "uc": [
+     [
+      86,
+      12
+     ],
+     [
+      100,
+      276
+     ]
+    ]
+   },
+   "pelvis": {
+    "file": "assets/fighters/polis/pelvis.webp",
+    "w": 300,
+    "h": 271,
+    "uc": [
+     [
+      150,
+      68
+     ],
+     [
+      150,
+      203
+     ]
+    ]
+   },
+   "uarm": {
+    "file": "assets/fighters/polis/uarm.webp",
+    "w": 162,
+    "h": 300,
+    "uc": [
+     [
+      62,
+      36
+     ],
+     [
+      112,
+      263
+     ]
+    ]
+   },
+   "farm": {
+    "file": "assets/fighters/polis/farm.webp",
+    "w": 158,
+    "h": 300,
+    "uc": [
+     [
+      49,
+      36
+     ],
+     [
+      112,
+      263
+     ]
+    ]
+   },
+   "fist": {
+    "file": "assets/fighters/polis/fist.webp",
+    "w": 263,
+    "h": 181,
+    "uc": [
+     [
+      53,
+      90
+     ],
+     [
+      210,
+      90
+     ]
+    ]
+   },
+   "thigh": {
+    "file": "assets/fighters/polis/thigh.webp",
+    "w": 145,
+    "h": 300,
+    "uc": [
+     [
+      72,
+      36
+     ],
+     [
+      72,
+      263
+     ]
+    ]
+   },
+   "shin": {
+    "file": "assets/fighters/polis/shin.webp",
+    "w": 122,
+    "h": 300,
+    "uc": [
+     [
+      53,
+      36
+     ],
+     [
+      70,
+      263
+     ]
+    ]
+   },
+   "shoe": {
+    "file": "assets/fighters/polis/shoe.webp",
+    "w": 251,
+    "h": 300,
+    "uc": [
+     [
+      95,
+      45
+     ],
+     [
+      238,
+      210
      ]
     ]
    }

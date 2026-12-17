@@ -15,7 +15,7 @@ import type { Look } from '../sim/types';
 import { bus } from '../sim/bus';
 import { sfx } from '../audio/sound';
 import type { FightOpts, FightResult } from './fight';
-import { POSES, type Build, type Pose, clonePose, cutHead, drawFighter, lerpPose } from './rig';
+import { POSES, type Build, type Pose, type Skin, clonePose, cutHead, drawFighter, lerpPose, loadSkin } from './rig';
 
 type St = 'intro' | 'idle' | 'walk' | 'atk' | 'block' | 'guard' | 'hurt' | 'stun' | 'dash' | 'down' | 'win' | 'wait';
 interface Atk {
@@ -42,6 +42,8 @@ interface F {
   bd: Build;
   head: HTMLCanvasElement | null;
   hurtHead: HTMLCanvasElement | null;
+  /** parça çizimleri (yoksa düz renkli geçici çizim) */
+  skin?: Skin | null;
   vx: number;
   flash: number;
   /** boştayken üst üste yediği vuruş */
@@ -70,6 +72,7 @@ const vib = (ms: number | number[]) => {
     /* titreşim yok */
   }
 };
+const BG = () => (MANIFEST.ui.fight_bg ? img(assetUrl(MANIFEST.ui.fight_bg)) : null);
 const ART = (l: Look) =>
   l && l.art && CHARS()[l.art] ? l.art : l === LOOK.taxi3 || l === LOOK.komsu ? 'taksici' : 'durakci';
 function headUrl(l: Look, mood: string) {
@@ -192,6 +195,7 @@ export function sideFight(
       all.map(async (a) => {
         a.head = await cutHead(headUrl(a.look, 'angry'));
         a.hurtHead = await cutHead(headUrl(a.look, 'hurt'));
+        a.skin = await loadSkin(ART(a.look));
       }),
     ).catch(() => {});
 
@@ -864,7 +868,7 @@ export function sideFight(
           -1,
           w.pose,
           { ...w.bd, h: w.bd.h * 0.82 },
-          { head: w.head, dim: 1 },
+          { head: w.head, dim: 1, skin: w.skin },
         );
         ctx.restore();
       }
@@ -877,7 +881,7 @@ export function sideFight(
           1,
           ally.pose,
           { ...ally.bd, h: ally.bd.h * 0.82 },
-          { head: ally.head, dim: 1 },
+          { head: ally.head, dim: 1, skin: ally.skin },
         );
         ctx.restore();
       }
@@ -909,7 +913,13 @@ export function sideFight(
         a.f,
         a.pose,
         a.bd,
-        { head: (hurtHead ? a.hurtHead : a.head) || a.head, weapon: a.wpn, flash: a.flash },
+        {
+          head: (hurtHead ? a.hurtHead : a.head) || a.head,
+          weapon: a.wpn,
+          flash: a.flash,
+          skin: a.skin,
+          portraitHead: !!(a.look && a.look.sting),
+        },
         bob,
       );
       const [hx, hy] = r.head;
@@ -1058,6 +1068,17 @@ export function sideFight(
     /** sokak: dükkân duvarı, kepenk, durak tabelası, kaldırım (paralaks) */
     const backdrop = (_S: number, gy: number) => {
       const S = Math.min(cw / 6.4, ch / 3.9); // arka plan yakınlaşmaz (paralaks katmanı)
+      const bg = BG();
+      if (bg && bg.complete && bg.naturalWidth) {
+        // çizili sokak: zemin çizgisi dövüşçülerin bastığı yere oturur, kamera kaydıkça yarı hızla kayar
+        const H = gy / C.sahneZemin,
+          W = (H * bg.naturalWidth) / bg.naturalHeight;
+        const x0 = clamp((cw - W) / 2 - (camX - ARENA / 2) * S * 0.5, cw - W, 0);
+        ctx.fillStyle = '#3d3a44';
+        ctx.fillRect(0, 0, cw, ch);
+        ctx.drawImage(bg, x0, 0, W, H);
+        return;
+      }
       const off = -(camX * S) * 0.5;
       ctx.fillStyle = '#efe0b9';
       ctx.fillRect(0, 0, cw, gy);

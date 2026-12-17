@@ -404,6 +404,7 @@
     "yuru": 2.4,
     "rakipYuru": 1.7,
     "atil": 0.6,
+    "sahneZemin": 0.9,
     "kac": { "hiz": 6.5, "sure": 0.22, "dokunulmaz": 0.2, "bekle": 0.45 },
     "yumruk": { "hasar": 6, "menzil": 1.08, "hazir": 0.06, "vurus": 0.09, "toparlan": 0.14, "itme": 0.18 },
     "tekme": { "hasar": 11, "menzil": 1.48, "hazir": 0.16, "vurus": 0.1, "toparlan": 0.3, "itme": 0.5 },
