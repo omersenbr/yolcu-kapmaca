@@ -2100,7 +2100,11 @@ body.inmenu .hud {
   animation: stampIn 1.5s cubic-bezier(0.2, 1.4, 0.4, 1) both;
 }
 .stampfx b {
-  font: 400 34px/1 'Bangers', 'Archivo Black', system-ui, sans-serif;
+  font:
+    400 34px/1 'Bangers',
+    'Archivo Black',
+    system-ui,
+    sans-serif;
   letter-spacing: 1.5px;
   color: #141414;
   -webkit-text-stroke: 1px #141414;
@@ -2177,7 +2181,11 @@ body.inmenu .hud {
   display: none;
 }
 .countdown b {
-  font: 400 120px/1 'Bangers', 'Archivo Black', system-ui, sans-serif;
+  font:
+    400 120px/1 'Bangers',
+    'Archivo Black',
+    system-ui,
+    sans-serif;
   color: #ffc20e;
   -webkit-text-stroke: 4px #141414;
   text-shadow: 6px 6px 0 #141414;
@@ -2207,7 +2215,11 @@ body.inmenu .hud {
   }
 }
 .manset {
-  font: 400 23px/1.05 'Bangers', 'Archivo Black', system-ui, sans-serif;
+  font:
+    400 23px/1.05 'Bangers',
+    'Archivo Black',
+    system-ui,
+    sans-serif;
   letter-spacing: 0.6px;
   text-align: center;
   margin: 6px 0 2px;
@@ -2228,7 +2240,11 @@ body.inmenu .hud {
   z-index: 2;
 }
 .endstamp b {
-  font: 400 26px/1 'Bangers', 'Archivo Black', system-ui, sans-serif;
+  font:
+    400 26px/1 'Bangers',
+    'Archivo Black',
+    system-ui,
+    sans-serif;
   letter-spacing: 1px;
   color: #141414;
 }
@@ -2271,7 +2287,11 @@ body.inmenu .hud {
   animation: cdPop 0.6s cubic-bezier(0.2, 1.5, 0.4, 1) both;
 }
 .levelup b {
-  font: 400 40px/1 'Bangers', 'Archivo Black', system-ui, sans-serif;
+  font:
+    400 40px/1 'Bangers',
+    'Archivo Black',
+    system-ui,
+    sans-serif;
   letter-spacing: 1px;
   color: #141414;
 }
@@ -2281,7 +2301,10 @@ body.inmenu .hud {
   margin: 8px auto;
 }
 .levelup p {
-  font: 700 14px/1.3 'Grandstander', 'Archivo', sans-serif;
+  font:
+    700 14px/1.3 'Grandstander',
+    'Archivo',
+    sans-serif;
   margin: 0;
   color: #141414;
 }
@@ -2356,7 +2379,11 @@ body.inmenu .hud {
   display: none;
 }
 .taskcard b {
-  font: 400 14px/1 'Bangers', 'Archivo Black', system-ui, sans-serif;
+  font:
+    400 14px/1 'Bangers',
+    'Archivo Black',
+    system-ui,
+    sans-serif;
   letter-spacing: 0.6px;
   color: #d6402b;
 }
@@ -2366,7 +2393,10 @@ body.inmenu .hud {
   padding: 0;
 }
 .taskcard li {
-  font: 700 11px/1.15 'Grandstander', 'Archivo', sans-serif;
+  font:
+    700 11px/1.15 'Grandstander',
+    'Archivo',
+    sans-serif;
   color: #141414;
   margin-top: 3px;
 }
@@ -2404,14 +2434,21 @@ body.inmenu .hud {
   text-align: center;
 }
 .pauseov h2 {
-  font: 400 42px/1 'Bangers', 'Archivo Black', system-ui, sans-serif;
+  font:
+    400 42px/1 'Bangers',
+    'Archivo Black',
+    system-ui,
+    sans-serif;
   letter-spacing: 1px;
   margin: 4px 0 6px;
 }
 .pauseov small {
   display: block;
   margin-top: 8px;
-  font: 700 12px 'Grandstander', 'Archivo', sans-serif;
+  font:
+    700 12px 'Grandstander',
+    'Archivo',
+    sans-serif;
   opacity: 0.7;
 }
 
@@ -2433,7 +2470,10 @@ body.inmenu .hud {
   border: 2px solid #141414;
   border-radius: 999px;
   background: #fff;
-  font: 700 12px/1.3 'Grandstander', 'Archivo', sans-serif;
+  font:
+    700 12px/1.3 'Grandstander',
+    'Archivo',
+    sans-serif;
   color: #141414;
 }
 .chip .busy {
@@ -2445,10 +2485,17 @@ body.inmenu .hud {
   background: #fbf6ea;
   border: 2px solid #141414;
   border-left: 8px solid #d6402b;
-  font: 700 13px/1.3 'Grandstander', 'Archivo', sans-serif;
+  font:
+    700 13px/1.3 'Grandstander',
+    'Archivo',
+    sans-serif;
 }
 .cnews b {
-  font: 400 16px 'Bangers', 'Archivo Black', system-ui, sans-serif;
+  font:
+    400 16px 'Bangers',
+    'Archivo Black',
+    system-ui,
+    sans-serif;
   color: #d6402b;
   letter-spacing: 0.5px;
   margin-right: 4px;
@@ -2466,7 +2513,11 @@ body.inmenu .hud {
   border-bottom: 0;
   border-radius: 10px 10px 0 0;
   background: #e8e1cf;
-  font: 400 17px/1 'Bangers', 'Archivo Black', system-ui, sans-serif;
+  font:
+    400 17px/1 'Bangers',
+    'Archivo Black',
+    system-ui,
+    sans-serif;
   letter-spacing: 0.6px;
   color: #555;
   cursor: pointer;
@@ -2545,7 +2596,10 @@ body.inmenu .hud {
 }
 .ccar b {
   display: block;
-  font: 800 12.5px/1.2 'Grandstander', 'Archivo', sans-serif;
+  font:
+    800 12.5px/1.2 'Grandstander',
+    'Archivo',
+    sans-serif;
   margin: 2px 0 5px;
   min-height: 2.4em;
 }
@@ -2560,7 +2614,10 @@ body.inmenu .hud {
 .ccar small {
   display: block;
   margin-top: 3px;
-  font: 700 11px 'Grandstander', 'Archivo', sans-serif;
+  font:
+    700 11px 'Grandstander',
+    'Archivo',
+    sans-serif;
   color: #d6402b;
 }
 .ccar .own {
@@ -2572,7 +2629,11 @@ body.inmenu .hud {
   color: #fff;
   border: 2px solid #141414;
   border-radius: 8px;
-  font: 400 14px 'Bangers', 'Archivo Black', system-ui, sans-serif;
+  font:
+    400 14px 'Bangers',
+    'Archivo Black',
+    system-ui,
+    sans-serif;
   font-style: normal;
   transform: rotate(-6deg);
 }
@@ -2590,13 +2651,20 @@ body.inmenu .hud {
 .plate .tr {
   background: #1c4fb8;
   color: #fff;
-  font: 800 13px 'Grandstander', 'Archivo', sans-serif;
+  font:
+    800 13px 'Grandstander',
+    'Archivo',
+    sans-serif;
   padding: 10px 6px 0;
 }
 .plate b {
   flex: 1;
   text-align: center;
-  font: 400 34px/1.3 'Bangers', 'Archivo Black', system-ui, sans-serif;
+  font:
+    400 34px/1.3 'Bangers',
+    'Archivo Black',
+    system-ui,
+    sans-serif;
   letter-spacing: 3px;
 }
 .psegs {
@@ -2617,7 +2685,11 @@ body.inmenu .hud {
 }
 .pcap {
   text-align: center;
-  font: 400 18px 'Bangers', 'Archivo Black', system-ui, sans-serif !important;
+  font:
+    400 18px 'Bangers',
+    'Archivo Black',
+    system-ui,
+    sans-serif !important;
   letter-spacing: 0.5px;
   margin: 4px 0 8px !important;
 }
@@ -2671,13 +2743,20 @@ body.inmenu .hud {
   border-right: 10px solid #141414;
 }
 .tutor b {
-  font: 400 17px 'Bangers', 'Archivo Black', system-ui, sans-serif;
+  font:
+    400 17px 'Bangers',
+    'Archivo Black',
+    system-ui,
+    sans-serif;
   letter-spacing: 0.6px;
   color: #d6402b;
 }
 .tutor p {
   margin: 2px 0 6px;
-  font: 700 13.5px/1.3 'Grandstander', 'Archivo', sans-serif;
+  font:
+    700 13.5px/1.3 'Grandstander',
+    'Archivo',
+    sans-serif;
   color: #141414;
 }
 .tutor .trow {
@@ -3344,13 +3423,21 @@ body.inmenu .hud {
   display: none;
 }
 .acilbox b {
-  font: 400 18px/1 'Bangers', 'Archivo Black', system-ui, sans-serif;
+  font:
+    400 18px/1 'Bangers',
+    'Archivo Black',
+    system-ui,
+    sans-serif;
   letter-spacing: 1px;
 }
 .acilbox span {
   min-width: 30px;
   text-align: center;
-  font: 400 24px/1 'Bangers', 'Archivo Black', system-ui, sans-serif;
+  font:
+    400 24px/1 'Bangers',
+    'Archivo Black',
+    system-ui,
+    sans-serif;
   color: #ffc20e;
   text-shadow: 2px 2px 0 #141414;
 }
@@ -3570,11 +3657,17 @@ body.inmenu .hud {
   background: #fbf6ea;
   color: #141414;
   box-shadow: 0 5px 0 #141414;
-  font: 400 21px/1 Bangers, 'Archivo Black', system-ui, sans-serif;
+  font:
+    400 21px/1 Bangers,
+    'Archivo Black',
+    system-ui,
+    sans-serif;
   letter-spacing: 0.8px;
   cursor: pointer;
   touch-action: none;
-  transition: transform 0.05s, box-shadow 0.05s;
+  transition:
+    transform 0.05s,
+    box-shadow 0.05s;
   overflow: hidden;
 }
 .panel.side .sfb::before {
@@ -3603,7 +3696,10 @@ body.inmenu .hud {
   height: 32px;
 }
 .panel.side .sfpad .sfb small {
-  font: 400 12px/1 Bangers, system-ui, sans-serif;
+  font:
+    400 12px/1 Bangers,
+    system-ui,
+    sans-serif;
   color: #fff;
   -webkit-text-stroke: 0.6px #141414;
   margin-top: 2px;

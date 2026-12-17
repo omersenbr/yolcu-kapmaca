@@ -22,7 +22,16 @@ export interface Pose {
   fall: number;
 }
 
-const P = (lean: number, drop: number, tilt: number, hf: number[], hb: number[], ff: number[], fb: number[], fall = 0): Pose => ({
+const P = (
+  lean: number,
+  drop: number,
+  tilt: number,
+  hf: number[],
+  hb: number[],
+  ff: number[],
+  fb: number[],
+  fall = 0,
+): Pose => ({
   lean,
   drop,
   tilt,
@@ -167,7 +176,15 @@ export interface DrawOpts {
 }
 
 /** dövüşçüyü çiz (ctx dünya ölçeğinde: 1 birim = 1u) */
-export function drawFighter(ctx: CanvasRenderingContext2D, x: number, f: number, p: Pose, bd: Build, o: DrawOpts, bob = 0) {
+export function drawFighter(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  f: number,
+  p: Pose,
+  bd: Build,
+  o: DrawOpts,
+  bob = 0,
+) {
   const k = skeleton(x, f, p, bd, bob);
   const s = k.s;
   ctx.save();
@@ -250,7 +267,10 @@ function torso(ctx: CanvasRenderingContext2D, k: Skel, f: number, bd: Build) {
   const wHip = 0.22 * s,
     wSh = 0.29 * s,
     belly = (0.06 + bd.belly * 0.16) * s;
-  const pt = (t: number, side: number, w: number): V => [hip[0] + dx * t + nx * side * w, hip[1] + dy * t + ny * side * w];
+  const pt = (t: number, side: number, w: number): V => [
+    hip[0] + dx * t + nx * side * w,
+    hip[1] + dy * t + ny * side * w,
+  ];
   // göbek öne (yüz yönüne) taşar
   const fs = nx * f > 0 ? 1 : -1;
   ctx.beginPath();
@@ -335,7 +355,8 @@ export function cutHead(url: string): Promise<HTMLCanvasElement> {
         const d = x.getImageData(0, 0, w, h);
         const px = d.data;
         const bg = [px[0], px[1], px[2]];
-        const near = (i: number) => Math.abs(px[i] - bg[0]) + Math.abs(px[i + 1] - bg[1]) + Math.abs(px[i + 2] - bg[2]) < 60;
+        const near = (i: number) =>
+          Math.abs(px[i] - bg[0]) + Math.abs(px[i + 1] - bg[1]) + Math.abs(px[i + 2] - bg[2]) < 60;
         const seen = new Uint8Array(w * h);
         const st: number[] = [];
         for (let i = 0; i < w; i++) st.push(i, (h - 1) * w + i);

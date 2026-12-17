@@ -70,7 +70,8 @@ const vib = (ms: number | number[]) => {
     /* titreşim yok */
   }
 };
-const ART = (l: Look) => (l && l.art && CHARS()[l.art] ? l.art : l === LOOK.taxi3 || l === LOOK.komsu ? 'taksici' : 'durakci');
+const ART = (l: Look) =>
+  l && l.art && CHARS()[l.art] ? l.art : l === LOOK.taxi3 || l === LOOK.komsu ? 'taksici' : 'durakci';
 function headUrl(l: Look, mood: string) {
   const k = l && l.sting ? 'gizli' : ART(l);
   const set = CHARS()[k];
@@ -101,7 +102,13 @@ function img(url: string) {
   return i;
 }
 
-export function sideFight(n: number, enemyLooks: Look[], youLook: Look, enemyName: string, opt: FightOpts): Promise<FightResult> {
+export function sideFight(
+  n: number,
+  enemyLooks: Look[],
+  youLook: Look,
+  enemyName: string,
+  opt: FightOpts,
+): Promise<FightResult> {
   const C = ECO.dovus,
     X = DLG.dovus;
   const N = clamp(n, 1, 3);
@@ -219,8 +226,10 @@ export function sideFight(n: number, enemyLooks: Look[], youLook: Look, enemyNam
     const fxs: Fx[] = [];
     const now = () => el;
     const banner = (txt: string, life = 1.1, big = true) => fxs.push({ k: 'banner', x: 0, y: 0, t: 0, life, txt, big });
-    const burst = (x: number, y: number, txt: string, col = '#ffd447', big = false) => fxs.push({ k: 'burst', x, y, t: 0, life: 0.42, txt, col, big });
-    const num = (x: number, y: number, v: number, col: string) => fxs.push({ k: 'num', x, y, t: 0, life: 0.7, txt: String(Math.round(v)), col, vy: -1.4 });
+    const burst = (x: number, y: number, txt: string, col = '#ffd447', big = false) =>
+      fxs.push({ k: 'burst', x, y, t: 0, life: 0.42, txt, col, big });
+    const num = (x: number, y: number, v: number, col: string) =>
+      fxs.push({ k: 'num', x, y, t: 0, life: 0.7, txt: String(Math.round(v)), col, vy: -1.4 });
     banner(T(X.raunt, { n: 1 }), 1.0);
 
     // ---- saldırı tanımları ----
@@ -229,17 +238,65 @@ export function sideFight(n: number, enemyLooks: Look[], youLook: Look, enemyNam
       switch (kind) {
         case 'jab':
           jabAlt = !jabAlt;
-          return { kind, pre: 'idle', hit: jabAlt ? 'jab' : 'cross', start: C.yumruk.hazir, act: C.yumruk.vurus, rec: C.yumruk.toparlan, done: false };
+          return {
+            kind,
+            pre: 'idle',
+            hit: jabAlt ? 'jab' : 'cross',
+            start: C.yumruk.hazir,
+            act: C.yumruk.vurus,
+            rec: C.yumruk.toparlan,
+            done: false,
+          };
         case 'kick':
-          return { kind, pre: 'kickUp', hit: 'kick', start: C.tekme.hazir, act: C.tekme.vurus, rec: C.tekme.toparlan, done: false };
+          return {
+            kind,
+            pre: 'kickUp',
+            hit: 'kick',
+            start: C.tekme.hazir,
+            act: C.tekme.vurus,
+            rec: C.tekme.toparlan,
+            done: false,
+          };
         case 'spec':
-          return { kind, pre: 'windup', hit: 'special', start: 0.16, act: W.id === 'gloves' ? 0.6 : 0.14, rec: 0.35, done: false };
+          return {
+            kind,
+            pre: 'windup',
+            hit: 'special',
+            start: 0.16,
+            act: W.id === 'gloves' ? 0.6 : 0.14,
+            rec: 0.35,
+            done: false,
+          };
         case 'light':
-          return { kind, pre: 'windupL', hit: 'jab', start: R.hafif.kurma, act: R.hafif.vurus, rec: R.hafif.toparlan, done: false };
+          return {
+            kind,
+            pre: 'windupL',
+            hit: 'jab',
+            start: R.hafif.kurma,
+            act: R.hafif.vurus,
+            rec: R.hafif.toparlan,
+            done: false,
+          };
         case 'heavy':
-          return { kind, pre: 'windup', hit: 'heavy', start: R.agir.kurma, act: R.agir.vurus, rec: R.agir.toparlan, done: false };
+          return {
+            kind,
+            pre: 'windup',
+            hit: 'heavy',
+            start: R.agir.kurma,
+            act: R.agir.vurus,
+            rec: R.agir.toparlan,
+            done: false,
+          };
         default:
-          return { kind, pre: 'kickUp', hit: 'kick', start: R.tekme.kurma, act: R.tekme.vurus, rec: R.tekme.toparlan, done: false };
+          return {
+            kind,
+            pre: 'kickUp',
+            hit: 'kick',
+            start: R.tekme.kurma,
+            act: R.tekme.vurus,
+            rec: R.tekme.toparlan,
+            done: false,
+          };
       }
     };
     const set = (a: F, st: St, dur = 0) => {
@@ -372,7 +429,8 @@ export function sideFight(n: number, enemyLooks: Look[], youLook: Look, enemyNam
       lastHit = now();
       best = Math.max(best, combo);
       sp = Math.min(C.ozelKombo, sp + k);
-      if (combo >= 3) fxs.push({ k: 'banner', x: -1, y: 0, t: 0, life: 0.6, txt: T(X.kombo, { n: combo }), big: false });
+      if (combo >= 3)
+        fxs.push({ k: 'banner', x: -1, y: 0, t: 0, life: 0.6, txt: T(X.kombo, { n: combo }), big: false });
     };
     const headY = (a: F) => -2.05 * a.bd.h;
     const knock = (a: F, push: number) => {
@@ -610,7 +668,8 @@ export function sideFight(n: number, enemyLooks: Look[], youLook: Look, enemyNam
           }
         }
         if (a.st === 'atk' && a.t >= k.start + k.act + k.rec) set(a, 'idle');
-      } else if (a.dur && a.t >= a.dur && (a.st === 'hurt' || a.st === 'stun' || a.st === 'guard' || a.st === 'dash')) set(a, 'idle');
+      } else if (a.dur && a.t >= a.dur && (a.st === 'hurt' || a.st === 'stun' || a.st === 'guard' || a.st === 'dash'))
+        set(a, 'idle');
       // poz hedefi
       let tp: Pose = POSES.idle,
         spd = 14;
@@ -799,13 +858,27 @@ export function sideFight(n: number, enemyLooks: Look[], youLook: Look, enemyNam
         const w = foes[i];
         ctx.save();
         ctx.translate(0, -0.45);
-        drawFighter(ctx, Math.min(ARENA - 0.4, foe().x + 0.9 + (i - cur) * 0.7), -1, w.pose, { ...w.bd, h: w.bd.h * 0.82 }, { head: w.head, dim: 1 });
+        drawFighter(
+          ctx,
+          Math.min(ARENA - 0.4, foe().x + 0.9 + (i - cur) * 0.7),
+          -1,
+          w.pose,
+          { ...w.bd, h: w.bd.h * 0.82 },
+          { head: w.head, dim: 1 },
+        );
         ctx.restore();
       }
       if (ally) {
         ctx.save();
         ctx.translate(0, -0.45);
-        drawFighter(ctx, Math.max(0.5, you.x - 1.1), 1, ally.pose, { ...ally.bd, h: ally.bd.h * 0.82 }, { head: ally.head, dim: 1 });
+        drawFighter(
+          ctx,
+          Math.max(0.5, you.x - 1.1),
+          1,
+          ally.pose,
+          { ...ally.bd, h: ally.bd.h * 0.82 },
+          { head: ally.head, dim: 1 },
+        );
         ctx.restore();
       }
       // yere serilmiş eski rakipler
@@ -830,7 +903,15 @@ export function sideFight(n: number, enemyLooks: Look[], youLook: Look, enemyNam
       const bob = a.st === 'idle' || a.st === 'block' ? Math.sin(el * 5 + (a.me ? 0 : 1.3)) * 0.015 : 0;
       const hurtHead = a.st === 'hurt' || a.st === 'stun' || a.st === 'down';
       const tel = !a.me && a.st === 'atk' && a.atk && a.t < a.atk.start ? (a.atk.kind === 'heavy' ? 2 : 1) : 0;
-      const r = drawFighter(ctx, a.x, a.f, a.pose, a.bd, { head: (hurtHead ? a.hurtHead : a.head) || a.head, weapon: a.wpn, flash: a.flash }, bob);
+      const r = drawFighter(
+        ctx,
+        a.x,
+        a.f,
+        a.pose,
+        a.bd,
+        { head: (hurtHead ? a.hurtHead : a.head) || a.head, weapon: a.wpn, flash: a.flash },
+        bob,
+      );
       const [hx, hy] = r.head;
       // telgraf: başın üstünde ! / !!
       if (tel) {
