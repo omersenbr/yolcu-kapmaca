@@ -1,0 +1,366 @@
+/* ================= DÖVÜŞÇÜ İSKELETİ: kesme parça (cutout) animasyon =================
+   Her dövüşçü bir iskelettir: kalça, gövde, boyun, kafa; kol ve bacaklar iki kemikli, uçları (el ve ayak)
+   hedef noktaya ters kinematikle (IK) uzanır. Pozlar el/ayak hedefleri ve gövde eğimiyle tanımlanır,
+   aralarında yumuşak geçiş yapılır. Çizim mürekkep konturlu düz renk (dergi karikatürü); kafa olarak
+   karakter portresi kesilip takılır. İleride Gemini’den gelecek vücut parçası çizimleri aynı kemiklere
+   giydirilecek (docs/gorsel-dovus.md). Birimler: “u” (yaklaşık yarım metre), y yukarı eksi. */
+
+export interface Pose {
+  /** gövde öne eğimi (radyan, + öne) */
+  lean: number;
+  /** kalça çökmesi (u, + aşağı) */
+  drop: number;
+  /** kafa eğimi */
+  tilt: number;
+  /** ön ve arka el hedefi (omuza göre, yüz yönünde +x) */
+  hf: [number, number];
+  hb: [number, number];
+  /** ön ve arka ayak hedefi (kalçanın yerdeki izdüşümüne göre) */
+  ff: [number, number];
+  fb: [number, number];
+  /** yere düşme (0 ayakta, 1 sırt üstü yerde) */
+  fall: number;
+}
+
+const P = (lean: number, drop: number, tilt: number, hf: number[], hb: number[], ff: number[], fb: number[], fall = 0): Pose => ({
+  lean,
+  drop,
+  tilt,
+  hf: hf as [number, number],
+  hb: hb as [number, number],
+  ff: ff as [number, number],
+  fb: fb as [number, number],
+  fall,
+});
+
+/** poz kitaplığı (sağa bakan dövüşçü için) */
+export const POSES: Record<string, Pose> = {
+  idle: P(0.1, 0.06, 0, [0.3, -0.3], [0.17, -0.22], [0.33, 0], [-0.3, 0]),
+  walk1: P(0.12, 0.04, 0, [0.3, -0.28], [0.17, -0.2], [0.36, 0], [-0.12, -0.04]),
+  walk2: P(0.12, 0.08, 0, [0.28, -0.3], [0.15, -0.22], [0.14, -0.04], [-0.32, 0]),
+  jab: P(0.22, 0.06, 0.05, [0.66, -0.26], [0.16, -0.24], [0.34, 0], [-0.26, 0]),
+  cross: P(0.3, 0.08, 0.05, [0.22, -0.3], [0.68, -0.26], [0.36, 0], [-0.22, 0]),
+  kickUp: P(-0.1, 0.02, -0.05, [0.2, -0.28], [-0.05, -0.12], [0.18, -0.28], [-0.18, 0]),
+  kick: P(-0.22, 0, -0.1, [0.16, -0.24], [-0.12, -0.06], [0.78, -0.62], [-0.2, 0]),
+  block: P(0.06, 0.12, 0.12, [0.22, -0.42], [0.24, -0.36], [0.3, 0], [-0.32, 0]),
+  windup: P(-0.16, 0.08, -0.08, [0.22, -0.34], [-0.34, -0.3], [0.3, 0], [-0.26, 0]),
+  heavy: P(0.38, 0.12, 0.1, [0.08, -0.2], [0.74, -0.32], [0.44, 0], [-0.3, 0]),
+  hurt: P(-0.38, 0.1, -0.3, [0.02, 0.04], [-0.18, 0.02], [0.24, 0], [-0.3, 0]),
+  stun: P(-0.05, 0.14, 0.2, [0.06, 0.1], [-0.06, 0.12], [0.2, 0], [-0.2, 0]),
+  dash: P(-0.18, 0.12, -0.05, [0.24, -0.3], [0.1, -0.2], [0.12, -0.06], [-0.08, 0]),
+  win: P(-0.05, 0, -0.15, [0.12, -0.66], [-0.1, -0.64], [0.22, 0], [-0.22, 0]),
+  down: P(0, 0, -0.2, [0.1, 0.2], [-0.2, 0.1], [0.3, 0], [-0.3, 0], 1),
+  special: P(0.42, 0.14, 0.1, [0.78, -0.4], [0.5, -0.36], [0.5, 0], [-0.32, 0]),
+};
+
+export function lerpPose(a: Pose, b: Pose, k: number): Pose {
+  const l = (x: number, y: number) => x + (y - x) * k;
+  const l2 = (x: number[], y: number[]): [number, number] => [l(x[0], y[0]), l(x[1], y[1])];
+  return {
+    lean: l(a.lean, b.lean),
+    drop: l(a.drop, b.drop),
+    tilt: l(a.tilt, b.tilt),
+    hf: l2(a.hf, b.hf),
+    hb: l2(a.hb, b.hb),
+    ff: l2(a.ff, b.ff),
+    fb: l2(a.fb, b.fb),
+    fall: l(a.fall, b.fall),
+  };
+}
+export const clonePose = (p: Pose) => lerpPose(p, p, 0);
+
+/* ---- iskelet ölçüleri ---- */
+export interface Build {
+  /** gövde kalınlığı (göbek) 0–1 */
+  belly: number;
+  /** boy çarpanı */
+  h: number;
+  shirt: string;
+  pants: string;
+  skin: string;
+  shoe: string;
+  /** eldiven rengi (boks eldiveni) */
+  glove?: string;
+}
+const THIGH = 0.43,
+  SHIN = 0.43,
+  HIPH = 0.84,
+  TORSO = 0.5,
+  /** dövüş duruşu: dizler hep biraz kırık */
+  CROUCH = 0.09,
+  UARM = 0.3,
+  FARM = 0.3,
+  HEAD = 0.66;
+
+type V = [number, number];
+/** iki kemikli ters kinematik: kökten hedefe, dirsek/diz bend yönünde (+1/−1) */
+function ik(base: V, target: V, a: number, b: number, bend: number): V {
+  let dx = target[0] - base[0],
+    dy = target[1] - base[1];
+  let d = Math.hypot(dx, dy);
+  const max = a + b - 0.001;
+  if (d > max) {
+    dx *= max / d;
+    dy *= max / d;
+    d = max;
+  }
+  d = Math.max(d, Math.abs(a - b) + 0.001);
+  const ang = Math.atan2(dy, dx);
+  const c = Math.acos(Math.min(1, Math.max(-1, (a * a + d * d - b * b) / (2 * a * d))));
+  const t = ang + c * bend;
+  return [base[0] + Math.cos(t) * a, base[1] + Math.sin(t) * a];
+}
+
+/** iskeletin dünya koordinatları (x yer konumu, f yüz yönü 1/−1) */
+export function skeleton(x: number, f: number, p: Pose, bd: Build, bob = 0) {
+  const s = bd.h;
+  const hip: V = [x, -(HIPH - p.drop - CROUCH * (1 - p.fall) - bob) * s];
+  const neck: V = [hip[0] + Math.sin(p.lean) * TORSO * s * f, hip[1] - Math.cos(p.lean) * TORSO * s];
+  const sh: V = [neck[0] - Math.sin(p.lean) * 0.07 * s * f, neck[1] + 0.07 * s];
+  const handF: V = [sh[0] + p.hf[0] * s * f, sh[1] + p.hf[1] * s];
+  const handB: V = [sh[0] + (p.hb[0] - 0.05) * s * f, sh[1] + p.hb[1] * s];
+  const footF: V = [x + p.ff[0] * s * f, Math.min(0, p.ff[1] * s)];
+  const footB: V = [x + p.fb[0] * s * f, Math.min(0, p.fb[1] * s)];
+  // dirsek aşağı ve geriye, diz öne kırılır
+  const elF = ik(sh, handF, UARM * s, FARM * s, f > 0 ? 1 : -1);
+  const elB = ik([sh[0] - 0.05 * s * f, sh[1]], handB, UARM * s, FARM * s, f > 0 ? 1 : -1);
+  const knF = ik(hip, footF, THIGH * s, SHIN * s, f > 0 ? -1 : 1);
+  const knB = ik(hip, footB, THIGH * s, SHIN * s, f > 0 ? -1 : 1);
+  return { hip, neck, sh, handF, handB, footF, footB, elF, elB, knF, knB, s };
+}
+export type Skel = ReturnType<typeof skeleton>;
+
+/* ---- çizim ---- */
+const INK = '#141414';
+function limb(ctx: CanvasRenderingContext2D, a: V, b: V, w: number, col: string) {
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = w + 0.07;
+  ctx.beginPath();
+  ctx.moveTo(a[0], a[1]);
+  ctx.lineTo(b[0], b[1]);
+  ctx.stroke();
+  ctx.strokeStyle = col;
+  ctx.lineWidth = w;
+  ctx.stroke();
+}
+function blob(ctx: CanvasRenderingContext2D, c: V, rx: number, ry: number, col: string, rot = 0) {
+  ctx.beginPath();
+  ctx.ellipse(c[0], c[1], rx, ry, rot, 0, Math.PI * 2);
+  ctx.fillStyle = col;
+  ctx.fill();
+  ctx.lineWidth = 0.05;
+  ctx.strokeStyle = INK;
+  ctx.stroke();
+}
+
+export interface DrawOpts {
+  head: HTMLCanvasElement | HTMLImageElement | null;
+  /** elde silah görseli (beyzbol sopası, Haydar) */
+  weapon?: HTMLImageElement | null;
+  /** vuruş anında kırmızı parlama 0–1 */
+  flash?: number;
+  /** telgraf: 1 sarı, 2 kırmızı */
+  tel?: number;
+  /** arka plandaki bekleyenler için soluk */
+  dim?: number;
+}
+
+/** dövüşçüyü çiz (ctx dünya ölçeğinde: 1 birim = 1u) */
+export function drawFighter(ctx: CanvasRenderingContext2D, x: number, f: number, p: Pose, bd: Build, o: DrawOpts, bob = 0) {
+  const k = skeleton(x, f, p, bd, bob);
+  const s = k.s;
+  ctx.save();
+  // gölge
+  ctx.fillStyle = 'rgba(0,0,0,0.28)';
+  ctx.beginPath();
+  ctx.ellipse(x + (p.fall ? -0.5 * f * s * p.fall : 0), 0.02, 0.5 * s + p.fall * 0.5, 0.08, 0, 0, Math.PI * 2);
+  ctx.fill();
+  // yere düşüş: bütün gövde ayak ucunda geriye devrilir
+  if (p.fall > 0) {
+    ctx.translate(x - 0.1 * f, 0);
+    ctx.rotate(-f * p.fall * (Math.PI / 2) * 0.96);
+    ctx.translate(-(x - 0.1 * f), -p.fall * 0.12);
+  }
+  if (o.dim) ctx.globalAlpha = 1 - o.dim * 0.35;
+  const armW = 0.16 * s,
+    legW = 0.22 * s;
+  // arka kol ve bacak (bir ton koyu)
+  limb(ctx, k.hip, k.knB, legW, shade(bd.pants, -0.18));
+  limb(ctx, k.knB, k.footB, legW * 0.92, shade(bd.pants, -0.18));
+  shoe(ctx, k.footB, f, s, shade(bd.shoe, -0.1));
+  limb(ctx, k.sh, k.elB, armW, shade(bd.shirt, -0.18));
+  limb(ctx, k.elB, k.handB, armW * 0.88, shade(bd.skin, -0.12));
+  fist(ctx, k.handB, s, bd.glove ? shade(bd.glove, -0.15) : shade(bd.skin, -0.12), !!bd.glove);
+  // pelvis: iki bacağı birleştiren pantolon parçası
+  blob(ctx, [k.hip[0], k.hip[1] + 0.02 * s], 0.2 * s, 0.13 * s, bd.pants);
+  // gövde
+  torso(ctx, k, f, bd);
+  // ön bacak
+  limb(ctx, k.hip, k.knF, legW, bd.pants);
+  limb(ctx, k.knF, k.footF, legW * 0.92, bd.pants);
+  shoe(ctx, k.footF, f, s, bd.shoe);
+  // eldeki silah kafanın arkasında kalır (yüzü örtmesin)
+  if (o.weapon) {
+    const ang = Math.atan2(k.handF[1] - k.elF[1], k.handF[0] - k.elF[0]);
+    ctx.save();
+    ctx.translate(k.handF[0], k.handF[1]);
+    ctx.rotate(ang - (Math.PI / 2) * f * 0.6);
+    const L = 0.85 * s;
+    ctx.drawImage(o.weapon, -L * 0.15, -L * 0.85, L, L);
+    ctx.restore();
+  }
+  // kafa
+  const hs = HEAD * s;
+  const hx = k.neck[0] + Math.sin(p.lean) * 0.04 * f,
+    hy = k.neck[1] - hs * 0.4;
+  ctx.save();
+  ctx.translate(hx, hy);
+  ctx.rotate(f * (p.tilt + p.lean * 0.35));
+  if (o.head) {
+    ctx.scale(-f, 1); // portreler hafif sola bakar; yüz yönüne çevrilir
+    ctx.drawImage(o.head, -hs / 2, -hs / 2, hs, hs);
+  } else blob(ctx, [0, 0], hs * 0.4, hs * 0.46, bd.skin);
+  ctx.restore();
+  // ön kol (en üstte)
+  limb(ctx, k.sh, k.elF, armW, bd.shirt);
+  limb(ctx, k.elF, k.handF, armW * 0.88, bd.skin);
+  fist(ctx, k.handF, s, bd.glove || bd.skin, !!bd.glove);
+  // vuruş parlaması
+  if (o.flash && o.flash > 0) {
+    ctx.globalCompositeOperation = 'source-atop';
+    ctx.fillStyle = `rgba(255,255,255,${0.65 * o.flash})`;
+    ctx.fillRect(x - 2, -3, 4, 3.2);
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  ctx.restore();
+  return { k, head: [hx, hy - hs * 0.55] as V };
+}
+
+function torso(ctx: CanvasRenderingContext2D, k: Skel, f: number, bd: Build) {
+  const s = k.s;
+  const { hip, neck } = k;
+  const dx = neck[0] - hip[0],
+    dy = neck[1] - hip[1];
+  const len = Math.hypot(dx, dy),
+    ux = dx / len,
+    uy = dy / len;
+  const nx = -uy,
+    ny = ux; // gövdeye dik
+  const wHip = 0.22 * s,
+    wSh = 0.29 * s,
+    belly = (0.06 + bd.belly * 0.16) * s;
+  const pt = (t: number, side: number, w: number): V => [hip[0] + dx * t + nx * side * w, hip[1] + dy * t + ny * side * w];
+  // göbek öne (yüz yönüne) taşar
+  const fs = nx * f > 0 ? 1 : -1;
+  ctx.beginPath();
+  const a = pt(0, 1, wHip),
+    b = pt(1, 1, wSh),
+    c = pt(1, -1, wSh),
+    d = pt(0, -1, wHip);
+  ctx.moveTo(a[0], a[1]);
+  const m1 = pt(0.45, 1, wHip + (fs > 0 ? belly : 0.02 * s));
+  ctx.quadraticCurveTo(m1[0], m1[1], b[0], b[1]);
+  ctx.quadraticCurveTo(neck[0] + ux * 0.06 * s, neck[1] + uy * 0.06 * s, c[0], c[1]);
+  const m2 = pt(0.45, -1, wHip + (fs < 0 ? belly : 0.02 * s));
+  ctx.quadraticCurveTo(m2[0], m2[1], d[0], d[1]);
+  ctx.closePath();
+  ctx.fillStyle = bd.shirt;
+  ctx.fill();
+  ctx.lineWidth = 0.05;
+  ctx.strokeStyle = INK;
+  ctx.lineJoin = 'round';
+  ctx.stroke();
+  // kemer ve yaka: karikatür ayrıntısı
+  ctx.lineWidth = 0.035;
+  ctx.beginPath();
+  const e1 = pt(0.06, 1, wHip),
+    e2 = pt(0.06, -1, wHip);
+  ctx.moveTo(e1[0], e1[1]);
+  ctx.lineTo(e2[0], e2[1]);
+  ctx.stroke();
+  ctx.beginPath();
+  const c1 = pt(0.92, 0.35, wSh),
+    c2 = pt(0.8, 0, wSh),
+    c3 = pt(0.92, -0.35, wSh);
+  ctx.moveTo(c1[0], c1[1]);
+  ctx.lineTo(c2[0], c2[1]);
+  ctx.lineTo(c3[0], c3[1]);
+  ctx.stroke();
+  // kırışık gölgesi (tek çizgi tram hissi)
+  ctx.strokeStyle = 'rgba(0,0,0,0.25)';
+  ctx.beginPath();
+  const g1 = pt(0.5, -0.6, wSh),
+    g2 = pt(0.3, -0.3, wSh);
+  ctx.moveTo(g1[0], g1[1]);
+  ctx.lineTo(g2[0], g2[1]);
+  ctx.stroke();
+}
+function fist(ctx: CanvasRenderingContext2D, c: V, s: number, col: string, glove: boolean) {
+  blob(ctx, c, (glove ? 0.13 : 0.09) * s, (glove ? 0.12 : 0.085) * s, col);
+}
+function shoe(ctx: CanvasRenderingContext2D, c: V, f: number, s: number, col: string) {
+  blob(ctx, [c[0] + 0.07 * s * f, c[1] - 0.04 * s], 0.14 * s, 0.065 * s, col);
+}
+/** renk açma/koyulaştırma (#rrggbb) */
+export function shade(hex: string, k: number) {
+  const n = parseInt(hex.slice(1), 16);
+  let r = (n >> 16) & 255,
+    g = (n >> 8) & 255,
+    b = n & 255;
+  const t = k < 0 ? 0 : 255,
+    a = Math.abs(k);
+  r = Math.round(r + (t - r) * a);
+  g = Math.round(g + (t - g) * a);
+  b = Math.round(b + (t - b) * a);
+  return '#' + ((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1);
+}
+
+/* ---- portreden kafa kesme: köşe renginden taşma doldurma, mürekkep çizgisinde durur ---- */
+const heads = new Map<string, HTMLCanvasElement>();
+export function cutHead(url: string): Promise<HTMLCanvasElement> {
+  const got = heads.get(url);
+  if (got) return Promise.resolve(got);
+  return new Promise((res) => {
+    const im = new Image();
+    im.onload = () => {
+      const w = im.naturalWidth,
+        h = im.naturalHeight;
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      const x = c.getContext('2d', { willReadFrequently: true })!;
+      x.drawImage(im, 0, 0);
+      try {
+        const d = x.getImageData(0, 0, w, h);
+        const px = d.data;
+        const bg = [px[0], px[1], px[2]];
+        const near = (i: number) => Math.abs(px[i] - bg[0]) + Math.abs(px[i + 1] - bg[1]) + Math.abs(px[i + 2] - bg[2]) < 60;
+        const seen = new Uint8Array(w * h);
+        const st: number[] = [];
+        for (let i = 0; i < w; i++) st.push(i, (h - 1) * w + i);
+        for (let j = 0; j < h; j++) st.push(j * w, j * w + w - 1);
+        while (st.length) {
+          const q = st.pop()!;
+          if (seen[q]) continue;
+          seen[q] = 1;
+          if (!near(q * 4)) continue;
+          px[q * 4 + 3] = 0;
+          const qx = q % w,
+            qy = (q / w) | 0;
+          if (qx > 0) st.push(q - 1);
+          if (qx < w - 1) st.push(q + 1);
+          if (qy > 0) st.push(q - w);
+          if (qy < h - 1) st.push(q + w);
+        }
+        x.putImageData(d, 0, 0);
+      } catch (e) {
+        /* ayıklanamadı: olduğu gibi */
+      }
+      heads.set(url, c);
+      res(c);
+    };
+    im.onerror = () => res(document.createElement('canvas'));
+    im.src = url;
+  });
+}

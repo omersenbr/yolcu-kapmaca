@@ -8,7 +8,7 @@ import { face } from '../dialog/portraits';
 import { LOOK } from '../sim/passengers';
 import type { Look } from '../sim/types';
 import { bus } from '../sim/bus';
-import { brawl } from './brawl';
+import { sideFight } from './side';
 // </auto-imports>
 export interface FightOpts {
   bonus?: number;
@@ -29,7 +29,7 @@ export interface FightResult {
   combo?: number;
 }
 /* ================= DÖVÜŞ =================
-   Oyunda yetenekli dövüş oynanır (brawl.ts). Aşağıdaki VUR + çark prototipin dövüşüdür; yalnızca prototip
+   Oyunda yandan dövüş oynanır (side.ts). Aşağıdaki VUR + çark prototipin dövüşüdür; yalnızca prototip
    davranışında (yk-prototip=1, eşitlik testi) oynanır.
    Eski: VUR’a hızlı bas, şansını yükselt, çark karar versin.
    Kavga eşyaları şansa eklenir (tespih +%4, eldiven +%6, sopa +%10, Haydar +%16); rakip eşyası düşer. */
@@ -52,7 +52,7 @@ export function fight(
     };
   }
   if (!G || !G.proto)
-    return brawl(n, enemyLooks, youLook, enemyName, opt).then((r) => {
+    return sideFight(n, enemyLooks, youLook, enemyName, opt).then((r) => {
       if (r.win) bus.stat('kavgaKazan');
       bus.stat('savus', r.parries || 0);
       return r;
