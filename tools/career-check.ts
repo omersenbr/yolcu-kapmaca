@@ -149,6 +149,10 @@ const st = {
   kombo: 2,
   besYildiz: 1,
   puanlar: [5, 3],
+  yorumlar: [
+    { y: 5, ad: 'Ayşe', metin: 'a' },
+    { y: 3, ad: 'Cem', metin: 'b' },
+  ],
   mudavim: { nuri: 1 },
 };
 const kasa0 = c.kasa;
@@ -160,6 +164,9 @@ eq(K.ratingMul(c), 1, 'ortalama 4: ücret etkisi yok');
 c.puanlar = [5, 5, 5];
 eq(K.ratingMul(c), 1 + ECO.puan.ucretEtkisi, '5 yıldız ortalaması: ücret +%4');
 eq(c.mudavim.nuri, 1, 'müdavim ilişkisi kaydedildi');
+eq(c.yorumlar.taxi.length, 2, 'yolcu yorumları taksici sekmesine yazıldı');
+eq(c.yorumlar.tag.length, 0, 'Tag’ci yorumları ayrı');
+eq(c.yorumlar.taxi[1].gun! > 0, true, 'yoruma gün yazıldı');
 c.hava = 'kar';
 eq(K.shiftMods(c, 'taxi', t0).speedMul, 0.75, 'karda araçlar yavaşlar');
 eq(

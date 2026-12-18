@@ -19,6 +19,7 @@
 </div>
 <div class="stage" id="stage">
   <canvas id="cv"></canvas>
+  <div class="rolframe" aria-hidden="true"></div>
   <canvas id="mini"></canvas>
   <div class="toast" id="toast"></div>
   <div class="adbtns" id="adbtns" hidden><button id="intelBtn" aria-label="Telsiz istihbaratı"><img alt="" src="/assets/ui/i_radio.webp"></button><button id="fuelBtn" aria-label="Benzin kartı"><img alt="" src="/assets/ui/i_fuel.webp"></button></div>
@@ -69,12 +70,14 @@
     <nav class="hnav" aria-label="Menü">
       <button data-sheet="shop"><img alt="" src="/assets/ui/i_bag.webp"><span>Mağaza</span></button>
       <button data-sheet="meta"><img alt="" src="/assets/ui/i_medal.webp"><span>Başarım</span><em class="ndot" id="metaDot" hidden></em></button>
+      <button data-sheet="rev"><img alt="" src="/assets/ui/i_talk.webp"><span id="revMenu">Yorumlar</span></button>
       <button data-sheet="lbs"><img alt="" src="/assets/ui/i_trophy.webp"><span>Sıralama</span></button>
       <button data-sheet="prof"><img alt="" src="/assets/ui/i_gear.webp"><span>Profil</span></button>
     </nav>
     <div class="sheet" id="sh-shop" hidden><div class="shead"><b>Mağaza</b><button class="sx" aria-label="Kapat">✕</button></div>
       <div id="shopBody" class="shop"></div></div>
     <div class="sheet" id="sh-meta" hidden><div class="shead"><b>Başarımlar</b><button class="sx" aria-label="Kapat">✕</button></div><div id="metaBody" class="shop meta"></div></div>
+    <div class="sheet" id="sh-rev" hidden><div class="shead"><b id="revTitle">Puan ve yorumlar</b><button class="sx" aria-label="Kapat">✕</button></div><div id="revBody" class="shop rev"></div></div>
     <div class="sheet" id="sh-lbs" hidden><div class="shead"><b>Sıralama</b><button class="sx" aria-label="Kapat">✕</button></div><div class="lb" id="lb"></div></div>
     <div class="sheet" id="sh-prof" hidden><div class="shead"><b>Profil</b><button class="sx" aria-label="Kapat">✕</button></div>
       <label class="nm" id="nmWrap">Kullanıcı adın<input id="uname" maxlength="16" autocomplete="nickname" placeholder="ör. Kadıköylü Reis"></label>

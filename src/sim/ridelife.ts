@@ -18,7 +18,19 @@ export interface ShiftStats {
   kombo: number;
   besYildiz: number;
   puanlar: number[];
+  /** bu vardiyada yolcuların bıraktığı yorumlar (vardiya sonunda kariyere eklenir) */
+  yorumlar?: Yorum[];
   mudavim: Record<string, number>;
+}
+/** yolcu yorumu: yıldız, yolcunun adı ve profili, metin */
+export interface Yorum {
+  y: number;
+  ad: string;
+  prof?: string;
+  pidx?: number;
+  fem?: boolean;
+  metin: string;
+  gun?: number;
 }
 export const newStats = (): ShiftStats => ({
   teslim: 0,
@@ -29,6 +41,7 @@ export const newStats = (): ShiftStats => ({
   kombo: 0,
   besYildiz: 0,
   puanlar: [],
+  yorumlar: [],
   mudavim: {},
 });
 
@@ -59,9 +72,12 @@ export function rideDone(p: Pax, earned: number, sikayet: boolean) {
   // yıldız
   const y = rating(p, sikayet);
   S.puanlar.push(y);
+  if (!S.yorumlar) S.yorumlar = [];
+  const yorum = review(p, y, sikayet);
+  S.yorumlar.push(yorum);
   if (y >= 5) S.besYildiz++;
   if (y >= 5) setTimeout(() => bus.juice('yildiz5'), 1500);
-  setTimeout(() => bus.toast(T(D.puanToast, { yolcu: p.look.name, yildiz: '★'.repeat(y) + '☆'.repeat(5 - y) })), 1400);
+  setTimeout(() => bus.toast(T(D.puanToast, { yolcu: p.look.name, yildiz: '★'.repeat(y) + '☆'.repeat(5 - y), yorum: yorum.metin })), 1400);
   // kombo: şikayetsiz ve kısa aralıklı teslimatlar
   const K = ECO.kombo,
     win = (DAY / (G.span || 24)) * K.pencereSaat;
@@ -92,6 +108,21 @@ export function rideDone(p: Pax, earned: number, sikayet: boolean) {
       setTimeout(() => bus.toast(T(D.mudavimBahsis, { ad: m.ad, bahsis })), 2000);
     }
   }
+}
+
+/** yolcunun yorumu: bazen yolculuğa özel (uzatma, şikayet, köprü, turist), çoğunlukla yıldıza göre */
+function review(p: Pax, y: number, sikayet: boolean): Yorum {
+  const Y = DLG.yorumlar,
+    O = Y.ozel,
+    role = G.role === 'tag' ? 'tag' : 'taxi',
+    ozel: string[] = [];
+  if (sikayet) ozel.push(...O[role + 'Sikayet']);
+  else if (role === 'taxi' && !p.fixed && !p.scam && (p.driven || 0) / Math.max(1, p.m) > 1.35) ozel.push(...O.taxiUzatma);
+  if (p.look.tourist) ozel.push(...O.turist);
+  if (p.cross && y >= 3) ozel.push(...O.kopru);
+  const pool = ozel.length && Math.random() < ECO.puan.ozelYorum ? ozel : Y[role][String(y)];
+  const metin = T(rnd(pool), { semt: p.dest || '', sabi: DLG.surucuHitap.sabi, Sabi: DLG.surucuHitap.Sabi });
+  return { y, ad: p.look.name || '', prof: p.look.prof, pidx: p.look.pidx, fem: !!p.look.fem, metin };
 }
 
 /** 1–5 yıldız: Tag’de süre/sabır, takside yol uzatma; şikayet 1; olay kartı etkisi; eski araç cezası */

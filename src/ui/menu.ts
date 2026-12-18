@@ -24,6 +24,7 @@ import { initTutorial, startTutorial, stopTutorial, tutorialReset } from './tuto
 import { muted, setMuted } from '../audio/sound';
 import { initShop, paintShop } from './shop';
 import { initMeta, paintBadge, paintMeta } from './meta';
+import { initReviews, paintReviews, setReviewTab } from './reviews';
 // </auto-imports>
 /* ================= ANA EKRAN: kapak, profil, rol düğmeleri, alttan açılan sayfalar ================= */
 export function toMenu() {
@@ -60,6 +61,7 @@ export function openSheet(k) {
     paintShop();
   }
   if (k === 'meta') paintMeta();
+  if (k === 'rev') paintReviews();
 }
 export function closeSheets() {
   document.querySelectorAll<HTMLElement>('#start .sheet').forEach((x) => (x.hidden = true));
@@ -94,6 +96,10 @@ export function paintDiff() {
 }
 export function startRole(r, shift?: ShiftOpts) {
   juiceReset();
+  setReviewTab(r);
+  // rol teması: Tag yeşil, taksi sarı damalı (main.css → ROL TEMASI)
+  document.body.classList.toggle('rol-tag', r === 'tag');
+  document.body.classList.toggle('rol-taxi', r !== 'tag');
   document.body.classList.remove('inmenu');
   window.dispatchEvent(new Event('resize'));
   pageTurn();
@@ -124,6 +130,7 @@ export function startRole(r, shift?: ShiftOpts) {
 export function initMenu() {
   initShop();
   initMeta();
+  initReviews();
   $('uname').value = UNAME;
   // konuşma ayarları: serbest konuşma
   const TU = DLG.serbestSohbet.ui;

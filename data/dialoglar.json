@@ -2953,7 +2953,7 @@
   "puanBaslik": "Yolcu puanın",
   "puanMetin": "Ortalama {puan} ★ (son {n} yolculuk) · ücret etkisi {etki}",
   "puanYok": "Henüz puanın yok.",
-  "puanToast": "{yolcu}: {yildiz}",
+  "puanToast": "{yolcu}: {yildiz} “{yorum}”",
   "komboToast": "Kombo ×{kat}! +₺{ek}",
   "komboBitti": "Kombo bozuldu.",
   "sonucGorev": "Görev ödülleri: +₺{odul}",
@@ -5821,5 +5821,119 @@
    "Ucuz atlattın!",
    "Ayna ayna!"
   ]
+ },
+ "yorumlar": {
+  "_not": "Kariyerde her teslimden sonra yolcunun bıraktığı yorum. Yıldıza ve role göre seçilir; bazen yolculuğa göre özel yorum (taxiUzatma, taxiSikayet, tagSikayet, kopru, turist) gelir. {semt} varış semti, {sabi} yolcunun sürücüye hitabı.",
+  "baslik": "Puan ve yorumlar",
+  "menu": "Yorumlar",
+  "sekme": {
+   "taxi": "Taksici",
+   "tag": "Tag’ci"
+  },
+  "ortalama": "{n} yolculuk",
+  "yok": "Henüz yorum yok. Kariyerde yolcu götürdükçe yolcuların ne dediği burada birikir.",
+  "hizliNot": "Yorumlar yalnız kariyer vardiyalarında yazılır.",
+  "gun": "{gun}. gün",
+  "taxi": {
+   "1": [
+    "Taksimetreye bakmaya korktum, kalbim duracaktı.",
+    "Kısa mesafe dedim, bana İstanbul turu attırdı.",
+    "Kartla ödeyeyim dedim, makine hep bozukmuş.",
+    "Yolu ben tarif ettim, ücreti o kesti.",
+    "Klima yok, müzik son ses, sabır sıfır."
+   ],
+   "2": [
+    "Geldik ama dualarla geldik.",
+    "Telefonla konuşmaktan yola bakamadı {sabi}.",
+    "Sigara kokusu hâlâ üstümde.",
+    "{semt} yolunda üç kere kornaya asıldı, birine de el kol yaptı.",
+    "Para üstü yokmuş, hep yokmuş zaten."
+   ],
+   "3": [
+    "İdare eder. Taksi işte.",
+    "Yolu biliyordu ama muhabbet bitmedi.",
+    "Fena değil, radyo biraz yüksekti.",
+    "Bindim, indim, ödedim. Olay yok.",
+    "{semt} dedim, {semt} geldik. Daha ne isteyeyim."
+   ],
+   "4": [
+    "Kısa yoldan götürdü, sağ olsun.",
+    "Temiz araba, düzgün şoför.",
+    "Trafikte sakin kaldı, takdir ettim.",
+    "Yolu biliyor, lafı uzatmıyor.",
+    "Bavulumu bagaja kendisi koydu, ayıp olmasın diye beş verdim."
+   ],
+   "5": [
+    "Böyle taksici kaldı mı ya! Taksimetreyi açtı, kısa yoldan gitti.",
+    "{Sabi} hem hızlı hem kibar. Kartımı sakladım, bir dahakine yine ararım.",
+    "Kısa mesafe dedim, yüzünü ekşitmedi. Mucize!",
+    "Çay bile ikram edecekti, ben utandım.",
+    "Şehrin bütün ara yollarını biliyor, helal olsun."
+   ]
+  },
+  "tag": {
+   "1": [
+    "Uygulamada beş dakika yazdı, yarım saat bekledim.",
+    "Taksicileri görünce beni köşede indirdi, kalanını yürüdüm.",
+    "Araba başka, plaka başka, şoför başka. Korktum.",
+    "Haritayı açmayı bilmiyor, beni de kaybetti.",
+    "Yolculuk boyunca polis var mı diye etrafa baktı, ben de baktım."
+   ],
+   "2": [
+    "Geç geldi, geç götürdü.",
+    "Arka koltukta önceki yolcunun simidi vardı.",
+    "Klimayı açın dedim, benzin yakar dedi.",
+    "Navigasyon {semt} dedi, o başka yere sapıp durdu.",
+    "Fiyat uygun ama sinirlerim gitti."
+   ],
+   "3": [
+    "Uygun fiyat, sıradan yolculuk.",
+    "Fena değil ama biraz gergindi {sabi}.",
+    "Zamanında geldi, gerisi normal.",
+    "Ön koltuğa otur dedi, arkadaş gibi görünelim diye. Peki.",
+    "{semt} yolunda biraz sıkıştık, olur o kadar."
+   ],
+   "4": [
+    "Araba tertemiz, su bile vardı.",
+    "Hızlı geldi, sessiz götürdü.",
+    "Taksicilere görünmeden aldı, ninja gibi.",
+    "Kibar, dakik, biraz da tedirgin.",
+    "Şarj kablosu bile vardı, puanı hak etti."
+   ],
+   "5": [
+    "Beş dakika dedi, beş dakikada geldi. Tarihî an.",
+    "Yolu kısalttı, fiyatı değiştirmedi. Helal.",
+    "Şehrin altını üstüne getirip beni tam vaktinde {semt}’e bıraktı.",
+    "Arabası hem yeni hem mis kokuyor. Bir de nane şekeri!",
+    "Taksiciler peşimizdeydi, film gibi kaçtık, yine de nazikti."
+   ]
+  },
+  "ozel": {
+   "taxiUzatma": [
+    "{semt}’e Kadıköy’den mi gidilir? Meğer gidilirmiş, ben de öğrendim.",
+    "Haritayı açtım, araba başka yöne gidiyordu. Bir daha açık tutacağım.",
+    "Turistmişim gibi gezdirdi, ben buralıyım!"
+   ],
+   "taxiSikayet": [
+    "Yolu bile bile uzattı, şikayet ettim, bir daha binmem.",
+    "Sayaç şişti, ben söndüm.",
+    "Plakasını not ettim, gereği yapılsın."
+   ],
+   "tagSikayet": [
+    "Uygulamaya sordum, şoför yolda kaybolmuş. Ben de kayboldum.",
+    "Toplantıyı kaçırdım, puanı da kaçırdı.",
+    "İptal etmediğime pişmanım."
+   ],
+   "kopru": [
+    "Köprüden geçtik, manzara bedavaydı, geçiş değil.",
+    "Boğaz’ın üstünden geçerken müziği açtı, ağlayacaktım."
+   ],
+   "turist": [
+    "Very nice driver, çok güzel, teşekkür!",
+    "Istanbul beautiful, şoför çok yakışıklı amca.",
+    "He drive fast like Formula. I like!",
+    "Taksi... how you say... macera?"
+   ]
+  }
  }
 }
