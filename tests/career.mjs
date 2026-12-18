@@ -85,6 +85,11 @@ await page.click('#careerBody .ctab[data-tab="vardiya"]');
 await page.evaluate(() => window.__fake.start(9)); // sayfa yenilendi: sanal saati yeniden başlat
 await page.waitForTimeout(150);
 await page.evaluate(() => window.__fake.step(1, 1000));
+check(!(await page.$('#careerBody .crolecard.tag')) && !(await page.$('#careerBody button[data-act="buyTag:0"]')), 'taksici sayfasında Tag bölümü yok');
+await page.click('#sh-career .sx');
+await page.click('#start .role[data-role="tag"]');
+await page.evaluate(() => window.__fake.step(10, 1000 / 30));
+check(!(await page.$('#careerBody .crolecard.taxi')) && !(await page.$('#careerBody .ctab[data-tab="plaka"]')), 'Tag’ci sayfasında taksi bölümü ve plaka sekmesi yok');
 await page.click('#careerBody button[data-act="tag:gece"]');
 check(await page.evaluate(() => document.getElementById('time').textContent) === '17:00', 'Tag gece vardiyası 17:00’de başladı');
 const tagFrames = await playShift();

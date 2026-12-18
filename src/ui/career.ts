@@ -4,7 +4,7 @@ import { endReveal } from './ceremony';
 import { $ } from '../core/dom';
 import { DLG, ECO } from '../sim/content';
 import * as K from '../sim/career';
-import type { Career } from '../sim/career';
+import type { Career, Role } from '../sim/career';
 import { DBOX, STREETS, ZONES, district } from '../sim/grid';
 import { G, UNAME } from '../sim/state';
 import { load, save } from '../sim/storage';
@@ -54,13 +54,16 @@ function paintMode() {
 
 /* ---- kariyer sayfası ---- */
 /** rol: hangi bölüm görünsün (ana ekranda basılan rol düğmesi) */
+/** sayfanın rolü: ana ekranda basılan rol düğmesi; yalnız o rolün vardiyası, garajı ve görevleri görünür */
+let crole: Role = 'taxi';
 export function openCareer(role?: string) {
   if (K.refreshTasks(C, Date.now())) saveCareer();
   claimDailyToast();
+  if (role) crole = role === 'tag' ? 'tag' : 'taxi';
+  else if (C && C.son) crole = C.son.rol;
   tab = 'vardiya';
   render();
   openSheet('career');
-  if (role) $(role === 'tag' ? 'cs-tag' : 'cs-taxi').scrollIntoView({ block: 'nearest' });
 }
 
 /** günlük giriş ödülü (kariyer sayfası ya da mağaza açılınca) */
@@ -91,7 +94,7 @@ function tasksSection(c: Career) {
   const rows = c.gorevler.liste
     .map((t) => {
       const d = K.taskDef(t.id);
-      if (!d) return '';
+      if (!d || (d.rol && d.rol !== crole)) return '';
       const txt = T(s.gorevSatir, {
         gorev: s.gorevler[t.id],
         ilerleme: tl(Math.min(t.ilerleme, d.hedef)),
@@ -170,8 +173,9 @@ function garagePanel(c: Career, now: number) {
       ),
     )
     .join('')}</div>`;
-  return `<section class="csec"><h4>${esc(s.taksiBolum)} · ${esc(s.garajBaslik)}</h4><p>${esc(T(s.garajMetin, { n: c.araclar.length, slot: K.carSlots(c) }))}</p>${taxiCars}${sell ? `<div class="row">${sell}</div>` : ''}</section>
-    <section class="csec"><h4>${esc(s.tagBolum)} · ${esc(s.garajBaslik)}</h4><p>${esc(T(s.tagGarajMetin, { n: c.tag.araclar.length, limit: TG.filoLimiti }))}</p>${tagCars}${own ? `<div class="row">${own}</div>` : ''}</section>`;
+  if (crole === 'taxi')
+    return `<section class="csec"><h4>${esc(s.taksiBolum)} · ${esc(s.garajBaslik)}</h4><p>${esc(T(s.garajMetin, { n: c.araclar.length, slot: K.carSlots(c) }))}</p>${taxiCars}${sell ? `<div class="row">${sell}</div>` : ''}</section>`;
+  return `<section class="csec"><h4>${esc(s.tagBolum)} · ${esc(s.garajBaslik)}</h4><p>${esc(T(s.tagGarajMetin, { n: c.tag.araclar.length, limit: TG.filoLimiti }))}</p>${tagCars}${own ? `<div class="row">${own}</div>` : ''}</section>`;
 }
 function platePanel(c: Career) {
   const s = S(),
@@ -251,7 +255,8 @@ function carCard(spr: string, name: string, priceTxt: string, act: string, ok: b
 }
 /** sekmeler */
 let tab = 'vardiya';
-const TABS = ['vardiya', 'garaj', 'plaka', 'kasa'];
+/** plaka yalnız taksicinin işi */
+const tabsOf = (r: Role) => (r === 'taxi' ? ['vardiya', 'garaj', 'plaka', 'kasa'] : ['vardiya', 'garaj', 'kasa']);
 
 function render() {
   const c = C,
@@ -260,7 +265,8 @@ function render() {
   const acc = K.accrued(c, now),
     fx = K.fx(c),
     hasAssets = c.araclar.length || c.plakaPay || c.tag.araclar.length > 1;
-  $('careerTitle').textContent = s.baslik;
+  $('careerTitle').textContent = s.baslik + ' · ' + (crole === 'tag' ? s.tagBolum : s.taksiBolum);
+  $('careerBody').className = 'crole-' + crole;
   const chips = [
     esc(T(s.ozet, { gun: c.gun + 1, haftaGunu: K.weekday(c) })),
     esc(s.hava[c.hava]),
@@ -269,7 +275,7 @@ function render() {
     .filter(Boolean)
     .map((x) => `<span class="chip">${x}</span>`)
     .join('');
-  const tabs = TABS.map(
+  const tabs = tabsOf(crole).map(
     (k) => `<button class="ctab" data-tab="${k}" aria-pressed="${k === tab}">${esc(s.sekme[k])}</button>`,
   ).join('');
   const panel = (k: string, html: string) =>
@@ -285,7 +291,7 @@ function render() {
     <nav class="ctabs">${tabs}</nav>
     ${panel('vardiya', shiftPanel(c, now))}
     ${panel('garaj', garagePanel(c, now))}
-    ${panel('plaka', platePanel(c))}
+    ${crole === 'taxi' ? panel('plaka', platePanel(c)) : ''}
     ${panel(
       'kasa',
       `<section class="csec"><h4>${esc(s.toplaBaslik)}</h4><p>${
@@ -305,9 +311,9 @@ function render() {
       <p class="cmeta">${esc(T(s.servet, { servet: money(K.wealth(c)) }))}<br>${esc(s.rolNotu)}</p>`,
     )}`;
 }
-/** direksiyon: iki rolün vardiya kartı */
+/** direksiyon: sayfanın rolünün vardiya kartı */
 function shiftPanel(c: Career, now: number) {
-  return taxiShift(c) + tagShift(c, now);
+  return crole === 'taxi' ? taxiShift(c) : tagShift(c, now);
 }
 function setTab(k: string) {
   tab = k;

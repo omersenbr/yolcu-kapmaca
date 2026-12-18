@@ -2936,7 +2936,7 @@
   },
   "hava": {
    "acik": "Açık hava",
-   "yagmur": "Yağmurlu: herkes taksi arıyor, yollar kaygan",
+   "yagmur": "Yağmurlu: herkes araç arıyor, yollar kaygan",
    "kar": "Karlı: yolcu bol, trafik kaplumbağa",
    "sis": "Sisli: görüş düşük, dikkatli sür"
   },
@@ -3205,7 +3205,7 @@
    "soz": {
     "iyi": "Ay canım, seni görünce içim rahatladı.",
     "orta": "Merhabalar, Bebek’e gideceğiz.",
-    "kotu": "Bu sefer taksimetreyi açarsın umarım."
+    "kotu": "Bu sefer düzgün götürürsün umarım."
    }
   },
   {
@@ -3856,16 +3856,33 @@
     "puan": -0.05,
     "cevap": {
      "genel": [
-      "Taksimetre ne yazarsa, ama şişirme lütfen.",
       "Normal ücret neyse o.",
       "Pahalı olmasın {sabi}, öğrenci değilim ama zenginim de yok."
      ],
      "turist": [
-      "How much? Not expensive please!",
-      "Taximeter, yes? Normal price?"
+      "How much? Not expensive please!"
      ],
      "zengin": [
       "Önemli değil, siz rahat olun."
+     ],
+     "taxi:genel": [
+      "Taksimetre ne yazarsa, ama şişirme lütfen.",
+      "Normal ücret neyse o.",
+      "Pahalı olmasın {sabi}, öğrenci değilim ama zenginim de yok."
+     ],
+     "tag:genel": [
+      "Uygulama ne yazdıysa o, sonradan zam yok değil mi?",
+      "Uygulamadaki fiyat sabit, değil mi {sabi}?",
+      "Normal ücret neyse o.",
+      "Pahalı olmasın {sabi}, öğrenci değilim ama zenginim de yok."
+     ],
+     "taxi:turist": [
+      "Taximeter, yes? Normal price?",
+      "How much? Not expensive please!"
+     ],
+     "tag:turist": [
+      "App price, yes? No extra?",
+      "How much? Not expensive please!"
      ]
     }
    },
@@ -4298,7 +4315,8 @@
      ]
     }
    }
-  ]
+  ],
+  "_rolNot": "cevap içinde 'taxi:profil' ve 'tag:profil' anahtarları o rolde önce gelir (ör. 'tag:genel')."
  },
  "gorunum": {
   "baslik": "Görünüm",
@@ -4956,7 +4974,7 @@
    "id": "hoparlor",
    "rol": "any",
    "agirlik": 1,
-   "soru": "(Yolcu telefonu hoparlörde, görüntülü konuşuyor) Teyze, bak taksideyim, şoför abiye selam ver!",
+   "soru": "(Yolcu telefonu hoparlörde, görüntülü konuşuyor) Teyze, bak arabadayım, şoför abiye selam ver!",
    "secenekler": [
     {
      "t": "Selam teyzeciğim!",
@@ -4972,7 +4990,7 @@
     }
    ],
    "turist": {
-    "soru": "(Görüntülü arama) Mom, look! Real İstanbul taxi! Say hello!",
+    "soru": "(Görüntülü arama) Mom, look! Real İstanbul driver! Say hello!",
     "cevap": [
      "My mom loves you! She says “teşekkür”!",
      "Sorry sorry, I use headphones."
@@ -5015,7 +5033,7 @@
   },
   {
    "id": "ekonomi",
-   "rol": "any",
+   "rol": "taxi",
    "agirlik": 0.6,
    "soru": "Abi şu plakalar kaç para oldu şimdi? Duyduk ki ev fiyatı.",
    "secenekler": [
@@ -5222,7 +5240,7 @@
    "soru": "Abi bir saniye, şu binanın önünde dur, kiracıma bağıracağım, iki dakika.",
    "secenekler": [
     {
-     "t": "Beklerim, taksimetre işler",
+     "t": "Beklerim, bekleme ücreti işler",
      "bahsis": 0,
      "puan": 0.1,
      "cevap": "Tamam, hemen... (on dakika sonra) kusura bakma!"

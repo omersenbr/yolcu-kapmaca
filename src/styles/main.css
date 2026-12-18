@@ -2542,7 +2542,7 @@ body.inmenu .hud {
   background: #ffe28a;
 }
 .crolecard.tag {
-  background: #c9cdf6;
+  background: #c8f0b4;
 }
 .crolecard .csec {
   background: transparent;
@@ -5116,4 +5116,10 @@ body.rol-tag .taskcard b {
 }
 body.rol-tag .nitroBtn:not(:disabled) {
   background: var(--gloss), var(--c-grn) !important;
+}
+/* kariyer sayfası Tag’ci açıldığında yeşil (src/ui/career.ts → crole) */
+.crole-tag .ctab[aria-pressed='true'],
+.crole-tag .btn:not(.alt):not(:disabled) {
+  background: var(--gloss), var(--c-grn);
+  color: #fff;
 }
