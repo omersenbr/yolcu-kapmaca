@@ -301,6 +301,14 @@ export function loadSkin(key: string): Promise<Skin | null> {
                 const W = img.naturalWidth,
                   H = img.naturalHeight;
                 const fill = CHAIN.has(n) ? erode(img, n === 'pelvis' ? ERODE_PELVIS : ERODE) : null;
+                // pelvis görseli kısa şort gibi paçalarıyla iner; kasıktan yuvarlak kes, bacaklar kalçadan çıksın
+                if (n === 'pelvis' && fill) {
+                  const x = fill.getContext('2d')!;
+                  x.globalCompositeOperation = 'destination-in';
+                  x.beginPath();
+                  x.ellipse(W / 2, H * 0.28, W * 0.56, H * 0.4, 0, 0, Math.PI * 2);
+                  x.fill();
+                }
                 const ji = fill ? jointInfo(img, fill, e.uc) : { jw: [W, W] as [number, number], jc: ['', ''] as [string, string], bot: H };
                 const dark = DARK.has(n) ? darken(fill || img, W, H) : null;
                 res([n, { img, fill, dark, uc: e.uc, w: e.w, h: e.h, jw: ji.jw, jc: ji.jc, bot: ji.bot }]);
