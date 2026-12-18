@@ -4254,7 +4254,9 @@ body.inmenu .hud {
   --c-blu: linear-gradient(180deg, #a6e4ff 0%, #44adff 42%, #155fd9 100%);
   --c-pur: linear-gradient(180deg, #cdbfff 0%, #8f7dff 42%, #5236dc 100%);
   --c-grn: linear-gradient(180deg, #d0ff8f 0%, #62d742 42%, #1f972b 100%);
-  --c-crm: linear-gradient(180deg, #ffffff 0%, #fff6df 48%, #eed6a2 100%);
+  /* krem: kağıttan şeftaliye yumuşak geçiş (bulanık bej alt ton yok); üstüne sert kenarlı parlama değil, --gloss-c */
+  --c-crm: linear-gradient(180deg, #fffaf0 0%, #fff0d2 52%, #ffdba0 100%);
+  --gloss-c: linear-gradient(180deg, rgba(255, 255, 255, 0.75) 0%, rgba(255, 255, 255, 0.18) 42%, rgba(255, 255, 255, 0) 62%);
   --c-gry: linear-gradient(180deg, #f2efe8 0%, #d4cfc4 50%, #aaa496 100%);
   --c-ink: linear-gradient(180deg, #2a2d3c 0%, #14151d 100%);
   --b3d:
@@ -4310,7 +4312,7 @@ body.inmenu .hud {
   -webkit-text-stroke: 2px #111;
 }
 .home .role::after {
-  background: var(--gloss), var(--c-crm);
+  background: var(--gloss-c), var(--c-crm);
   box-shadow:
     0 4px 0 #111,
     inset 0 -4px 0 rgba(0, 0, 0, 0.18);
@@ -4353,7 +4355,7 @@ body.inmenu .hud {
   filter: drop-shadow(0 2px 0 #111) drop-shadow(0 3px 3px rgba(0, 0, 0, 0.35));
 }
 .home .chip {
-  background: var(--gloss-s), var(--c-crm);
+  background: var(--gloss-c), var(--c-crm);
   box-shadow: var(--b3d);
 }
 .home .chip .pxp i,
@@ -4410,7 +4412,7 @@ body.inmenu .hud {
   border-radius: 16px;
 }
 .btn.alt {
-  background: var(--gloss), var(--c-crm);
+  background: var(--gloss-c), var(--c-crm);
 }
 .btn:active,
 .role:active.btn {
@@ -4419,7 +4421,7 @@ body.inmenu .hud {
 
 /* ---- mağaza ve başarımlar ---- */
 .shop .stabs button {
-  background: var(--gloss-s), var(--c-crm);
+  background: var(--gloss-c), var(--c-crm);
   box-shadow: 0 3px 0 var(--ink), 0 5px 6px rgba(0, 0, 0, 0.2);
 }
 .shop .stabs button[aria-pressed='true'] {
@@ -4431,7 +4433,7 @@ body.inmenu .hud {
 }
 .shop .scard,
 .meta .mrow {
-  background: var(--gloss-s), var(--c-crm);
+  background: var(--gloss-c), var(--c-crm);
   box-shadow:
     inset 0 2px 0 #fff,
     0 4px 0 var(--ink),
@@ -4451,7 +4453,7 @@ body.inmenu .hud {
   background: var(--gloss-s), var(--c-yel);
 }
 .shop .sbtn {
-  background: var(--gloss), var(--c-crm);
+  background: var(--gloss-c), var(--c-crm);
   box-shadow:
     inset 0 -3px 0 rgba(0, 0, 0, 0.15),
     0 4px 0 var(--ink);
@@ -4504,7 +4506,7 @@ body.inmenu .hud {
   border-image: none;
   border-radius: 14px;
   padding: 10px 12px 12px;
-  background: var(--gloss-s), var(--c-crm);
+  background: var(--gloss-c), var(--c-crm);
   box-shadow: var(--b3d);
   align-items: center;
 }
@@ -4620,7 +4622,7 @@ button.send:active {
 }
 /* kariyer sayfası: sekmeler, kasa kutuları, rol kartları */
 .ctab {
-  background: var(--gloss-s), var(--c-crm);
+  background: var(--gloss-c), var(--c-crm);
   box-shadow: 0 3px 0 var(--ink), 0 5px 6px rgba(0, 0, 0, 0.2);
 }
 .ctab[aria-pressed='true'] {
@@ -4632,7 +4634,7 @@ button.send:active {
 }
 .cstats div,
 .crole {
-  background: var(--gloss-s), var(--c-crm);
+  background: var(--gloss-c), var(--c-crm);
   box-shadow:
     inset 0 2px 0 #fff,
     0 4px 0 var(--ink),
@@ -4684,7 +4686,7 @@ button.send:active {
 }
 .adbtns button,
 .talkBtn {
-  background: var(--gloss), var(--c-crm) !important;
+  background: var(--gloss-c), var(--c-crm) !important;
 }
 .talkBtn {
   background: var(--gloss), var(--c-blu) !important;
@@ -4792,7 +4794,7 @@ button.send:active {
   height: min(100%, 760px);
   display: flex;
   flex-direction: column;
-  background: var(--gloss), var(--c-crm);
+  background: var(--gloss-c), var(--c-crm);
   border: 3.5px solid #141414;
   border-radius: 18px;
   box-shadow: var(--b3d);
@@ -4853,7 +4855,7 @@ button.send:active {
   height: 44px;
   border: 3px solid #141414;
   border-radius: 50%;
-  background: var(--gloss), var(--c-crm);
+  background: var(--gloss-c), var(--c-crm);
   box-shadow: var(--b3d);
   font: 900 24px/1 'Archivo Black', system-ui, sans-serif;
   color: #141414;
@@ -5116,6 +5118,19 @@ body.rol-tag .taskcard b {
 }
 body.rol-tag .nitroBtn:not(:disabled) {
   background: var(--gloss), var(--c-grn) !important;
+}
+/* sayfalardaki küçük etiketler: ağır kabartma yerine ince, sıcak alt gölge */
+.home .sheet .chip {
+  box-shadow:
+    inset 0 -2px 0 rgba(170, 100, 20, 0.18),
+    inset 0 2px 0 #fff,
+    0 3px 0 #111,
+    0 5px 6px rgba(0, 0, 0, 0.18);
+}
+/* kart içindeki rol başlığı kartın rengini alır (krem şerit yok) */
+.chead .crole {
+  background: none;
+  box-shadow: none;
 }
 /* kariyer sayfası Tag’ci açıldığında yeşil (src/ui/career.ts → crole) */
 .crole-tag .ctab[aria-pressed='true'],
