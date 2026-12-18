@@ -50,6 +50,8 @@ interface F {
   seri: number;
   think: number;
   wpn: HTMLImageElement | null;
+  /** silah türü (manifest → items.weaponGeo) */
+  wkind?: string;
   name: string;
   walkPh: number;
 }
@@ -154,6 +156,8 @@ export function sideFight(
     // ---- dövüşçüler ----
     const ARENA = 9.5;
     const glove = W.id === 'gloves';
+    // elde sopa/Haydar/tespih varsa yumruk eşyayla atılır, menzil uzar
+    const jabReach = C.yumruk.menzil + ((C.silahMenzil && C.silahMenzil[W.id]) || 0);
     const mk = (l: Look, me: boolean, i: number): F => ({
       me,
       look: l,
@@ -179,8 +183,14 @@ export function sideFight(
     });
     const you = mk(youLook, true, 0);
     const foes = enemyLooks.slice(0, N).map((l, i) => mk(l, false, i));
-    if (W.id === 'bat' || W.id === 'haydar') you.wpn = img(assetUrl(MANIFEST.items.weapons[W.id]));
-    if (EW && MANIFEST.items.weapons[EW.id]) foes[0].wpn = img(assetUrl(MANIFEST.items.weapons[EW.id]));
+    // eldeki eşya: sopa ve Haydar ön elde, tespih elden sarkar, boks eldiveni iki yumrukta
+    const arm = (a: F, id: string | undefined) => {
+      if (!id || !MANIFEST.items.weapons[id]) return;
+      a.wpn = img(assetUrl(MANIFEST.items.weapons[id]));
+      a.wkind = id;
+    };
+    arm(you, W.id);
+    if (EW) arm(foes[0], EW.id);
     const allyLook = opt.ally || null;
     const ally = allyLook ? mk(allyLook, true, 0) : null;
     if (ally) {
@@ -324,7 +334,7 @@ export function sideFight(
       set(you, 'atk');
       you.atk = A(k);
       // menzil dışındaysan vuruşla birlikte öne atılırsın
-      const rng = k === 'jab' ? C.yumruk.menzil : k === 'kick' ? C.tekme.menzil : C.ozel.menzil;
+      const rng = k === 'jab' ? jabReach : k === 'kick' ? C.tekme.menzil : C.ozel.menzil;
       const gap = Math.abs(foe().x - you.x) - rng;
       if (gap > 0) you.vx = Math.min(gap, C.atil) * 3.9 * you.f; // vx üstel söner: toplam yol ≈ vx / 3,9
     };
@@ -445,7 +455,7 @@ export function sideFight(
       const e = foe();
       const R = k.kind === 'jab' ? C.yumruk : k.kind === 'kick' ? C.tekme : null;
       const OZ = C.ozel[W.id] || C.ozel.none;
-      const reach = R ? R.menzil : OZ.menzil || C.ozel.menzil;
+      const reach = R ? (k.kind === 'jab' ? jabReach : R.menzil) : OZ.menzil || C.ozel.menzil;
       if (e.st === 'down' || dist() > reach) {
         sfx('savus'); // boşa sallama hışırtısı
         return;
@@ -916,6 +926,7 @@ export function sideFight(
         {
           head: (hurtHead ? a.hurtHead : a.head) || a.head,
           weapon: a.wpn,
+          wkind: a.wkind,
           flash: a.flash,
           skin: a.skin,
           portraitHead: !!(a.look && a.look.sting),

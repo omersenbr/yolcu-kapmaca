@@ -23,6 +23,8 @@ export interface Pose {
   fb: [number, number];
   /** yere düşme (0 ayakta, 1 sırt üstü yerde) */
   fall: number;
+  /** eldeki silahın açısı (radyan, sağa bakan çerçevede: 0 ileri, −π/2 yukarı) */
+  wa: number;
 }
 
 const P = (
@@ -34,6 +36,7 @@ const P = (
   ff: number[],
   fb: number[],
   fall = 0,
+  wa = -2,
 ): Pose => ({
   lean,
   drop,
@@ -43,26 +46,28 @@ const P = (
   ff: ff as [number, number],
   fb: fb as [number, number],
   fall,
+  wa,
 });
 
 /** poz kitaplığı (sağa bakan dövüşçü için) */
 export const POSES: Record<string, Pose> = {
-  idle: P(0.1, 0.06, 0, [0.3, -0.3], [0.17, -0.22], [0.33, 0], [-0.3, 0]),
-  walk1: P(0.12, 0.04, 0, [0.3, -0.28], [0.17, -0.2], [0.36, 0], [-0.12, -0.04]),
-  walk2: P(0.12, 0.08, 0, [0.28, -0.3], [0.15, -0.22], [0.14, -0.04], [-0.32, 0]),
-  jab: P(0.22, 0.06, 0.05, [0.66, -0.26], [0.16, -0.24], [0.34, 0], [-0.26, 0]),
-  cross: P(0.3, 0.08, 0.05, [0.22, -0.3], [0.68, -0.26], [0.36, 0], [-0.22, 0]),
-  kickUp: P(-0.1, 0.02, -0.05, [0.2, -0.28], [-0.05, -0.12], [0.18, -0.28], [-0.18, 0]),
-  kick: P(-0.22, 0, -0.1, [0.16, -0.24], [-0.12, -0.06], [0.78, -0.62], [-0.2, 0]),
-  block: P(0.06, 0.12, 0.12, [0.22, -0.42], [0.24, -0.36], [0.3, 0], [-0.32, 0]),
-  windup: P(-0.16, 0.08, -0.08, [0.22, -0.34], [-0.34, -0.3], [0.3, 0], [-0.26, 0]),
-  heavy: P(0.38, 0.12, 0.1, [0.08, -0.2], [0.74, -0.32], [0.44, 0], [-0.3, 0]),
-  hurt: P(-0.38, 0.1, -0.3, [0.02, 0.04], [-0.18, 0.02], [0.24, 0], [-0.3, 0]),
-  stun: P(-0.05, 0.14, 0.2, [0.06, 0.1], [-0.06, 0.12], [0.2, 0], [-0.2, 0]),
-  dash: P(-0.18, 0.12, -0.05, [0.24, -0.3], [0.1, -0.2], [0.12, -0.06], [-0.08, 0]),
-  win: P(-0.05, 0, -0.15, [0.12, -0.66], [-0.1, -0.64], [0.22, 0], [-0.22, 0]),
-  down: P(0, 0, -0.2, [0.1, 0.2], [-0.2, 0.1], [0.3, 0], [-0.3, 0], 1),
-  special: P(0.42, 0.14, 0.1, [0.78, -0.4], [0.5, -0.36], [0.5, 0], [-0.32, 0]),
+  // gard: ön el çenenin önünde, arka el göğsün önünde (yüzü örtmez)
+  idle: P(0.1, 0.06, 0, [0.42, -0.2], [0.34, -0.08], [0.33, 0], [-0.3, 0], 0, -2),
+  walk1: P(0.12, 0.04, 0, [0.42, -0.18], [0.34, -0.06], [0.36, 0], [-0.12, -0.04], 0, -2.05),
+  walk2: P(0.12, 0.08, 0, [0.4, -0.2], [0.32, -0.08], [0.14, -0.04], [-0.32, 0], 0, -1.95),
+  jab: P(0.22, 0.06, 0.05, [0.66, -0.26], [0.32, -0.08], [0.34, 0], [-0.26, 0], 0, 0.1),
+  cross: P(0.3, 0.08, 0.05, [0.3, -0.16], [0.7, -0.26], [0.36, 0], [-0.22, 0], 0, -1.3),
+  kickUp: P(-0.1, 0.02, -0.05, [0.3, -0.24], [0.1, -0.1], [0.18, -0.28], [-0.18, 0], 0, -1.9),
+  kick: P(-0.22, 0, -0.1, [0.24, -0.22], [0.02, -0.06], [0.78, -0.62], [-0.2, 0], 0, -1.6),
+  block: P(0.06, 0.12, 0.12, [0.34, -0.4], [0.36, -0.3], [0.3, 0], [-0.32, 0], 0, -1.45),
+  windup: P(-0.16, 0.08, -0.08, [0.22, -0.34], [-0.3, -0.26], [0.3, 0], [-0.26, 0], 0, -2.8),
+  heavy: P(0.38, 0.12, 0.1, [0.16, -0.16], [0.74, -0.32], [0.44, 0], [-0.3, 0], 0, 0.35),
+  hurt: P(-0.38, 0.1, -0.3, [0.14, 0.04], [-0.1, 0.02], [0.24, 0], [-0.3, 0], 0, -2.5),
+  stun: P(-0.05, 0.14, 0.2, [0.12, 0.1], [0.02, 0.12], [0.2, 0], [-0.2, 0], 0, 1.2),
+  dash: P(-0.18, 0.12, -0.05, [0.32, -0.26], [0.2, -0.12], [0.12, -0.06], [-0.08, 0], 0, -2.2),
+  win: P(-0.05, 0, -0.15, [0.12, -0.66], [-0.1, -0.64], [0.22, 0], [-0.22, 0], 0, -1.6),
+  down: P(0, 0, -0.2, [0.1, 0.2], [-0.2, 0.1], [0.3, 0], [-0.3, 0], 1, 2.2),
+  special: P(0.42, 0.14, 0.1, [0.78, -0.4], [0.5, -0.36], [0.5, 0], [-0.32, 0], 0, 0.5),
 };
 
 export function lerpPose(a: Pose, b: Pose, k: number): Pose {
@@ -77,6 +82,7 @@ export function lerpPose(a: Pose, b: Pose, k: number): Pose {
     ff: l2(a.ff, b.ff),
     fb: l2(a.fb, b.fb),
     fall: l(a.fall, b.fall),
+    wa: l(a.wa, b.wa),
   };
 }
 export const clonePose = (p: Pose) => lerpPose(p, p, 0);
@@ -170,6 +176,8 @@ export interface DrawOpts {
   head: HTMLCanvasElement | HTMLImageElement | null;
   /** elde silah görseli (beyzbol sopası, Haydar) */
   weapon?: HTMLImageElement | null;
+  /** silah türü (bat, haydar, tespih, gloves): elde nasıl tutulacağı manifest → items.weaponGeo */
+  wkind?: string;
   /** vuruş anında kırmızı parlama 0–1 */
   flash?: number;
   /** telgraf: 1 sarı, 2 kırmızı */
@@ -222,7 +230,7 @@ function darken(src: CanvasImageSource, w: number, h: number) {
   const x = c.getContext('2d')!;
   x.drawImage(src, 0, 0);
   x.globalCompositeOperation = 'source-atop';
-  x.fillStyle = 'rgba(20,16,30,0.3)';
+  x.fillStyle = 'rgba(20,16,30,0.12)';
   x.fillRect(0, 0, w, h);
   return c;
 }
@@ -439,9 +447,36 @@ function cap(c: CanvasRenderingContext2D, at: V, r: number, col: string, dark: b
   c.fillStyle = col;
   c.fill();
   if (dark) {
-    c.fillStyle = 'rgba(20,16,30,0.3)';
+    c.fillStyle = 'rgba(20,16,30,0.12)';
     c.fill();
   }
+}
+
+/* ---- eldeki silah ---- */
+interface WGeo {
+  grip: [number, number];
+  tip: [number, number];
+  len: number;
+}
+const wgeo = (kind?: string): WGeo | null => {
+  const G = MANIFEST && MANIFEST.items && (MANIFEST.items.weaponGeo as Record<string, WGeo> | undefined);
+  return (kind && G && G[kind]) || null;
+};
+/** yumruk ekseni: ön kol yönünü izler ama hiç geriye bakmaz, baş aşağı dönmez */
+const fistAng = (a: number) => Math.atan2(Math.sin(a), Math.max(Math.cos(a), 0.35));
+/** pozdaki silah açısı; tespih elden sarkar, vuruşta öne savrulur */
+const weaponAng = (kind: string | undefined, p: Pose) => (kind === 'tespih' ? 1.57 - 0.7 * (p.wa + 2) : p.wa);
+/** silahı ele oturt: görselin tutma noktası ele gelir, tutma→uç ekseni ang yönüne döner */
+function holdWeapon(c: CanvasRenderingContext2D, img: CanvasImageSource, g: WGeo, hand: V, ang: number, s: number) {
+  const [gx, gy] = g.grip,
+    [tx, ty] = g.tip;
+  const k = (g.len * s) / (Math.hypot(tx - gx, ty - gy) || 1);
+  c.save();
+  c.translate(hand[0], hand[1]);
+  c.rotate(ang - Math.atan2(ty - gy, tx - gx));
+  c.scale(k, k);
+  c.drawImage(img, -gx, -gy);
+  c.restore();
 }
 
 /** parça çizimli dövüşçü: sağa bakan yerel çerçevede çizilir, sola bakan aynalanır */
@@ -483,35 +518,43 @@ function drawSkinned(
     cap(c, kn, kw * 0.47, K.shin.jc[0], dark);
     seg(c, K.thigh, hipP, kn, dark, pt, true);
   };
-  const arm = (c: CanvasRenderingContext2D, sh: V, el: V, hd: V, dark: boolean, fistW: number) => {
+  const wg = o.weapon && o.wkind ? wgeo(o.wkind) : null;
+  const gloves = !!(wg && o.wkind === 'gloves');
+  const wA = weaponAng(o.wkind, p);
+  const wBack = Math.cos(wA) < -0.2;
+  const wTip: V = wg ? [k.handF[0] + Math.cos(wA) * wg.len * s, k.handF[1] + Math.sin(wA) * wg.len * s] : k.handF;
+  const arm = (c: CanvasRenderingContext2D, sh: V, el: V, hd: V, dark: boolean, fistW: number, front: boolean) => {
     const [pu, pf, ew] = match(K.uarm, K.farm, sh, el, hd);
     seg(c, K.uarm, sh, el, dark, pu, true);
     cap(c, el, ew * 0.47, K.farm.jc[0], dark);
     seg(c, K.farm, el, hd, dark, pf, true);
-    const a = Math.atan2(hd[1] - el[1], hd[0] - el[0]);
-    const d: V = [Math.cos(a) * fistW * 0.3, Math.sin(a) * fistW * 0.3];
-    if (bd.glove) fist(c, hd, s, dark ? shade(bd.glove, -0.15) : bd.glove, true);
-    else seg(c, K.fist, [hd[0] - d[0], hd[1] - d[1]], [hd[0] + d[0], hd[1] + d[1]], dark, 1, true);
+    const fa = fistAng(Math.atan2(hd[1] - el[1], hd[0] - el[0]));
+    // silah yumruğun arkasında: sap elde, yumruk sapı kavrar (geriye bakan silah başın arkasında ayrıca çizilir)
+    if (front && wg && !gloves && !wBack) holdWeapon(c, o.weapon!, wg, hd, wA, s);
+    if (gloves) {
+      // boks eldiveni: bilek elde, eldiven yumruk yönünde
+      const back: V = [hd[0] - Math.cos(fa) * 0.06 * s, hd[1] - Math.sin(fa) * 0.06 * s];
+      holdWeapon(c, o.weapon!, wg!, back, fa, s);
+      return;
+    }
+    if (bd.glove) {
+      fist(c, hd, s, dark ? shade(bd.glove, -0.15) : bd.glove, true);
+      return;
+    }
+    const d: V = [Math.cos(fa) * fistW * 0.3, Math.sin(fa) * fistW * 0.3];
+    seg(c, K.fist, [hd[0] - d[0], hd[1] - d[1]], [hd[0] + d[0], hd[1] + d[1]], dark, 1, true);
   };
   const shB: V = [k.sh[0] - 0.05 * s, k.sh[1]];
   const body = () => {
     // arka kol ve bacak (koyu), ön bacak + pelvis, gövde, kafa, ön kol
-    chain(ctx, [shB, k.elB, k.handB], 0.24 * s, (c) => arm(c, shB, k.elB, k.handB, true, 0.24 * s));
+    chain(ctx, [shB, k.elB, k.handB], 0.24 * s, (c) => arm(c, shB, k.elB, k.handB, true, 0.24 * s, false));
     chain(ctx, [k.hip, k.knB, k.footB], 0.3 * s, (c) => leg(c, k.hip, k.knB, k.footB, true));
     chain(ctx, [k.hip, k.knF, k.footF, pelvisAt], 0.3 * s, (c) => {
       leg(c, k.hip, k.knF, k.footF, false);
       pin(c, K.pelvis, pelvisAt, 0.44 * s, p.lean * 0.4, false, [K.pelvis.w / 2, K.pelvis.h * 0.3], true);
     });
     seg(ctx, K.torso, [k.neck[0], k.neck[1] - 0.03 * s], [k.hip[0], k.hip[1] + 0.02 * s]);
-    if (o.weapon) {
-      const ang = Math.atan2(k.handF[1] - k.elF[1], k.handF[0] - k.elF[0]);
-      ctx.save();
-      ctx.translate(k.handF[0], k.handF[1]);
-      ctx.rotate(ang - (Math.PI / 2) * 0.6);
-      const L = 0.85 * s;
-      ctx.drawImage(o.weapon, -L * 0.15, -L * 0.85, L, L);
-      ctx.restore();
-    }
+    if (wg && !gloves && wBack) holdWeapon(ctx, o.weapon!, wg, k.handF, wA, s);
     const hs = HEAD * s;
     const tilt = p.tilt + p.lean * 0.35;
     if (o.portraitHead && o.head) {
@@ -522,7 +565,7 @@ function drawSkinned(
       ctx.drawImage(o.head, -hs / 2, -hs / 2, hs, hs);
       ctx.restore();
     } else pin(ctx, K.head, [k.neck[0] + 0.02 * s, k.neck[1] + 0.02 * s], (hs * 1.12 * K.head.w) / K.head.h, tilt);
-    chain(ctx, [k.sh, k.elF, k.handF], 0.26 * s, (c) => arm(c, k.sh, k.elF, k.handF, false, 0.26 * s));
+    chain(ctx, [k.sh, k.elF, k.handF, wTip], 0.26 * s, (c) => arm(c, k.sh, k.elF, k.handF, false, 0.26 * s, true));
   };
   body();
   // vuruş parlaması: aynı çizim ışık katmanında bir kez daha
@@ -579,16 +622,6 @@ export function drawFighter(
   limb(ctx, k.hip, k.knF, legW, bd.pants);
   limb(ctx, k.knF, k.footF, legW * 0.92, bd.pants);
   shoe(ctx, k.footF, f, s, bd.shoe);
-  // eldeki silah kafanın arkasında kalır (yüzü örtmesin)
-  if (o.weapon) {
-    const ang = Math.atan2(k.handF[1] - k.elF[1], k.handF[0] - k.elF[0]);
-    ctx.save();
-    ctx.translate(k.handF[0], k.handF[1]);
-    ctx.rotate(ang - (Math.PI / 2) * f * 0.6);
-    const L = 0.85 * s;
-    ctx.drawImage(o.weapon, -L * 0.15, -L * 0.85, L, L);
-    ctx.restore();
-  }
   // kafa
   const hs = HEAD * s;
   const hx = k.neck[0] + Math.sin(p.lean) * 0.04 * f,
@@ -604,6 +637,12 @@ export function drawFighter(
   // ön kol (en üstte)
   limb(ctx, k.sh, k.elF, armW, bd.shirt);
   limb(ctx, k.elF, k.handF, armW * 0.88, bd.skin);
+  const fw = o.weapon && o.wkind !== 'gloves' ? wgeo(o.wkind) : null;
+  if (fw) {
+    // dünya çerçevesi: sola bakanda açı aynalanır
+    const wa = weaponAng(o.wkind, p);
+    holdWeapon(ctx, o.weapon!, fw, k.handF, f > 0 ? wa : Math.PI - wa, s);
+  }
   fist(ctx, k.handF, s, bd.glove || bd.skin, !!bd.glove);
   // vuruş parlaması
   if (o.flash && o.flash > 0) {

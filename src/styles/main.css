@@ -4642,3 +4642,86 @@ button.send:active {
     0 4px 0 var(--ink),
     0 8px 10px rgba(0, 0, 0, 0.18);
 }
+
+/* ---- yeni ikon seti (assets/ui/i_*.webp, scripts/cut_icons.py) ve parlak yuvarlak oyun düğmeleri ---- */
+.home .ibtn {
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  border-radius: 50%;
+  filter: drop-shadow(0 3px 0 #111) drop-shadow(0 5px 5px rgba(0, 0, 0, 0.35));
+}
+.home .ibtn img {
+  width: 46px;
+  height: 46px;
+  object-fit: contain;
+}
+.home .ibtn:active {
+  transform: translateY(3px);
+  box-shadow: none;
+  filter: drop-shadow(0 1px 0 #111);
+}
+.home .hnav img {
+  width: 36px;
+  height: 36px;
+  margin-top: -4px;
+}
+.nitroBtn,
+.adbtns button,
+.talkBtn {
+  border: 3.5px solid #141414 !important;
+  border-radius: 50% !important;
+  box-shadow: var(--b3d) !important;
+}
+.nitroBtn {
+  background: var(--gloss), var(--c-yel) !important;
+  color: #fff;
+  -webkit-text-stroke: 1.3px #141414;
+  paint-order: stroke fill;
+  text-shadow: 0 2px 0 #141414;
+}
+.nitroBtn:disabled {
+  background: var(--gloss), var(--c-gry) !important;
+}
+.adbtns button,
+.talkBtn {
+  background: var(--gloss), var(--c-crm) !important;
+}
+.talkBtn {
+  background: var(--gloss), var(--c-blu) !important;
+  color: #fff;
+  -webkit-text-stroke: 1.2px #141414;
+  paint-order: stroke fill;
+  text-shadow: 0 2px 0 #141414;
+}
+.nitroBtn:active:not(:disabled),
+.adbtns button:active,
+.talkBtn:active {
+  box-shadow: var(--b3d-on) !important;
+}
+.nitroBtn img,
+.talkBtn img {
+  width: 38px;
+  height: 38px;
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.35));
+}
+.adbtns button img {
+  width: 70%;
+  height: 70%;
+}
+.hud .mbtn img {
+  width: 30px;
+  height: 30px;
+  filter: drop-shadow(0 2px 0 #111);
+}
+.shop .chimg img.chi {
+  width: 92px;
+  height: 80px;
+  object-fit: contain;
+}
+.shop .sic img.hri {
+  object-fit: contain;
+}
