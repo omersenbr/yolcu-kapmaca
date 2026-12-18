@@ -19,13 +19,13 @@ const U = () => DLG.shop.ui;
 const tl = (n: number) => Math.round(n).toLocaleString('tr-TR');
 
 /* çizgi dilinde küçük simgeler (emoji yok) */
-const HORN_SVG = `<svg viewBox="0 0 64 64" width="40" height="40" aria-hidden="true"><path d="M8 26h10l26-14v40L18 38H8z" fill="#f2c230" stroke="#1d1a16" stroke-width="3.5" stroke-linejoin="round"/><path d="M18 26v12" stroke="#1d1a16" stroke-width="3"/><path d="M50 22c4 5 4 15 0 20M55 16c7 9 7 23 0 32" fill="none" stroke="#1d1a16" stroke-width="3" stroke-linecap="round"/></svg>`;
-const CHEST_SVG = `<svg viewBox="0 0 96 80" width="92" height="76" aria-hidden="true"><path d="M10 34h76v38H10z" fill="#b5622e" stroke="#1d1a16" stroke-width="4" stroke-linejoin="round"/><path d="M10 34c0-18 10-26 38-26s38 8 38 26z" fill="#d07a3c" stroke="#1d1a16" stroke-width="4" stroke-linejoin="round"/><path d="M24 12v60M72 12v60" stroke="#1d1a16" stroke-width="4"/><path d="M24 12v60M72 12v60" stroke="#f2c230" stroke-width="1.5"/><rect x="40" y="28" width="16" height="18" rx="3" fill="#f2c230" stroke="#1d1a16" stroke-width="3.5"/><circle cx="48" cy="37" r="2.5" fill="#1d1a16"/></svg>`;
+const HORN_SVG = () => `<img class="hri" alt="" src="${assetUrl(MANIFEST.ui.i_horn)}">`;
+const CHEST_SVG = () => `<img class="chi" alt="" src="${assetUrl(MANIFEST.ui.i_chest)}">`;
 const USD = `<i class="cur usd">$</i>`;
 const TRY = `<i class="cur try">₺</i>`;
 
 function icon(i: S.Item) {
-  if (i.kind === 'korna') return HORN_SVG;
+  if (i.kind === 'korna') return HORN_SVG();
   if (i.kind === 'kavga') return i.id === 'none' ? '' : wIcon(i.id);
   const f = MANIFEST.items.ornaments[i.id];
   return f ? `<img alt="" src="${assetUrl(f)}">` : '';
@@ -66,7 +66,7 @@ export function paintShop() {
     const d = S.dealId(now);
     const kur = c ? K.fx(c) : null;
     const step = ECO.magaza.kurAdim;
-    body = `<div class="chest ${ready ? 'ready' : ''}" id="chest"><div class="chimg">${CHEST_SVG}</div><div><b>${esc(U().sandikBaslik)}</b><small>${esc(ready ? U().sandikNot : U().sandikYarin)}</small>
+    body = `<div class="chest ${ready ? 'ready' : ''}" id="chest"><div class="chimg">${CHEST_SVG()}</div><div><b>${esc(U().sandikBaslik)}</b><small>${esc(ready ? U().sandikNot : U().sandikYarin)}</small>
       <button class="sbtn buy" data-sandik ${ready ? '' : 'disabled'}>${esc(ready ? U().sandikAc : U().sandikYarin)}</button></div></div>
       <h4>${esc(U().firsatBaslik)}</h4>${d ? `<small class="shint">${esc(T(U().firsatNot, { indirim: ECO.magaza.firsatIndirim }))}</small><div class="sgrid one">${card(S.itemById(d)!, now, true)}</div>` : `<small class="shint">${esc(U().firsatYok)}</small>`}
       ${kur ? `<h4>${esc(U().kurBaslik)}</h4><small class="shint">${esc(T(U().kurNot, { kur: kur.alis.toFixed(2) }))}</small>

@@ -514,7 +514,12 @@
   "news_head": "assets/ui/news_head.jpg",
   "page": "assets/ui/page.jpg",
   "cover": "assets/ui/cover.jpg",
-  "fight_bg": "assets/ui/fight_bg.webp"
+  "fight_bg": "assets/ui/fight_bg.webp",
+  "i_medal": "assets/ui/i_medal.webp",
+  "i_chest": "assets/ui/i_chest.webp",
+  "i_talk": "assets/ui/i_talk.webp",
+  "i_help": "assets/ui/i_help.webp",
+  "i_horn": "assets/ui/i_horn.webp"
  },
  "cars_iso": {
   "_not": "2.5D araçlar (sabit kamera): 'on' aracın önü sol alta bakar, 'arka' araç sağ üste gider; diğer iki yön aynalanır. olcek: kaynak pikselin kare boyuna oranı için referans genişlik.",
