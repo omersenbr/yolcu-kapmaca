@@ -292,6 +292,37 @@ function cellSprite(b: Cell, draw = true): Box | null {
     [X, Y] = proj(b.x + b.w / 2, b.y + b.w / 2, 0),
     kaide = plot * per(SI.kaide, 0.05),
     bottom = Y + plot * K * 0.5 + kaide;
+  if (b.flat && draw) {
+    // bahçe/tezgâh zeminle aynı hizada: arsanın kaidesi yerin altında kalır (karenin alt kenarlarından aşağısı kesilir)
+    screen();
+    ctx.save();
+    const hw = plot / 2 + 0.5,
+      top = -VH;
+    ctx.beginPath();
+    ctx.moveTo(X - hw, Y);
+    ctx.lineTo(X, Y + plot * K * 0.5 + 0.5);
+    ctx.lineTo(X + hw, Y);
+    ctx.lineTo(X + hw, top);
+    ctx.lineTo(X - hw, top);
+    ctx.closePath();
+    ctx.clip();
+    const box = drawSquashed(
+      img(SI.file),
+      (ix % SI.cols) * SI.cw,
+      Math.floor(ix / SI.cols) * SI.ch,
+      SI.cw,
+      SI.ch - 2,
+      X,
+      bottom,
+      k,
+      plot * K + kaide,
+      SQ_BINA,
+      false,
+      true,
+    );
+    ctx.restore();
+    return box;
+  }
   return drawSquashed(
     img(SI.file),
     (ix % SI.cols) * SI.cw,
@@ -309,7 +340,30 @@ function cellSprite(b: Cell, draw = true): Box | null {
 }
 const drawCellSprite = (b: Cell) => !!cellSprite(b);
 function drawCell(b: Cell, night: number) {
-  if (drawCellSprite(b)) return;
+  if (drawCellSprite(b)) {
+    // geliştirme: arsalı parçanın oturması gereken kareyi kırmızıyla göster (window.__arsa = true)
+    if (import.meta.env.DEV && b.flat && (window as any).__arsa) {
+      const sl = b.w / (1 - 2 * INSET),
+        x0 = b.x - sl * INSET,
+        y0 = b.y - sl * INSET;
+      screen();
+      ctx.strokeStyle = '#ff0000';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      for (const [qx, qy] of [
+        [x0, y0],
+        [x0 + sl, y0],
+        [x0 + sl, y0 + sl],
+        [x0, y0 + sl],
+      ]) {
+        const [X, Y] = proj(qx, qy, 0);
+        ctx.lineTo(X, Y);
+      }
+      ctx.closePath();
+      ctx.stroke();
+    }
+    return;
+  }
   const P: [number, number][] = [
     [b.x, b.y],
     [b.x + b.w, b.y],
@@ -1357,8 +1411,11 @@ export function renderIso(t: number, dt: number) {
           if (!inView(mx, my)) continue;
           const d = depth(mx, my);
           // kapatan binalar yarı saydam: çizimli binada ekran kutusuyla, kutu binada aracın önü
-          const box = keys.length ? cellSprite(b, false) : null;
-          const hide = box
+          // yerdeki arsalar (bahçe, tezgâh) kimseyi kapatmaz: saydamlaşmaz
+          const box = keys.length && !b.flat ? cellSprite(b, false) : null;
+          const hide = b.flat
+            ? false
+            : box
             ? occludes(d, box)
             : G && d - pd > 0.3 && d - pd < 1.2 + b.h * 2.2 && Math.abs(proj(mx, my, 0)[0] - psx) < S * 0.9;
           objs.push([

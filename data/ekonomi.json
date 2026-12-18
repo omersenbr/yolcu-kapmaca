@@ -341,7 +341,10 @@
     "_etkiNot": "ortalama 4’ün her puan üstü/altı için ±%4 (en fazla ±%6, en az −%8)",
     "alt": 0.92,
     "ust": 1.06,
-    "eskiAracCeza": 0.5
+    "eskiAracCeza": 0.5,
+    "yorumSon": 40,
+    "_yorumNot": "yorum ihtimali: yolculuğa özel yorum (uzatma, köprü, turist, şikayet) çıkma payı",
+    "ozelYorum": 0.45
   },
   "kombo": {
     "_not": "Şikayetsiz teslimatlar arası en fazla pencereSaat oyun saati geçerse kombo büyür; her adım ücrete +%5, en fazla +%25.",

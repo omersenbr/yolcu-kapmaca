@@ -4,7 +4,7 @@
    ECO.tempo.cevrimdisiBirikimSaat kadar birikir; “kasayı topla” ile tahsil edilir. */
 import { ECO } from './content';
 import { clamp } from './util';
-import type { ShiftStats } from './ridelife';
+import type { ShiftStats, Yorum } from './ridelife';
 
 export type CarTier = 'eski' | 'yeni';
 export type Role = 'taxi' | 'tag';
@@ -40,6 +40,8 @@ export interface Career {
   hava: string;
   /** son teslimlerin yıldızları */
   puanlar: number[];
+  /** rol başına son yolcu yorumları (en yenisi sonda) */
+  yorumlar: Record<Role, Yorum[]>;
   /** müdavimlerle ilişki */
   mudavim: Record<string, number>;
   /** günlük görevler (gerçek gün) */
@@ -79,6 +81,7 @@ export function migrate(c: Career) {
   if (!c.taslar) c.taslar = {};
   if (!c.hava) c.hava = 'acik';
   if (!c.puanlar) c.puanlar = [];
+  if (!c.yorumlar) c.yorumlar = { taxi: [], tag: [] };
   if (!c.mudavim) c.mudavim = {};
   if (!c.gorevler) c.gorevler = { gun: '', liste: [] };
   return c;
@@ -112,6 +115,7 @@ export function newCareer(now: number): Career {
     taslar: {},
     hava: 'acik',
     puanlar: [],
+    yorumlar: { taxi: [], tag: [] },
     mudavim: {},
     gorevler: { gun: '', liste: [] },
   };
@@ -261,6 +265,10 @@ export function endShift(
     if (stats.puanlar.length) {
       puan = stats.puanlar.reduce((a, b) => a + b, 0) / stats.puanlar.length;
       c.puanlar = c.puanlar.concat(stats.puanlar).slice(-P.son);
+    }
+    if (stats.yorumlar && stats.yorumlar.length) {
+      const gun = c.gun + 1;
+      c.yorumlar[role] = c.yorumlar[role].concat(stats.yorumlar.map((r) => ({ ...r, gun }))).slice(-P.yorumSon);
     }
     for (const id in stats.mudavim) c.mudavim[id] = clamp((c.mudavim[id] || 0) + stats.mudavim[id], M.alt, M.ust);
     const g = applyTasks(c, stats, brut, role);

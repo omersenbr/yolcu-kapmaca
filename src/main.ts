@@ -5,7 +5,7 @@ import { $ } from './core/dom';
 import { G } from './sim/state';
 import { initInput } from './input/input';
 import { COLS, ROWS, initGrid } from './sim/grid';
-import { buildMap, initPainter } from './map/painter';
+import { buildMap, collectSprites, initPainter } from './map/painter';
 import { render } from './render/render';
 import { TS, cam, resize } from './render/view';
 import { initHud } from './ui/hud';
@@ -92,6 +92,7 @@ export async function boot() {
       fight,
       openPanel,
       LOOK,
+      collectSprites,
     };
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(buildMap);
 }
