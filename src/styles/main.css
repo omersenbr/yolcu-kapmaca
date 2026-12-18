@@ -4246,3 +4246,399 @@ body.inmenu .hud {
     object-position: 50% 0;
   }
 }
+
+/* ================= PARLAK 3D KATMAN =================
+   Mobil oyun görünümü: canlı degrade dolgu, üstte cam gibi parlak yansıma, altta rengin koyusundan kalın
+   kabartma, düşen gölge; yazılar beyaz + mürekkep kontur + alt gölge (3D). Mürekkep kontur korunur. */
+:root {
+  --gloss: radial-gradient(130% 75% at 50% -8%, rgba(255, 255, 255, 0.62) 0 46%, rgba(255, 255, 255, 0) 49%);
+  --gloss-s: linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 52%);
+  --c-yel: linear-gradient(180deg, #fff27a 0%, #ffd21f 42%, #ff9f00 100%);
+  --c-red: linear-gradient(180deg, #ffa48e 0%, #ff5543 42%, #cf1d1d 100%);
+  --c-blu: linear-gradient(180deg, #a6e4ff 0%, #44adff 42%, #155fd9 100%);
+  --c-pur: linear-gradient(180deg, #cdbfff 0%, #8f7dff 42%, #5236dc 100%);
+  --c-grn: linear-gradient(180deg, #d0ff8f 0%, #62d742 42%, #1f972b 100%);
+  --c-crm: linear-gradient(180deg, #ffffff 0%, #fff6df 48%, #eed6a2 100%);
+  --c-gry: linear-gradient(180deg, #f2efe8 0%, #d4cfc4 50%, #aaa496 100%);
+  --c-ink: linear-gradient(180deg, #2a2d3c 0%, #14151d 100%);
+  --b3d:
+    inset 0 -5px 0 rgba(0, 0, 0, 0.22), inset 0 2px 0 rgba(255, 255, 255, 0.75), 0 5px 0 #111,
+    0 9px 12px rgba(0, 0, 0, 0.32);
+  --b3d-on:
+    inset 0 -2px 0 rgba(0, 0, 0, 0.2), inset 0 2px 0 rgba(255, 255, 255, 0.5), 0 1px 0 #111,
+    0 3px 5px rgba(0, 0, 0, 0.3);
+  --t3d: 0 3px 0 #111, 0 5px 6px rgba(0, 0, 0, 0.35);
+}
+/* beyaz, konturlu, kabartmalı oyun yazısı */
+.home .role .rt b,
+.home .hnav span,
+.home .shead b,
+.home .mode button[aria-pressed='true'],
+.panel.side .sf-yum,
+.panel.side .sfpad .sfb small,
+.ans.punch,
+.btn:not(.alt) {
+  color: #fff;
+  -webkit-text-stroke: 1.6px #111;
+  paint-order: stroke fill;
+  text-shadow: var(--t3d);
+}
+
+/* ---- ana ekran ---- */
+.home .hlogo {
+  filter: drop-shadow(0 4px 0 #111) drop-shadow(0 10px 10px rgba(0, 0, 0, 0.45));
+}
+.home .role {
+  border-radius: 20px;
+  box-shadow: var(--b3d), 0 0 0 0 transparent;
+}
+.home .role.taxi {
+  background: var(--gloss), var(--dots-w), var(--c-yel);
+}
+.home .role.tag {
+  background: var(--gloss), var(--dots-w), var(--c-pur);
+}
+.home .role:active {
+  box-shadow: var(--b3d-on);
+}
+.home .role .rt span {
+  color: #1b1405;
+  font-weight: 800;
+}
+.home .role.tag .rt span {
+  color: #fff;
+  text-shadow: 0 1px 0 #111;
+}
+.home .role .rt b {
+  font-size: 34px;
+  -webkit-text-stroke: 2px #111;
+}
+.home .role::after {
+  background: var(--gloss), var(--c-crm);
+  box-shadow:
+    0 4px 0 #111,
+    inset 0 -4px 0 rgba(0, 0, 0, 0.18);
+}
+.home .role::before {
+  border-color: transparent transparent transparent #22b33a;
+}
+.home .diff {
+  background: var(--c-ink);
+  box-shadow:
+    inset 0 3px 6px rgba(0, 0, 0, 0.7),
+    0 4px 0 #111,
+    0 7px 10px rgba(0, 0, 0, 0.3);
+}
+.home .diff button[aria-pressed='true'] {
+  background: var(--gloss), var(--c-yel);
+  box-shadow:
+    inset 0 -3px 0 rgba(0, 0, 0, 0.2),
+    inset 0 2px 0 rgba(255, 255, 255, 0.8),
+    0 3px 0 #000;
+}
+.home .mode button[aria-pressed='true'] {
+  background: var(--gloss), var(--c-red);
+}
+.home .hnav button {
+  background: var(--gloss), var(--c-blu);
+  box-shadow: var(--b3d);
+  border-radius: 18px;
+}
+.home .hnav button:active {
+  box-shadow: var(--b3d-on);
+}
+.home .hnav span {
+  font-size: 16px;
+  -webkit-text-stroke: 1.2px #111;
+  text-shadow: 0 2px 0 #111;
+}
+.home .hnav img,
+.home .hnav .nsvg {
+  filter: drop-shadow(0 2px 0 #111) drop-shadow(0 3px 3px rgba(0, 0, 0, 0.35));
+}
+.home .chip {
+  background: var(--gloss-s), var(--c-crm);
+  box-shadow: var(--b3d);
+}
+.home .chip .pxp i,
+#pXp {
+  background: var(--gloss-s), var(--c-grn);
+}
+.home .hwallet span,
+.shop .wallet span {
+  background: var(--gloss-s), var(--c-ink);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.22),
+    0 3px 0 #111,
+    0 6px 8px rgba(0, 0, 0, 0.3);
+}
+.home .hwallet i.cur,
+.shop i.cur {
+  background: var(--gloss), radial-gradient(circle at 40% 35%, #fff59a, #ffc20e 55%, #e08600);
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.25);
+}
+.home .hwallet i.cur.usd,
+.shop i.cur.usd {
+  background: var(--gloss), radial-gradient(circle at 40% 35%, #d9ffb0, #62d742 55%, #1f8a2b);
+}
+.home .ibtn {
+  background: var(--gloss), var(--c-yel);
+  box-shadow: var(--b3d);
+}
+
+/* ---- alttan açılan sayfalar ---- */
+.home .sheet {
+  background:
+    var(--dots),
+    linear-gradient(180deg, #fffdf5 0%, #fbf0d6 60%, #f1dfb6 100%);
+  box-shadow:
+    inset 0 4px 0 rgba(255, 255, 255, 0.9),
+    0 -8px 24px rgba(0, 0, 0, 0.35);
+}
+.home .shead b {
+  background: var(--gloss-s), var(--c-red);
+  -webkit-text-stroke: 1.8px #111;
+}
+.home .sx {
+  background: var(--gloss), var(--c-red);
+  box-shadow: var(--b3d);
+  text-shadow: 0 2px 0 #111;
+  -webkit-text-stroke: 1px #111;
+  paint-order: stroke fill;
+}
+
+/* ---- genel düğmeler ---- */
+.btn {
+  background: var(--gloss), var(--c-yel);
+  box-shadow: var(--b3d);
+  border-radius: 16px;
+}
+.btn.alt {
+  background: var(--gloss), var(--c-crm);
+}
+.btn:active,
+.role:active.btn {
+  box-shadow: var(--b3d-on);
+}
+
+/* ---- mağaza ve başarımlar ---- */
+.shop .stabs button {
+  background: var(--gloss-s), var(--c-crm);
+  box-shadow: 0 3px 0 var(--ink), 0 5px 6px rgba(0, 0, 0, 0.2);
+}
+.shop .stabs button[aria-pressed='true'] {
+  background: var(--gloss), var(--c-yel);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.8),
+    0 5px 0 var(--ink),
+    0 8px 8px rgba(0, 0, 0, 0.25);
+}
+.shop .scard,
+.meta .mrow {
+  background: var(--gloss-s), var(--c-crm);
+  box-shadow:
+    inset 0 2px 0 #fff,
+    0 4px 0 var(--ink),
+    0 8px 10px rgba(0, 0, 0, 0.18);
+}
+.shop .scard.n-nadir {
+  background:
+    var(--gloss-s),
+    linear-gradient(180deg, #e3e6ff 0%, #c6ccff 55%, #9aa3f5 100%);
+}
+.shop .scard.n-efsane {
+  background:
+    var(--gloss-s),
+    linear-gradient(180deg, #fff6c4 0%, #ffe066 50%, #ffb81c 100%);
+}
+.meta .mrow.ready {
+  background: var(--gloss-s), var(--c-yel);
+}
+.shop .sbtn {
+  background: var(--gloss), var(--c-crm);
+  box-shadow:
+    inset 0 -3px 0 rgba(0, 0, 0, 0.15),
+    0 4px 0 var(--ink);
+}
+.shop .sbtn.buy {
+  background: var(--gloss), var(--c-grn);
+}
+.shop .sbtn.buy.poor {
+  background: var(--gloss), var(--c-gry);
+}
+.meta .mbar {
+  background: linear-gradient(180deg, #2a2d3c, #4a4d5e);
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.5);
+}
+.meta .mbar i {
+  background: var(--gloss-s), var(--c-grn);
+}
+.meta .mbar.big i {
+  background: var(--gloss-s), var(--c-yel);
+}
+.meta .mbar em {
+  color: #fff;
+  -webkit-text-stroke: 2px #111;
+  paint-order: stroke fill;
+}
+
+/* ---- oyun içi: üst bilgi şeridi, sorgu cevapları, sayaçlar ---- */
+.hud {
+  position: relative;
+}
+.hud::before {
+  content: '';
+  position: absolute;
+  left: -20px;
+  right: -22px;
+  top: 0;
+  height: 46%;
+  border-radius: 8px 8px 40% 40% / 8px 8px 14px 14px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.08));
+  pointer-events: none;
+}
+.hud span {
+  color: #fff;
+  -webkit-text-stroke: 1.5px #111;
+  paint-order: stroke fill;
+  text-shadow: 0 2px 0 #111;
+}
+.ans {
+  border: 3px solid #111;
+  border-image: none;
+  border-radius: 14px;
+  padding: 10px 12px 12px;
+  background: var(--gloss-s), var(--c-crm);
+  box-shadow: var(--b3d);
+  align-items: center;
+}
+.ans:active {
+  transform: translateY(4px);
+  box-shadow: var(--b3d-on);
+}
+.ans i {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 2.5px solid #111;
+  border-radius: 50%;
+  background: var(--gloss), var(--c-red);
+  color: #fff;
+  font-size: 18px;
+  -webkit-text-stroke: 1px #111;
+  paint-order: stroke fill;
+  box-shadow: 0 2px 0 #111;
+}
+.ans.go {
+  background: var(--gloss), var(--c-yel);
+}
+.ans.punch {
+  background: var(--gloss), var(--c-red);
+}
+.ans.punch i {
+  background: var(--gloss), var(--c-yel);
+}
+.meter i,
+.timer i {
+  background-image: var(--gloss-s);
+}
+
+/* ---- dövüş düğmeleri ---- */
+.panel.side .sfb {
+  box-shadow: var(--b3d);
+}
+.panel.side .sfb::before {
+  display: none;
+}
+.panel.side .sfb.on,
+.panel.side .sfb:active:not(:disabled) {
+  box-shadow: var(--b3d-on);
+}
+.panel.side .sfpad .sfb {
+  background: var(--gloss), var(--c-blu);
+}
+.panel.side .sfpad .sfb svg {
+  filter: drop-shadow(0 2px 0 #111);
+}
+.panel.side .sf-sav {
+  background: var(--gloss), linear-gradient(180deg, #e2f6ff 0%, #8fd6ff 45%, #3d9fe0 100%);
+}
+.panel.side .sf-yum {
+  background: var(--gloss), var(--c-red);
+}
+.panel.side .sf-tek {
+  background: var(--gloss), var(--c-yel);
+}
+.panel.side .sf-oz {
+  background: var(--gloss), var(--c-gry);
+}
+.panel.side .sf-oz.hazir {
+  background: var(--gloss), var(--c-grn);
+  color: #fff;
+  -webkit-text-stroke: 1.4px #111;
+  paint-order: stroke fill;
+  text-shadow: var(--t3d);
+}
+
+/* ---- gün sonu ---- */
+#end .card {
+  background:
+    var(--dots),
+    linear-gradient(180deg, #fffdf5 0%, #fbf0d6 60%, #f1dfb6 100%);
+  box-shadow:
+    inset 0 4px 0 #fff,
+    0 6px 0 #111,
+    0 16px 30px rgba(0, 0, 0, 0.45);
+}
+#end .big {
+  color: #ffd21f;
+  -webkit-text-stroke: 2px #111;
+  paint-order: stroke fill;
+  text-shadow:
+    0 4px 0 #111,
+    0 8px 10px rgba(0, 0, 0, 0.35);
+}
+/* serbest cevap satırı ve dövüş düğmesi yazıları */
+.freeform .send,
+button.send {
+  background: var(--gloss), var(--c-yel);
+  box-shadow: var(--b3d);
+  border-radius: 14px;
+  color: #fff;
+  -webkit-text-stroke: 1.4px #111;
+  paint-order: stroke fill;
+  text-shadow: var(--t3d);
+}
+button.send:active {
+  transform: translateY(4px);
+  box-shadow: var(--b3d-on);
+}
+.panel.side .sf-sav,
+.panel.side .sf-tek {
+  color: #fff;
+  -webkit-text-stroke: 1.4px #141414;
+  paint-order: stroke fill;
+  text-shadow: var(--t3d);
+}
+/* kariyer sayfası: sekmeler, kasa kutuları, rol kartları */
+.ctab {
+  background: var(--gloss-s), var(--c-crm);
+  box-shadow: 0 3px 0 var(--ink), 0 5px 6px rgba(0, 0, 0, 0.2);
+}
+.ctab[aria-pressed='true'] {
+  background: var(--gloss), var(--c-yel);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.8),
+    0 5px 0 var(--ink),
+    0 8px 8px rgba(0, 0, 0, 0.25);
+}
+.cstats div,
+.crole {
+  background: var(--gloss-s), var(--c-crm);
+  box-shadow:
+    inset 0 2px 0 #fff,
+    0 4px 0 var(--ink),
+    0 8px 10px rgba(0, 0, 0, 0.18);
+}
