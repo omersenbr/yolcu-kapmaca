@@ -166,7 +166,7 @@ eq(K.ratingMul(c), 1 + ECO.puan.ucretEtkisi, '5 yıldız ortalaması: ücret +%4
 eq(c.mudavim.nuri, 1, 'müdavim ilişkisi kaydedildi');
 eq(c.yorumlar.taxi.length, 2, 'yolcu yorumları taksici sekmesine yazıldı');
 eq(c.yorumlar.tag.length, 0, 'Tag’ci yorumları ayrı');
-eq(c.yorumlar.taxi[1].gun! > 0, true, 'yoruma gün yazıldı');
+eq(c.yorumlar.taxi[1].gun ? 1 : 0, 1, 'yoruma gün yazıldı');
 c.hava = 'kar';
 eq(K.shiftMods(c, 'taxi', t0).speedMul, 0.75, 'karda araçlar yavaşlar');
 eq(
