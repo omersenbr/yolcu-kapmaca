@@ -182,29 +182,106 @@ export interface DrawOpts {
   portraitHead?: boolean;
 }
 
-/* ---- parça çizimleri: Gemini sayfasından kesilen kafa, gövde, kol, bacak (scripts/cut_fighter_parts.py) ---- */
+/* ---- parça çizimleri: Gemini sayfasından kesilen kafa, gövde, kol, bacak (scripts/cut_fighter_parts.py) ----
+   Kol ve bacaklar zincir olarak çizilir (üst kol + ön kol + yumruk, uyluk + baldır + ayakkabı, ön bacak + pelvis):
+   parçaların kendi mürekkep konturu yüklemede aşındırılarak silinir, zincir ekran dışı bir tuvalde birleştirilir,
+   eklemlere yuvarlak kapak konur ve birleşik siluetin çevresine tek kontur çekilir. Böylece diz, dirsek ve
+   kalçada dikiş görünmez; eklem genişlikleri de komşu parçaya eşitlenir. */
 interface Part {
   img: HTMLImageElement;
-  /** arka kol ve bacak için bir ton koyu kopya */
+  /** konturu silinmiş dolgu (zincir parçaları) */
+  fill: HTMLCanvasElement | null;
+  /** arka kol ve bacak için bir ton koyu dolgu */
   dark: HTMLCanvasElement | null;
   uc: [number, number][];
   w: number;
   h: number;
+  /** eklem noktalarındaki genişlik (piksel) ve renk */
+  jw: [number, number];
+  jc: [string, string];
+  /** en alttaki dolu satır (ayakkabının tabanı) */
+  bot: number;
 }
 export type Skin = Record<string, Part>;
 const skins = new Map<string, Promise<Skin | null>>();
 const SKIN_PARTS = ['head', 'torso', 'pelvis', 'uarm', 'farm', 'fist', 'thigh', 'shin', 'shoe'];
+const CHAIN = new Set(['uarm', 'farm', 'fist', 'thigh', 'shin', 'shoe', 'pelvis']);
 const DARK = new Set(['uarm', 'farm', 'fist', 'thigh', 'shin', 'shoe']);
-function darken(img: HTMLImageElement) {
+/** parça görsellerindeki mürekkep kalınlığı (piksel) ve dünyadaki karşılığı (u) */
+const ERODE = 8,
+  ERODE_PELVIS = 10,
+  INKW = 0.0135;
+function canvasOf(w: number, h: number) {
   const c = document.createElement('canvas');
-  c.width = img.naturalWidth;
-  c.height = img.naturalHeight;
+  c.width = w;
+  c.height = h;
+  return c;
+}
+function darken(src: CanvasImageSource, w: number, h: number) {
+  const c = canvasOf(w, h);
   const x = c.getContext('2d')!;
-  x.drawImage(img, 0, 0);
+  x.drawImage(src, 0, 0);
   x.globalCompositeOperation = 'source-atop';
   x.fillStyle = 'rgba(20,16,30,0.3)';
-  x.fillRect(0, 0, c.width, c.height);
+  x.fillRect(0, 0, w, h);
   return c;
+}
+/** dış mürekkep konturunu sil: görseli kaydırılmış kopyalarıyla kesiştir (aşındırma) */
+function erode(img: HTMLImageElement, r: number) {
+  const c = canvasOf(img.naturalWidth, img.naturalHeight);
+  const x = c.getContext('2d')!;
+  x.drawImage(img, 0, 0);
+  x.globalCompositeOperation = 'destination-in';
+  for (const rr of [r, r * 0.6])
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * Math.PI * 2;
+      x.drawImage(img, Math.cos(a) * rr, Math.sin(a) * rr);
+    }
+  return c;
+}
+/** eklem satırındaki dolu genişlik ve ortadaki renk */
+function jointInfo(img: HTMLImageElement, fill: HTMLCanvasElement, uc: [number, number][]) {
+  const w = img.naturalWidth,
+    h = img.naturalHeight;
+  const a = canvasOf(w, h).getContext('2d', { willReadFrequently: true })!;
+  a.drawImage(img, 0, 0);
+  const A = a.getImageData(0, 0, w, h).data;
+  const F = fill.getContext('2d', { willReadFrequently: true })!.getImageData(0, 0, w, h).data;
+  const jw: number[] = [],
+    jc: string[] = [];
+  uc.forEach(([ux, uy], i) => {
+    // eklem noktasından parçanın içine doğru biraz kaydırılmış satır
+    const y = Math.round(Math.min(h - 1, Math.max(0, uy + (i ? -12 : 12))));
+    let x0 = -1,
+      x1 = -1;
+    for (let x = 0; x < w; x++)
+      if (A[(y * w + x) * 4 + 3] > 128) {
+        if (x0 < 0) x0 = x;
+        x1 = x;
+      }
+    jw.push(x0 < 0 ? w * 0.6 : x1 - x0);
+    let r = 0,
+      g = 0,
+      b = 0,
+      n = 0;
+    const cx = x0 < 0 ? Math.round(ux) : Math.round((x0 + x1) / 2);
+    for (let dy = -6; dy <= 6; dy += 2)
+      for (let dx = -10; dx <= 10; dx += 2) {
+        const px = cx + dx,
+          py = y + dy;
+        if (px < 0 || py < 0 || px >= w || py >= h) continue;
+        const k = (py * w + px) * 4;
+        if (F[k + 3] < 200) continue;
+        r += F[k];
+        g += F[k + 1];
+        b += F[k + 2];
+        n++;
+      }
+    jc.push(n ? `rgb(${(r / n) | 0},${(g / n) | 0},${(b / n) | 0})` : 'rgba(0,0,0,0)');
+  });
+  let bot = h - 1;
+  while (bot > 0 && ![...Array(w).keys()].some((x) => A[(bot * w + x) * 4 + 3] > 128)) bot--;
+  return { jw: jw as [number, number], jc: jc as [string, string], bot };
 }
 /** karakterin parça çizimlerini yükle (manifest → fighters.<k>); eksikse null */
 export function loadSkin(key: string): Promise<Skin | null> {
@@ -220,7 +297,22 @@ export function loadSkin(key: string): Promise<Skin | null> {
               const e = F[n];
               if (!e) return res(null);
               const img = new Image();
-              img.onload = () => res([n, { img, dark: DARK.has(n) ? darken(img) : null, uc: e.uc, w: e.w, h: e.h }]);
+              img.onload = () => {
+                const W = img.naturalWidth,
+                  H = img.naturalHeight;
+                const fill = CHAIN.has(n) ? erode(img, n === 'pelvis' ? ERODE_PELVIS : ERODE) : null;
+                // pelvis görseli kısa şort gibi paçalarıyla iner; kasıktan yuvarlak kes, bacaklar kalçadan çıksın
+                if (n === 'pelvis' && fill) {
+                  const x = fill.getContext('2d')!;
+                  x.globalCompositeOperation = 'destination-in';
+                  x.beginPath();
+                  x.ellipse(W / 2, H * 0.28, W * 0.56, H * 0.4, 0, 0, Math.PI * 2);
+                  x.fill();
+                }
+                const ji = fill ? jointInfo(img, fill, e.uc) : { jw: [W, W] as [number, number], jc: ['', ''] as [string, string], bot: H };
+                const dark = DARK.has(n) ? darken(fill || img, W, H) : null;
+                res([n, { img, fill, dark, uc: e.uc, w: e.w, h: e.h, jw: ji.jw, jc: ji.jc, bot: ji.bot }]);
+              };
               img.onerror = () => res(null);
               img.src = assetUrl(e.file);
             }),
@@ -230,16 +322,22 @@ export function loadSkin(key: string): Promise<Skin | null> {
   return pr;
 }
 
-/** parçayı iki eklem noktası A→B arasına oturt (görselin uc[0]→uc[1] ekseni kemiğe hizalanır) */
-function seg(ctx: CanvasRenderingContext2D, pt: Part, A: V, B: V, dark = false) {
+const src = (pt: Part, dark: boolean, chain: boolean): CanvasImageSource =>
+  dark && pt.dark ? pt.dark : chain && pt.fill ? pt.fill : pt.img;
+
+/** parçayı iki eklem noktası A→B arasına oturt (görselin uc[0]→uc[1] ekseni kemiğe hizalanır);
+ *  pw: kemiğe dik yöndeki ek ölçek (eklem genişliği eşitleme) */
+function seg(ctx: CanvasRenderingContext2D, pt: Part, A: V, B: V, dark = false, pw = 1, chain = false) {
   const [p1, p2] = pt.uc;
   const L = Math.hypot(B[0] - A[0], B[1] - A[1]);
   const l = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) || 1;
+  const k = L / l;
   ctx.save();
   ctx.translate(A[0], A[1]);
-  ctx.rotate(Math.atan2(B[1] - A[1], B[0] - A[0]) - Math.atan2(p2[1] - p1[1], p2[0] - p1[0]));
-  ctx.scale(L / l, L / l);
-  ctx.drawImage(dark && pt.dark ? pt.dark : pt.img, -p1[0], -p1[1]);
+  ctx.rotate(Math.atan2(B[1] - A[1], B[0] - A[0]));
+  ctx.scale(k, k * pw);
+  ctx.rotate(-Math.atan2(p2[1] - p1[1], p2[0] - p1[0]));
+  ctx.drawImage(src(pt, dark, chain), -p1[0], -p1[1]);
   ctx.restore();
 }
 /** parçayı bir noktaya, verilen genişlikte ve açıda oturt (uc[0] noktaya gelir) */
@@ -251,14 +349,99 @@ function pin(
   rot: number,
   dark = false,
   anchor = pt.uc[0],
+  chain = false,
 ) {
   const sc = width / pt.w;
   ctx.save();
   ctx.translate(at[0], at[1]);
   ctx.rotate(rot);
   ctx.scale(sc, sc);
-  ctx.drawImage(dark && pt.dark ? pt.dark : pt.img, -anchor[0], -anchor[1]);
+  ctx.drawImage(src(pt, dark, chain), -anchor[0], -anchor[1]);
   ctx.restore();
+}
+/** iki parçanın eklemdeki genişliğini ortak değere çeker: [üst pw, alt pw, ortak genişlik (u)] */
+function match(up: Part, lo: Part, A: V, J: V, B: V): [number, number, number] {
+  const lu = Math.hypot(up.uc[1][0] - up.uc[0][0], up.uc[1][1] - up.uc[0][1]) || 1;
+  const ll = Math.hypot(lo.uc[1][0] - lo.uc[0][0], lo.uc[1][1] - lo.uc[0][1]) || 1;
+  const wu = (up.jw[1] * Math.hypot(J[0] - A[0], J[1] - A[1])) / lu;
+  const wl = (lo.jw[0] * Math.hypot(B[0] - J[0], B[1] - J[1])) / ll;
+  const t = (wu + wl) / 2;
+  const cl = (v: number) => Math.min(1.3, Math.max(0.75, v));
+  return [cl(t / (wu || t)), cl(t / (wl || t)), t];
+}
+
+/* zincir tuvalleri (yeniden kullanılır) */
+let CA: HTMLCanvasElement | null = null,
+  CB: HTMLCanvasElement | null = null;
+const STAMP = Array.from({ length: 10 }, (_, i) => [Math.cos((i / 10) * Math.PI * 2), Math.sin((i / 10) * Math.PI * 2)]);
+/** bir parça zincirini konturu silinmiş parçalarla ekran dışında çiz, birleşik siluete tek kontur çek */
+function chain(ctx: CanvasRenderingContext2D, pts: V[], pad: number, draw: (c: CanvasRenderingContext2D) => void) {
+  const M = ctx.getTransform();
+  const sc = Math.hypot(M.a, M.b);
+  let x0 = Infinity,
+    y0 = Infinity,
+    x1 = -Infinity,
+    y1 = -Infinity;
+  for (const [px, py] of pts)
+    for (const [dx, dy] of [
+      [-pad, -pad],
+      [pad, -pad],
+      [-pad, pad],
+      [pad, pad],
+    ]) {
+      const X = M.a * (px + dx) + M.c * (py + dy) + M.e,
+        Y = M.b * (px + dx) + M.d * (py + dy) + M.f;
+      x0 = Math.min(x0, X);
+      y0 = Math.min(y0, Y);
+      x1 = Math.max(x1, X);
+      y1 = Math.max(y1, Y);
+    }
+  const ow = Math.max(1.2, INKW * sc);
+  const bx = Math.floor(x0 - ow - 2),
+    by = Math.floor(y0 - ow - 2);
+  const w = Math.ceil(x1 + ow + 2) - bx,
+    h = Math.ceil(y1 + ow + 2) - by;
+  if (!(w > 0 && h > 0) || w * h > 4e6) {
+    draw(ctx);
+    return;
+  }
+  if (!CA) CA = canvasOf(w, h);
+  if (!CB) CB = canvasOf(w, h);
+  for (const c of [CA, CB])
+    if (c.width < w || c.height < h) {
+      c.width = Math.max(c.width, w);
+      c.height = Math.max(c.height, h);
+    }
+  const a = CA.getContext('2d')!,
+    b = CB.getContext('2d')!;
+  a.setTransform(1, 0, 0, 1, 0, 0);
+  a.clearRect(0, 0, CA.width, CA.height);
+  a.setTransform(M.a, M.b, M.c, M.d, M.e - bx, M.f - by);
+  draw(a);
+  b.setTransform(1, 0, 0, 1, 0, 0);
+  b.globalCompositeOperation = 'source-over';
+  b.clearRect(0, 0, CB.width, CB.height);
+  for (const [dx, dy] of STAMP) b.drawImage(CA, 0, 0, w, h, dx * ow, dy * ow, w, h);
+  b.globalCompositeOperation = 'source-in';
+  b.fillStyle = INK;
+  b.fillRect(0, 0, w, h);
+  b.globalCompositeOperation = 'source-over';
+  b.drawImage(CA, 0, 0, w, h, 0, 0, w, h);
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.drawImage(CB, 0, 0, w, h, bx, by, w, h);
+  ctx.restore();
+}
+/** eklem kapağı: iki parçanın birleştiği yere konturlu olmayan yuvarlak dolgu */
+function cap(c: CanvasRenderingContext2D, at: V, r: number, col: string, dark: boolean) {
+  c.beginPath();
+  c.arc(at[0], at[1], r, 0, Math.PI * 2);
+  c.fillStyle = col;
+  c.fill();
+  if (dark) {
+    c.fillStyle = 'rgba(20,16,30,0.3)';
+    c.fill();
+  }
 }
 
 /** parça çizimli dövüşçü: sağa bakan yerel çerçevede çizilir, sola bakan aynalanır */
@@ -287,30 +470,38 @@ function drawSkinned(
     ctx.translate(0.1, -p.fall * 0.12);
   }
   if (o.dim) ctx.globalAlpha = 1 - o.dim * 0.35;
+  const pelvisAt: V = [k.hip[0], k.hip[1] + 0.03 * s];
+  const leg = (c: CanvasRenderingContext2D, hipP: V, kn: V, ft: V, dark: boolean) => {
+    const ank: V = [ft[0], ft[1] - 0.06 * s];
+    const shinA = Math.atan2(ank[1] - kn[1], ank[0] - kn[0]);
+    const [pt, ps, kw] = match(K.thigh, K.shin, hipP, kn, ank);
+    // ayakkabı tabanı yere basar: bilek, tabanın 0,06 s üstünde
+    const SW = 0.34 * s;
+    const sa: [number, number] = [K.shoe.uc[0][0], K.shoe.bot - (0.06 * s * K.shoe.w) / SW];
+    pin(c, K.shoe, ank, SW, (shinA - Math.PI / 2) * 0.6, dark, sa, true);
+    seg(c, K.shin, kn, ank, dark, ps, true);
+    cap(c, kn, kw * 0.47, K.shin.jc[0], dark);
+    seg(c, K.thigh, hipP, kn, dark, pt, true);
+  };
+  const arm = (c: CanvasRenderingContext2D, sh: V, el: V, hd: V, dark: boolean, fistW: number) => {
+    const [pu, pf, ew] = match(K.uarm, K.farm, sh, el, hd);
+    seg(c, K.uarm, sh, el, dark, pu, true);
+    cap(c, el, ew * 0.47, K.farm.jc[0], dark);
+    seg(c, K.farm, el, hd, dark, pf, true);
+    const a = Math.atan2(hd[1] - el[1], hd[0] - el[0]);
+    const d: V = [Math.cos(a) * fistW * 0.3, Math.sin(a) * fistW * 0.3];
+    if (bd.glove) fist(c, hd, s, dark ? shade(bd.glove, -0.15) : bd.glove, true);
+    else seg(c, K.fist, [hd[0] - d[0], hd[1] - d[1]], [hd[0] + d[0], hd[1] + d[1]], dark, 1, true);
+  };
+  const shB: V = [k.sh[0] - 0.05 * s, k.sh[1]];
   const body = () => {
-    const leg = (hipP: V, kn: V, ft: V, dark: boolean) => {
-      seg(ctx, K.thigh, hipP, kn, dark);
-      const ank: V = [ft[0], ft[1] - 0.06 * s];
-      const shinA = Math.atan2(ank[1] - kn[1], ank[0] - kn[0]);
-      pin(ctx, K.shoe, ank, 0.34 * s, (shinA - Math.PI / 2) * 0.6, dark);
-      seg(ctx, K.shin, kn, ank, dark);
-    };
-    const arm = (sh: V, el: V, hd: V, dark: boolean, fistW: number) => {
-      seg(ctx, K.uarm, sh, el, dark);
-      seg(ctx, K.farm, el, hd, dark);
-      const a = Math.atan2(hd[1] - el[1], hd[0] - el[0]);
-      const d: V = [Math.cos(a) * fistW * 0.3, Math.sin(a) * fistW * 0.3];
-      if (bd.glove) fist(ctx, hd, s, dark ? shade(bd.glove, -0.15) : bd.glove, true);
-      else seg(ctx, K.fist, [hd[0] - d[0], hd[1] - d[1]], [hd[0] + d[0], hd[1] + d[1]], dark);
-    };
-    // arka kol ve bacak (koyu), ön bacak, pelvis, gövde, kafa, ön kol
-    arm([k.sh[0] - 0.05 * s, k.sh[1]], k.elB, k.handB, true, 0.24 * s);
-    leg(k.hip, k.knB, k.footB, true);
-    leg(k.hip, k.knF, k.footF, false);
-    pin(ctx, K.pelvis, [k.hip[0], k.hip[1] + 0.03 * s], 0.44 * s, p.lean * 0.4, false, [
-      K.pelvis.w / 2,
-      K.pelvis.h * 0.3,
-    ]);
+    // arka kol ve bacak (koyu), ön bacak + pelvis, gövde, kafa, ön kol
+    chain(ctx, [shB, k.elB, k.handB], 0.24 * s, (c) => arm(c, shB, k.elB, k.handB, true, 0.24 * s));
+    chain(ctx, [k.hip, k.knB, k.footB], 0.3 * s, (c) => leg(c, k.hip, k.knB, k.footB, true));
+    chain(ctx, [k.hip, k.knF, k.footF, pelvisAt], 0.3 * s, (c) => {
+      leg(c, k.hip, k.knF, k.footF, false);
+      pin(c, K.pelvis, pelvisAt, 0.44 * s, p.lean * 0.4, false, [K.pelvis.w / 2, K.pelvis.h * 0.3], true);
+    });
     seg(ctx, K.torso, [k.neck[0], k.neck[1] - 0.03 * s], [k.hip[0], k.hip[1] + 0.02 * s]);
     if (o.weapon) {
       const ang = Math.atan2(k.handF[1] - k.elF[1], k.handF[0] - k.elF[0]);
@@ -331,7 +522,7 @@ function drawSkinned(
       ctx.drawImage(o.head, -hs / 2, -hs / 2, hs, hs);
       ctx.restore();
     } else pin(ctx, K.head, [k.neck[0] + 0.02 * s, k.neck[1] + 0.02 * s], (hs * 1.12 * K.head.w) / K.head.h, tilt);
-    arm(k.sh, k.elF, k.handF, false, 0.26 * s);
+    chain(ctx, [k.sh, k.elF, k.handF], 0.26 * s, (c) => arm(c, k.sh, k.elF, k.handF, false, 0.26 * s));
   };
   body();
   // vuruş parlaması: aynı çizim ışık katmanında bir kez daha

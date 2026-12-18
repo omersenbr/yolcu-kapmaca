@@ -91,3 +91,10 @@ black boots, no badge text.
 
 Gemini sayfayı 3×3 ızgara çizer; Nano Banana bazen ince ızgara çizgisi ekler, betik hücreyi içeriden keser.
 Gövdede omuz yerinde ten renkli leke kalırsa gömlek rengine boyanır (taksicide yapıldı).
+
+Eklemler: kol (üst kol + ön kol + yumruk), bacak (uyluk + baldır + ayakkabı) ve ön bacak + pelvis zincir
+olarak çizilir. Yüklemede parçaların dış konturu aşındırılarak silinir (`erode`), zincir ekran dışı tuvalde
+birleştirilip siluetin çevresine tek kontur çekilir (`chain`); diz ve dirsekte konturlu olmayan yuvarlak kapak,
+eklem genişliği iki parçanın ortalamasına çekilir (`match`). Pelvis görseli şort gibi paçalı geldiği için
+kasıktan elips biçiminde kesilir. Ayakkabı tabanı yere basar (bilek tabanın 0,06 s üstü); ayakkabı görselinde
+paça ya da ten lekesi varsa kırpılır (polis botu ve taksici ayakkabısında yapıldı).
