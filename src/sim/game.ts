@@ -65,6 +65,9 @@ export function newGame(role, shift?: ShiftOpts) {
     money: 0,
     nitro: 0,
     nitroCD: 0,
+    /** DUR/SÜR: thr 0 (durdu) – 1 (tam hız); brake true iken thr azalır */
+    thr: 1,
+    brake: false,
     radarCD: {},
     adUsed: {},
     debt: 0,
@@ -392,10 +395,17 @@ export function checkpoint(ck) {
 export function fx(x, y, text, color) {
   G.fx.push({ x, y, text, color, t: 1.3 });
 }
+/** DUR/SÜR düğmesi: durdur ya da yeniden kalk */
+export function toggleDrive() {
+  if (!G || G.over || G.paused || G.busy || G.proto) return;
+  G.brake = !G.brake;
+  bus.frame();
+}
 export function nitro() {
   if (!G || G.over || G.paused || G.busy || G.nitroCD > 0) return;
   G.nitro = 2.2;
   G.nitroCD = 9;
+  if (!G.proto) G.brake = false; // nitro freni bırakır
   fx(G.player.x, G.player.y, 'NİTRO!', '#e8590c');
 }
 export const inHome = () => G.home && dist(G.player, G.home) <= 3.6;

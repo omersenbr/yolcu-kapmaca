@@ -50,6 +50,10 @@ export function initBindings() {
       const b = $('nitroBtn');
       b.disabled = G.nitroCD > 0;
       $('nitroLbl').textContent = G.nitroCD > 0 ? Math.ceil(G.nitroCD) + ' sn' : 'NİTRO';
+      // DUR/SÜR: giderken DUR, dururken (ya da fren yaparken) SÜR
+      const db = $('driveBtn');
+      db.classList.toggle('go', !!G.brake);
+      $('driveLbl').textContent = G.brake ? DLG.arayuz.sur : DLG.arayuz.dur;
       $('intelBtn').classList.toggle('on', G.intelT > 0);
       $('fuelBtn').classList.toggle('on', G.freeFuel > 0);
       const c = G.player.carry;

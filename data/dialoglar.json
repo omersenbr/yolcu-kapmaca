@@ -4563,7 +4563,16 @@
   "hizliBaslik": "HEDEF",
   "hizliRekor": "Rekoru kır: {rekor}",
   "hizliRekorYok": "İlk rekorunu yaz!",
-  "haritaIpucu": "Haritaya dokun: büyüt"
+  "haritaIpucu": "Haritaya dokun: şehir haritası",
+  "haritaBaslik": "ŞEHİR HARİTASI",
+  "haritaNot": "Dokun: işaret koy (işarete dokun: kaldır) · Sürükle: kaydır · İki parmak: yakınlaştır",
+  "isaretKaldir": "İşareti kaldır",
+  "beniBul": "Beni bul",
+  "isaretKondu": "İşaret kondu: {semt}. Yeşil yolcu yolu yoksa pembe yolu izle.",
+  "isaretVardi": "İşarete vardın.",
+  "kuzey": "K",
+  "dur": "DUR",
+  "sur": "SÜR"
  },
  "ogretici": {
   "_not": "İlk oyunda rol başına bir kez gösterilen kısa öğretici (src/ui/tutorial.ts). bekle: kaydir | bin | teslim | dokun.",

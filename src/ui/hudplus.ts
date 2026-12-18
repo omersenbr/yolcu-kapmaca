@@ -7,8 +7,7 @@ import { load } from '../sim/storage';
 import { T, esc } from '../sim/util';
 import * as K from '../sim/career';
 import { career } from './career';
-import { DPR, mini } from '../render/view';
-import { drawMini } from '../render/render';
+import { initNavMap, navReset } from './navmap';
 
 const A = () => DLG.arayuz;
 let n = 0,
@@ -24,6 +23,7 @@ export function hudFrame() {
   if (n++ % 20 === 0) paintTasks();
 }
 export function hudReset() {
+  navReset();
   lastDial = -1;
   n = 0;
   paintTasks();
@@ -95,15 +95,6 @@ export function initHudPlus(toMenu: () => void) {
     pausedByMe = false;
     toMenu();
   });
-  // mini harita: dokununca büyür, tekrar dokununca küçülür
-  mini.title = A().haritaIpucu;
-  mini.addEventListener('pointerdown', (e) => e.stopPropagation());
-  mini.addEventListener('click', (e) => {
-    e.stopPropagation();
-    mini.classList.toggle('big');
-    const r = mini.getBoundingClientRect();
-    mini.width = Math.round(r.width * DPR);
-    mini.height = Math.round(r.height * DPR);
-    drawMini();
-  });
+  // mini harita: dokununca tam şehir haritası açılır (işaret konur)
+  initNavMap();
 }
