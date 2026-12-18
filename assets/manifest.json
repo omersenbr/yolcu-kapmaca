@@ -439,6 +439,53 @@
    "horn": "assets/items/ornament_horn.webp",
    "disco": "assets/items/ornament_disco.webp",
    "led": "assets/items/ornament_led.webp"
+  },
+  "weaponGeo": {
+   "_not": "Elde tutma: grip elin geldiği nokta, tip ucun yönü (piksel), len tutma noktasından uca boy (u, boy çarpanıyla).",
+   "bat": {
+    "grip": [
+     170,
+     169
+    ],
+    "tip": [
+     11,
+     6
+    ],
+    "len": 0.88
+   },
+   "haydar": {
+    "grip": [
+     154,
+     166
+    ],
+    "tip": [
+     14,
+     6
+    ],
+    "len": 0.92
+   },
+   "tespih": {
+    "grip": [
+     34,
+     165
+    ],
+    "tip": [
+     190,
+     58
+    ],
+    "len": 0.42
+   },
+   "gloves": {
+    "grip": [
+     66,
+     188
+    ],
+    "tip": [
+     61,
+     8
+    ],
+    "len": 0.3
+   }
   }
  },
  "ui": {
