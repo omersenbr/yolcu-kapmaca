@@ -10,7 +10,7 @@ import { stopTimer } from '../dialog/comic';
 import { toast } from './hud';
 import { renderLB } from './leaderboard';
 import { pageTurn } from './pageflip';
-import { newGame, nitro } from '../sim/game';
+import { newGame, nitro, toggleDrive } from '../sim/game';
 import type { ShiftOpts } from '../sim/game';
 import { career, careerMode, claimDailyToast, nextShift, openCareer } from './career';
 import { mpEnabled, mpStart, mpStop, mpUrl, setMp } from '../net/mp';
@@ -30,6 +30,7 @@ export function toMenu() {
   mpStop();
   pageTurn();
   $('nitroBtn').hidden = true;
+  $('driveBtn').hidden = true;
   $('talkBtn').hidden = true;
   $('taskCard').hidden = true;
   $('acilBox').hidden = true;
@@ -108,6 +109,7 @@ export function startRole(r, shift?: ShiftOpts) {
   $('radio').hidden = true;
   $('adbtns').hidden = false;
   $('nitroBtn').hidden = false;
+  $('driveBtn').hidden = G.proto;
   if (r === 'tag') setTimeout(() => toast(T(DLG.tagLevels.intro, { arac: TL().ad, seviye: tagLevel() + 1 })), 900);
   toast(
     r === 'taxi'
@@ -205,6 +207,10 @@ export function initMenu() {
   $('nitroBtn').addEventListener('pointerdown', (e) => {
     e.preventDefault();
     nitro();
+  });
+  $('driveBtn').addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    toggleDrive();
   });
   $('fuelBtn').addEventListener('click', () => hudAd('fuel'));
   // menü düğmesi: çay molası (oyun durur; oradan ana menüye dönülür)

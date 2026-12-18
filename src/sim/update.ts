@@ -69,6 +69,11 @@ export function update(dt) {
   if (G.nitroCD > 0) {
     G.nitroCD -= w;
   }
+  if (!G.proto) {
+    // DUR/SÜR: yumuşak fren ve yavaş kalkış
+    const S = ECO.surus;
+    G.thr = G.brake ? Math.max(0, G.thr - w / S.durmaSn) : Math.min(1, G.thr + w / S.kalkisSn);
+  }
   bus.frame();
   for (const r of G.respawns) {
     r.t -= w;

@@ -1,7 +1,7 @@
 // <auto-imports>
 import { ui } from '../dialog/comic';
 import { cv, resize } from '../render/view';
-import { nitro } from '../sim/game';
+import { nitro, toggleDrive } from '../sim/game';
 import { setWant } from '../sim/movement';
 import { relativeSteer, steerDir, swipeDir } from '../render/isoView';
 // </auto-imports>
@@ -51,6 +51,11 @@ export function initInput() {
         e.preventDefault();
         b[0].click();
       }
+      return;
+    }
+    if (e.key === ' ' || e.key.toLowerCase() === 'b') {
+      e.preventDefault();
+      toggleDrive();
       return;
     }
     if (e.key === 'Shift' || e.key.toLowerCase() === 'n') {

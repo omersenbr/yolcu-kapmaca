@@ -2,7 +2,7 @@
 import { img } from '../core/assets';
 import { MANIFEST } from '../sim/content';
 import { hsh } from '../sim/util';
-import { COLS, LABELS, LMK, MAP, ROWS, TT, isBog, styleOf, tch } from '../sim/grid';
+import { COLS, LABELS, LMK, MAP, ROWS, isBog, styleOf, tch } from '../sim/grid';
 import { DPR, TS, mini } from '../render/view';
 // </auto-imports>
 export const PAL_WALK = { light: ['#ddd5c4', 'rgba(120,105,85,.18)'], dark: ['#4a4640', 'rgba(0,0,0,.22)'] };
@@ -63,7 +63,11 @@ export function dark() {
 }
 export let pal: any = PAL.light;
 /** 2.5D görünüm: ayakta çizilen simge yapılar zemin parçalarına basılmaz (değişince buildMap) */
-export const painterOpts: { skipLm: null | ((name: string) => boolean) } = { skipLm: null };
+export const painterOpts: { skipLm: null | ((name: string) => boolean); skipCat: null | ((cat: string) => boolean) } = {
+  skipLm: null,
+  /** 2.5D görünümde ayakta çizilen atlaslar zemine basılmaz */
+  skipCat: null,
+};
 /* ---- harita çizimi: parça parça (8×8 kare), sadece görünen ve hemen çevresindeki bölgeler;
    önbellek görüş alanına göre sınırlı (telefon belleği için) ---- */
 export const CHT = 8;
@@ -76,8 +80,7 @@ export let CHX = 0,
   CHY = 0,
   chMS = 1,
   mapChunks = null,
-  chunkOrder = [],
-  miniCv = null;
+  chunkOrder = [];
 export function paintRegion(m, c0, r0, c1, r1) {
   for (let r = r0; r <= r1; r++)
     for (let c = c0; c <= c1; c++) {
@@ -452,6 +455,7 @@ export function spr(
     sprSink.push({ cat, i, x: x / TS, y: y / TS, s: s / TS, rot: rot || 0 });
     return;
   }
+  if (painterOpts.skipCat && painterOpts.skipCat(cat)) return;
   const A = SPR[cat],
     im = SIMG[cat];
   if (!A || !im) return;
@@ -645,42 +649,6 @@ export function buildMap() {
   CHY = Math.ceil(ROWS / CHT);
   mapChunks = new Array(CHX * CHY).fill(null);
   chunkOrder = [];
-  miniCv = document.createElement('canvas');
-  miniCv.width = COLS;
-  miniCv.height = ROWS;
-  const n = miniCv.getContext('2d');
-  const im = n.createImageData(COLS, ROWS),
-    hex = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
-  const cw = hex(pal.water),
-    cr = hex(pal.road),
-    cf = hex(pal.park),
-    cg = hex(pal.ground),
-    ca = hex('#f5e8c2'),
-    ch = hex(pal.plaza);
-  for (let r = 0; r < ROWS; r++)
-    for (let c = 0; c < COLS; c++) {
-      const t = TT[r][c],
-        col =
-          t === 'T'
-            ? [95, 110, 130]
-            : t === '~'
-              ? cw
-              : t === 'A' || t === 'K' || t === 'e' || t === 'q'
-                ? ca
-                : t === 'c' || t === 's'
-                  ? cr
-                  : t === 'F' || t === 'P'
-                    ? cf
-                    : t === 'H'
-                      ? ch
-                      : cg;
-      const o = (r * COLS + c) * 4;
-      im.data[o] = col[0];
-      im.data[o + 1] = col[1];
-      im.data[o + 2] = col[2];
-      im.data[o + 3] = 255;
-    }
-  n.putImageData(im, 0, 0);
   const mr = mini.getBoundingClientRect();
   mini.width = Math.round((mr.width || 86) * DPR);
   mini.height = Math.round((mr.height || 82) * DPR);

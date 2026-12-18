@@ -18,7 +18,8 @@ export function decide(e) {
     cy = Math.round(e.y);
   let d = null;
   if (e.isPlayer) {
-    const fresh = want && G.clock - wantT < 0.9;
+    // dururken verilen yön kalkışa kadar saklanır
+    const fresh = want && (G.clock - wantT < 0.9 || (!G.proto && G.thr < 1));
     if (fresh && isRoad(cx + want[0], cy + want[1])) {
       d = want;
       want = null;
@@ -60,11 +61,16 @@ export function speedOf(e) {
   const w = DF().world * mods().speedMul; // kariyer: hava (yağmur, kar, sis) herkesi yavaşlatır
   const tt = tch(Math.round(e.x), Math.round(e.y)),
     rf = tt === 'A' || tt === 'K' || tt === 'T' ? 1.35 : tt === 'c' ? 1.12 : 1;
-  if (e.isPlayer) return 4.5 * w * rf * (G.nitro > 0 ? 1.65 : 1);
+  if (e.isPlayer) return 4.5 * w * rf * (G.nitro > 0 ? 1.65 : 1) * (G.proto ? 1 : throttle());
   if (e.chase) return (e.kind === 'police' ? 4.2 : 4.0) * w * rf * DF().chase;
   if (e.kind === 'tag' && (e.revealed > 0 || e.flee)) return 3.7 * w * rf;
   return (e.kind === 'police' ? 2.7 : 3.1) * w * rf;
 }
+/** gaz: yumuşak başlayıp yumuşak biten eğri (thr 0–1) */
+const throttle = () => {
+  const t = G.thr === undefined ? 1 : G.thr;
+  return t * t * (3 - 2 * t);
+};
 export function move(e, dt) {
   if (e.stun > 0) return;
   let left = speedOf(e) * dt,

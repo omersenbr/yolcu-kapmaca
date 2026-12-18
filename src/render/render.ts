@@ -4,14 +4,14 @@ import { MANIFEST } from '../sim/content';
 import { G, hourNow } from '../sim/state';
 import { clamp, mixHex } from '../sim/util';
 import { COLS, RADARS, ROWS } from '../sim/grid';
-import { CHT, CHX, CHY, buildMap, mapChunk, mapChunks, miniCv, pal, painterOpts, setChunkCap } from '../map/painter';
+import { CHT, CHX, CHY, buildMap, mapChunk, mapChunks, pal, painterOpts, setChunkCap } from '../map/painter';
+import { MARK, drawMiniNav, nav } from '../ui/navmap';
 import { drawCar } from './cars';
 import { drawDest, drawPax } from './people';
-import { DPR, TS, VH, VW, cam, ctx, mctx, mini, playerScr, px, rr, star } from './view';
+import { DPR, TS, VH, VW, cam, ctx, playerScr, px, rr, star } from './view';
 import { onPlayer } from '../sim/ai';
 import { drawRemotes } from './remotes';
 import { resetIsoLm } from './isoView';
-import { routeTo } from './iso';
 import { smoothRemotes } from '../net/mp';
 // </auto-imports>
 /* ================= ÇİZİM: kamera, harita parçaları, nesneler, ışık, ekran kenarı işaretleri, mini harita ================= */
@@ -54,8 +54,9 @@ export function drawFerry(x, y, horiz, t) {
   ctx.restore();
 }
 export function render(t, dt) {
-  if (painterOpts.skipLm) {
+  if (painterOpts.skipLm || painterOpts.skipCat) {
     painterOpts.skipLm = null;
+    painterOpts.skipCat = null;
     resetIsoLm();
     buildMap();
   }
@@ -454,6 +455,7 @@ export function drawMarks(toS: (wx: number, wy: number) => number[]) {
       else if (e.kind === 'tag' && (e.revealed > 0 || G.assist === e)) mark(px(e.x), px(e.y), '#ff922b');
     }
     if (G.player.carry) mark(px(G.player.carry.dx), px(G.player.carry.dy), '#2f9e44');
+    if (nav.mark) mark(px(nav.mark[0]), px(nav.mark[1]), MARK);
   }
   if (G.cine) {
     const a = Math.min(1, G.cine.t / G.cine.dur);
@@ -472,65 +474,7 @@ export function drawMarks(toS: (wx: number, wy: number) => number[]) {
   }
 }
 export function drawMini() {
-  if (!miniCv) return;
-  const w = mini.width,
-    h = mini.height;
-  mctx.setTransform(1, 0, 0, 1, 0, 0);
-  mctx.imageSmoothingEnabled = false;
-  mctx.drawImage(miniCv, 0, 0, w, h);
-  if (!G) return;
-  const sx = w / COLS,
-    sy = h / ROWS,
-    dot = (x, y, c, r) => {
-      mctx.fillStyle = c;
-      mctx.beginPath();
-      mctx.arc((x + 0.5) * sx, (y + 0.5) * sy, r * DPR, 0, Math.PI * 2);
-      mctx.fill();
-    };
-  for (const p of G.pax)
-    if (p.state === 'wait') {
-      if (p.look.tourist) {
-        dot(p.x, p.y, '#111', 2.4);
-        dot(p.x, p.y, '#ffd43b', 1.8);
-      } else if (Math.abs(p.x - G.player.x) + Math.abs(p.y - G.player.y) < 40) dot(p.x, p.y, '#ffc20e', 0.9);
-    }
-  if (G.intelT > 0)
-    for (const W of [G.wave, G.nextWave])
-      if (W) {
-        mctx.strokeStyle = '#e8590c';
-        mctx.lineWidth = 2 * DPR;
-        mctx.beginPath();
-        mctx.arc((W.x + 0.5) * sx, (W.y + 0.5) * sy, 2.6 * sx, 0, Math.PI * 2);
-        mctx.stroke();
-      }
-  if (G.home) {
-    mctx.strokeStyle = '#2f9e44';
-    mctx.lineWidth = 1.5 * DPR;
-    mctx.beginPath();
-    mctx.arc((G.home.x + 0.5) * sx, (G.home.y + 0.5) * sy, 3.6 * sx, 0, Math.PI * 2);
-    mctx.stroke();
-  }
-  for (const e of G.ents) {
-    if (e.isPlayer) continue;
-    if (onPlayer(e)) dot(e.x, e.y, e.kind === 'police' ? '#1c7ed6' : '#e03131', 2);
-    else if (e.kind === 'tag' && (e.revealed > 0 || G.assist === e)) dot(e.x, e.y, '#ff922b', 2.4);
-  }
-  if (G.player.carry) {
-    // rota: navigasyonla aynı yol
-    const C = G.player.carry,
-      r = routeTo(Math.round(G.player.x), Math.round(G.player.y), C.dx, C.dy);
-    if (r.length > 1) {
-      mctx.strokeStyle = '#2f9e44';
-      mctx.lineWidth = Math.max(1.5, sx * 0.9);
-      mctx.lineJoin = 'round';
-      mctx.beginPath();
-      r.forEach((q, i) => (i ? mctx.lineTo : mctx.moveTo).call(mctx, (q[0] + 0.5) * sx, (q[1] + 0.5) * sy));
-      mctx.stroke();
-    }
-  }
-  if (G.player.carry) dot(G.player.carry.dx, G.player.carry.dy, '#2f9e44', 2.4);
-  dot(G.player.x, G.player.y, '#fff', 2.6);
-  dot(G.player.x, G.player.y, G.role === 'taxi' ? '#ffc20e' : '#4f5bd5', 1.7);
+  drawMiniNav();
 }
 
 /** kariyer havası: yağmur çizgileri, kar taneleri (sis kaldırıldı: telefonda ağırdı); dünya koordinatında görünen alana çizilir */

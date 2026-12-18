@@ -507,6 +507,11 @@
       { "id": "rekor", "sayac": "rekor", "hedef": [5000, 20000, 60000], "odul": [{ "tl": 3000 }, { "tl": 15000 }, { "usd": 40 }] }
     ]
   },
+  "surus": {
+    "_not": "DUR/SÜR düğmesi (yalnız yeni sürüm): DUR'a basınca araç bu kadar saniyede yavaşlayıp durur, SÜR'e basınca bu kadar saniyede tam hıza çıkar.",
+    "durmaSn": 0.9,
+    "kalkisSn": 1.6
+  },
   "acil": {
     "_not": "Acil yolcu (prototipte yok): binen yolcunun bir kısmı acele eder. sure: normal sabrın oranı; ikramiye = taban + kare başı + kalan saniye başı. kilPayi: nitro açıkken başka araca sürtünmeden geçme ödülü.",
     "ihtimal": 0.14,

@@ -20,6 +20,7 @@ export function endGame(why) {
   mpStop();
   pageTurn();
   $('nitroBtn').hidden = true;
+  $('driveBtn').hidden = true;
   $('talkBtn').hidden = true;
   $('taskCard').hidden = true;
   $('acilBox').hidden = true;

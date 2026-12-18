@@ -1089,6 +1089,48 @@
    ],
    "dolu": 1.0,
    "kaide": 0.0
+  },
+  "bahce": {
+   "file": "assets/sprites_iso/bahce.webp",
+   "cols": 4,
+   "count": 16,
+   "cw": 325,
+   "ch": 284,
+   "w": [
+    318,
+    317,
+    317,
+    317,
+    316,
+    314,
+    315,
+    312,
+    324,
+    313,
+    311,
+    311,
+    318,
+    317,
+    316,
+    316
+   ],
+   "dolu": 0.98,
+   "kaide": 0.035
+  },
+  "sokak": {
+   "file": "assets/sprites_iso/sokak.webp",
+   "cols": 4,
+   "count": 4,
+   "cw": 229,
+   "ch": 220,
+   "w": [
+    228,
+    228,
+    227,
+    227
+   ],
+   "dolu": 0.9,
+   "kaide": 0.04
   }
  },
  "landmarks_iso": {

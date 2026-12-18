@@ -2413,22 +2413,18 @@ body.inmenu .hud {
   opacity: 0.6;
 }
 #mini {
-  width: 110px;
-  height: 102px;
+  width: 118px;
+  height: 118px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
   cursor: pointer;
-  transition:
-    width 0.2s,
-    height 0.2s;
   z-index: 5;
   pointer-events: auto;
-}
-#mini.big {
-  width: min(92vw, 420px);
-  height: min(86vw, 395px);
-  box-shadow: 4px 4px 0 #141414;
+  filter: drop-shadow(3px 4px 0 rgba(20, 20, 20, 0.85));
 }
 .adbtns {
-  top: 126px;
+  top: 142px;
 }
 .pauseov .card {
   text-align: center;
@@ -4724,4 +4720,181 @@ button.send:active {
 }
 .shop .sic img.hri {
   object-fit: contain;
+}
+
+/* ================= DUR / SÜR düğmesi ve tam şehir haritası ================= */
+.driveBtn {
+  position: absolute;
+  right: 98px;
+  bottom: 20px;
+  width: 66px;
+  height: 66px;
+  padding: 0;
+  border: 3.5px solid #141414;
+  border-radius: 50%;
+  box-shadow: var(--b3d);
+  background: var(--gloss), var(--c-red);
+  color: #fff;
+  font-family: var(--fh);
+  font-size: 19px;
+  letter-spacing: 1px;
+  -webkit-text-stroke: 1.2px #141414;
+  paint-order: stroke fill;
+  text-shadow: 0 2px 0 #141414;
+  z-index: 3;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  touch-action: manipulation;
+}
+.driveBtn[hidden] {
+  display: none;
+}
+.driveBtn:active {
+  box-shadow: var(--b3d-on);
+}
+.driveBtn.go {
+  background: var(--gloss), var(--c-grn);
+}
+/* simge: DUR'da sekizgen tabela, SÜR'de ileri oku (çizim, emoji değil) */
+.driveBtn i {
+  width: 20px;
+  height: 20px;
+  background: #fff;
+  border: 0;
+  clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%);
+  box-shadow: inset 0 0 0 3px #141414;
+  filter: drop-shadow(0 2px 0 #141414);
+}
+.driveBtn.go i {
+  clip-path: polygon(14% 0, 100% 50%, 14% 100%);
+  margin-left: 4px;
+}
+.mapov {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  background: rgba(20, 18, 14, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+}
+.mapov[hidden] {
+  display: none;
+}
+.mapcard {
+  position: relative;
+  width: min(100%, 560px);
+  height: min(100%, 760px);
+  display: flex;
+  flex-direction: column;
+  background: var(--gloss), var(--c-crm);
+  border: 3.5px solid #141414;
+  border-radius: 18px;
+  box-shadow: var(--b3d);
+  padding: 8px 8px 10px;
+  gap: 8px;
+}
+.maphead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.maphead b {
+  font:
+    400 26px/1 'Bangers',
+    'Archivo Black',
+    system-ui,
+    sans-serif;
+  letter-spacing: 1px;
+  color: #fff;
+  -webkit-text-stroke: 1.3px #141414;
+  paint-order: stroke fill;
+  text-shadow: var(--t3d);
+  padding: 2px 6px;
+}
+.maphead .sx {
+  width: 40px;
+  height: 40px;
+  border: 3px solid #141414;
+  border-radius: 50%;
+  background: var(--gloss), var(--c-red);
+  color: #fff;
+  font-size: 18px;
+  font-weight: 900;
+  box-shadow: var(--b3d);
+  cursor: pointer;
+}
+#mapCv {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  border: 3px solid #141414;
+  border-radius: 12px;
+  background: #63bdea;
+  touch-action: none;
+  cursor: crosshair;
+}
+.mapzoom {
+  position: absolute;
+  right: 18px;
+  top: 66px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.mapzoom button {
+  width: 44px;
+  height: 44px;
+  border: 3px solid #141414;
+  border-radius: 50%;
+  background: var(--gloss), var(--c-crm);
+  box-shadow: var(--b3d);
+  font: 900 24px/1 'Archivo Black', system-ui, sans-serif;
+  color: #141414;
+  cursor: pointer;
+}
+.mapbar {
+  display: flex;
+  gap: 8px;
+}
+.mapbar button {
+  flex: 1;
+  height: 46px;
+  border: 3px solid #141414;
+  border-radius: 14px;
+  box-shadow: var(--b3d);
+  font:
+    400 20px/1 'Bangers',
+    'Archivo Black',
+    system-ui,
+    sans-serif;
+  letter-spacing: 1px;
+  color: #fff;
+  -webkit-text-stroke: 1.1px #141414;
+  paint-order: stroke fill;
+  text-shadow: 0 2px 0 #141414;
+  cursor: pointer;
+}
+#mapMe {
+  background: var(--gloss), var(--c-blu);
+}
+#mapClear {
+  background: var(--gloss), var(--c-pur);
+}
+.mapzoom button:active,
+.mapbar button:active,
+.maphead .sx:active {
+  box-shadow: var(--b3d-on);
+}
+#mapHint {
+  margin: 0;
+  font: 600 13px/1.25 'Grandstander', system-ui, sans-serif;
+  text-align: center;
+  color: #3a3226;
 }

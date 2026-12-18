@@ -43,6 +43,7 @@ import {
 } from './render';
 import { DPR, TS, VH, VW, cam, ctx, playerScr, px, rr, setCtx } from './view';
 import { heading, isoCfg, lmState } from './isoView';
+import { MARK, MARK_INK, nav, setViewAngle } from '../ui/navmap';
 
 const INK = '#141414';
 /** kamera açısı (radyan) ve o karedeki ölçek */
@@ -84,6 +85,8 @@ const screen = () => ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
 
 /* ---- binalar: harita parçası başına bir kez hesaplanır ---- */
 interface Cell {
+  /** yere serili parça (bahçe, park, sokak tezgâhı): yalnızca 2.5D çizimi varken ayakta çizilir */
+  flat?: boolean;
   /** sol üst köşe ve kenar (kare; köşe koordinatı: kare ortası = tam sayı + 0) */
   x: number;
   y: number;
@@ -121,7 +124,9 @@ const WALL: Record<string, string[]> = {
   mahalle: ['#ead7bd', '#e3cfae', '#efe2cb'],
   yali: ['#f6f1e6', '#e9dcc4'],
 };
-const INSET = 0.07; // atlas hücresinde çatının çevresindeki boşluk (gölge payı)
+const INSET = 0.07;
+/** yere serili atlaslar: 2.5D çizimleri sprites_iso.bahce / sprites_iso.sokak */
+export const FLAT = ['bahce', 'sokak']; // atlas hücresinde çatının çevresindeki boşluk (gölge payı)
 const chunkCells = new Map<number, { cells: Cell[]; trees: Tree[] }>();
 function cellsOf(ci: number, cj: number) {
   const key = cj * CHX + ci;
@@ -141,8 +146,25 @@ function cellsOf(ci: number, cj: number) {
       c.trees.push({ x: mx - 0.5, y: my - 0.5, s: sl.s, i: sl.i });
       continue;
     }
+    if (FLAT.includes(sl.cat)) {
+      // bahçe/park ve sokak tezgâhı: 2.5D çizimi varsa arsasıyla ayakta çizilir (yoksa zeminde düz kalır)
+      c.cells.push({
+        flat: true,
+        x: sl.x + sl.s * INSET - 0.5,
+        y: sl.y + sl.s * INSET - 0.5,
+        w: sl.s * (1 - 2 * INSET),
+        h: 0,
+        cat: sl.cat,
+        i: sl.i,
+        u: 0,
+        v: 0,
+        uw: 1,
+        walls: [false, false, false, false],
+      });
+      continue;
+    }
     const H = HEIGHT[sl.cat];
-    if (!H) continue; // bahçe, sokak eşyası: yerde kalır
+    if (!H) continue;
     const hh = hsh(Math.floor(mx) * 7 + 3, Math.floor(my) * 11 + 5),
       h = H[0] + hh * H[1] + (sl.cat === 'blok' && hsh(Math.floor(my), Math.floor(mx)) > 0.8 ? 1.4 : 0);
     const n = sl.s > 1.7 ? 3 : 1,
@@ -196,6 +218,7 @@ const isoSheet = (cat: string) => {
 };
 /** bu hücre bu karede çizilmeli mi: blok çizimi varsa bütün, yoksa parçalar */
 function cellActive(b: Cell) {
+  if (b.flat) return spriteMode() && !!isoSheet(b.cat);
   if (!b.whole && !b.part) return true;
   const whole = spriteMode() && !!isoSheet(b.cat);
   return b.whole ? whole : !whole;
@@ -255,7 +278,9 @@ function cellSprite(b: Cell, draw = true): Box | null {
   const h1 = hsh(Math.round(b.x * 3) + 11, Math.round(b.y * 5) + 7),
     h2 = hsh(Math.round(b.y * 7) + 3, Math.round(b.x * 3) + 19),
     nNew = SI.yeni || 0,
-    ix = nNew
+    ix = b.cat === 'bahce'
+      ? b.i % SI.count // üstten görünümdeki bahçenin aynısı (sıra aynı)
+      : nNew
       ? h2 < (SI.yeniPay ?? 0.75)
         ? (b.i + Math.floor(h1 * nNew)) % nNew
         : nNew + ((b.i + Math.floor(h1 * (SI.count - nNew))) % (SI.count - nNew))
@@ -1030,15 +1055,14 @@ function drawSilhouette(k: Key, t: number) {
    Yol, çizim için ayrı bir genişlik öncelikli aramayla bulunur (oyunun rastgele sayılarına dokunmaz). */
 const NAV = '#3cff7a',
   NAV_INK = '#0b5a23';
-let navKey = '',
-  navPath: number[][] = [],
-  navPrev: Int32Array | null = null,
+const navCache: { key: string; path: number[][] }[] = [];
+let navPrev: Int32Array | null = null,
   navSeen: Int32Array | null = null,
   navStamp = 0;
 export function routeTo(sx: number, sy: number, gx: number, gy: number): number[][] {
   const key = sx + ',' + sy + '>' + gx + ',' + gy;
-  if (key === navKey) return navPath;
-  navKey = key;
+  const hit = navCache.find((e) => e.key === key);
+  if (hit) return hit.path;
   const n = COLS * ROWS;
   if (!navPrev || navPrev.length !== n) {
     navPrev = new Int32Array(n);
@@ -1070,13 +1094,15 @@ export function routeTo(sx: number, sy: number, gx: number, gy: number): number[
       q.push(nk);
     }
   }
-  navPath = [];
+  const navPath: number[][] = [];
   if (found) for (let k = g0; k >= 0; k = navPrev[k]) navPath.push([k % COLS, (k / COLS) | 0]);
   navPath.reverse();
+  navCache.unshift({ key, path: navPath });
+  if (navCache.length > 3) navCache.pop();
   return navPath;
 }
 /** yolda rota çizgisi: mürekkep alt hat + parlak yeşil + akan oklar */
-function drawRoute(path: number[][], t: number) {
+function drawRoute(path: number[][], t: number, col = NAV, ink = NAV_INK) {
   if (path.length < 2) return;
   const P = G.player;
   ground(0.02);
@@ -1085,10 +1111,10 @@ function drawRoute(path: number[][], t: number) {
   ctx.beginPath();
   ctx.moveTo(px(P.x), px(P.y));
   for (let i = 1; i < path.length; i++) ctx.lineTo(px(path[i][0]), px(path[i][1]));
-  ctx.strokeStyle = NAV_INK;
+  ctx.strokeStyle = ink;
   ctx.lineWidth = TS * 0.36;
   ctx.stroke();
-  ctx.strokeStyle = NAV;
+  ctx.strokeStyle = col;
   ctx.lineWidth = TS * 0.24;
   ctx.stroke();
   // akan şeritler: yön hissi
@@ -1101,7 +1127,7 @@ function drawRoute(path: number[][], t: number) {
   ctx.lineDashOffset = 0;
 }
 /** aracın üstünde büyük ok: rotanın birkaç kare ilerisini gösterir */
-function drawNavArrow(path: number[][], t: number) {
+function drawNavArrow(path: number[][], t: number, col = NAV) {
   const P = G.player;
   const tgt = path[Math.min(path.length - 1, 3)];
   if (!tgt) return;
@@ -1124,32 +1150,32 @@ function drawNavArrow(path: number[][], t: number) {
   ctx.lineWidth = TS * 0.14;
   ctx.strokeStyle = '#141414';
   ctx.stroke();
-  ctx.fillStyle = NAV;
+  ctx.fillStyle = col;
   ctx.fill();
   ctx.lineWidth = TS * 0.05;
   ctx.strokeStyle = '#ffffff';
   ctx.stroke();
 }
 /** varış yerinde ekranın tepesine uzanan ışık sütunu ve kalan mesafe (binaların üstünde çizilir) */
-function drawDestBeam(dx: number, dy: number, left: number, t: number) {
+function drawDestBeam(dx: number, dy: number, left: number, t: number, col = NAV, ink = NAV_INK) {
   const [X, Y] = proj(dx, dy, 0);
   screen();
   const w = S * 0.55,
     pulse = 0.55 + 0.2 * Math.sin(t * 4);
   ctx.globalAlpha = pulse * 0.55;
-  ctx.fillStyle = NAV;
+  ctx.fillStyle = col;
   ctx.fillRect(X - w / 2, 0, w, Y);
   ctx.globalAlpha = pulse;
   ctx.fillRect(X - w * 0.14, 0, w * 0.28, Y);
   ctx.globalAlpha = 1;
   // yerde halka
   ground(0.01);
-  ctx.strokeStyle = NAV_INK;
+  ctx.strokeStyle = ink;
   ctx.lineWidth = TS * 0.16;
   ctx.beginPath();
   ctx.arc(px(dx), px(dy), TS * 0.75, 0, Math.PI * 2);
   ctx.stroke();
-  ctx.strokeStyle = NAV;
+  ctx.strokeStyle = col;
   ctx.lineWidth = TS * 0.1;
   ctx.stroke();
   // mesafe etiketi
@@ -1164,7 +1190,7 @@ function drawDestBeam(dx: number, dy: number, left: number, t: number) {
     ctx.lineWidth = 5;
     ctx.strokeStyle = '#141414';
     ctx.strokeText(txt, X, ly);
-    ctx.fillStyle = NAV;
+    ctx.fillStyle = col;
     ctx.fillText(txt, X, ly);
   }
 }
@@ -1195,10 +1221,13 @@ export function renderIso(t: number, dt: number) {
   {
     // ayakta çizilen simge yapılar zemine basılmasın; görseller yüklendikçe harita parçaları yeniden çizilir
     const sig = spriteMode()
-      ? landmarks().filter((m) => lmReady(m.name)).length + 100 * BRIDGES.filter((b) => bridgeReady(b.name)).length
+      ? landmarks().filter((m) => lmReady(m.name)).length +
+        100 * BRIDGES.filter((b) => bridgeReady(b.name)).length +
+        FLAT.reduce((a, c, k) => a + (isoSheet(c) ? 10000 << k : 0), 0)
       : -1;
     if (sig !== lmState.sig) {
       lmState.sig = sig;
+      painterOpts.skipCat = sig >= 0 ? (c: string) => FLAT.includes(c) && !!isoSheet(c) : null;
       painterOpts.skipLm = sig >= 0 ? (n: string) => n !== 'Avrasya Tüneli girişi' && !!(lmReady(n) || bridgeReady(n)) : null;
       buildMap();
     }
@@ -1210,6 +1239,7 @@ export function renderIso(t: number, dt: number) {
   CY = cam.y / TS - 0.5;
   SN = Math.sin(ang);
   CS = Math.cos(ang);
+  setViewAngle(ang);
   ctx.imageSmoothingQuality = 'low';
   // görünen alanı saran çemberin yarıçapı (kare)
   const R = Math.hypot(VW / 2, Math.max(Y0(), VH - Y0()) / K) / S + 2;
@@ -1368,6 +1398,7 @@ export function renderIso(t: number, dt: number) {
     const C = G.player.carry,
       route = C ? routeTo(Math.round(G.player.x), Math.round(G.player.y), C.dx, C.dy) : [];
     if (C) drawRoute(route, t);
+    else if (nav.mark) drawRoute(routeTo(Math.round(G.player.x), Math.round(G.player.y), nav.mark[0], nav.mark[1]), t, MARK, MARK_INK);
     drawWaves(t);
     // köprüler: tabliye ve uzak kenar zeminde; yakın kenar araçların önünde
     for (const br of BRIDGES) {
@@ -1420,6 +1451,13 @@ export function renderIso(t: number, dt: number) {
       route = routeTo(Math.round(G.player.x), Math.round(G.player.y), C.dx, C.dy);
     drawDestBeam(C.dx, C.dy, route.length - 1, t);
     drawNavArrow(route, t);
+    screen();
+  }
+  if (G && nav.mark && !G.cine) {
+    const m = nav.mark,
+      route = routeTo(Math.round(G.player.x), Math.round(G.player.y), m[0], m[1]);
+    drawDestBeam(m[0], m[1], G.player.carry ? 0 : route.length - 1, t, MARK, MARK_INK);
+    if (!G.player.carry) drawNavArrow(route, t, MARK);
     screen();
   }
   if (G) {
