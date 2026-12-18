@@ -63,7 +63,11 @@ export function dark() {
 }
 export let pal: any = PAL.light;
 /** 2.5D görünüm: ayakta çizilen simge yapılar zemin parçalarına basılmaz (değişince buildMap) */
-export const painterOpts: { skipLm: null | ((name: string) => boolean) } = { skipLm: null };
+export const painterOpts: { skipLm: null | ((name: string) => boolean); skipCat: null | ((cat: string) => boolean) } = {
+  skipLm: null,
+  /** 2.5D görünümde ayakta çizilen atlaslar zemine basılmaz */
+  skipCat: null,
+};
 /* ---- harita çizimi: parça parça (8×8 kare), sadece görünen ve hemen çevresindeki bölgeler;
    önbellek görüş alanına göre sınırlı (telefon belleği için) ---- */
 export const CHT = 8;
@@ -451,6 +455,7 @@ export function spr(
     sprSink.push({ cat, i, x: x / TS, y: y / TS, s: s / TS, rot: rot || 0 });
     return;
   }
+  if (painterOpts.skipCat && painterOpts.skipCat(cat)) return;
   const A = SPR[cat],
     im = SIMG[cat];
   if (!A || !im) return;

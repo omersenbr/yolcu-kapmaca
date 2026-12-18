@@ -85,6 +85,8 @@ const screen = () => ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
 
 /* ---- binalar: harita parçası başına bir kez hesaplanır ---- */
 interface Cell {
+  /** yere serili parça (bahçe, park, sokak tezgâhı): yalnızca 2.5D çizimi varken ayakta çizilir */
+  flat?: boolean;
   /** sol üst köşe ve kenar (kare; köşe koordinatı: kare ortası = tam sayı + 0) */
   x: number;
   y: number;
@@ -122,7 +124,9 @@ const WALL: Record<string, string[]> = {
   mahalle: ['#ead7bd', '#e3cfae', '#efe2cb'],
   yali: ['#f6f1e6', '#e9dcc4'],
 };
-const INSET = 0.07; // atlas hücresinde çatının çevresindeki boşluk (gölge payı)
+const INSET = 0.07;
+/** yere serili atlaslar: 2.5D çizimleri sprites_iso.bahce / sprites_iso.sokak */
+export const FLAT = ['bahce', 'sokak']; // atlas hücresinde çatının çevresindeki boşluk (gölge payı)
 const chunkCells = new Map<number, { cells: Cell[]; trees: Tree[] }>();
 function cellsOf(ci: number, cj: number) {
   const key = cj * CHX + ci;
@@ -142,8 +146,25 @@ function cellsOf(ci: number, cj: number) {
       c.trees.push({ x: mx - 0.5, y: my - 0.5, s: sl.s, i: sl.i });
       continue;
     }
+    if (FLAT.includes(sl.cat)) {
+      // bahçe/park ve sokak tezgâhı: 2.5D çizimi varsa arsasıyla ayakta çizilir (yoksa zeminde düz kalır)
+      c.cells.push({
+        flat: true,
+        x: sl.x + sl.s * INSET - 0.5,
+        y: sl.y + sl.s * INSET - 0.5,
+        w: sl.s * (1 - 2 * INSET),
+        h: 0,
+        cat: sl.cat,
+        i: sl.i,
+        u: 0,
+        v: 0,
+        uw: 1,
+        walls: [false, false, false, false],
+      });
+      continue;
+    }
     const H = HEIGHT[sl.cat];
-    if (!H) continue; // bahçe, sokak eşyası: yerde kalır
+    if (!H) continue;
     const hh = hsh(Math.floor(mx) * 7 + 3, Math.floor(my) * 11 + 5),
       h = H[0] + hh * H[1] + (sl.cat === 'blok' && hsh(Math.floor(my), Math.floor(mx)) > 0.8 ? 1.4 : 0);
     const n = sl.s > 1.7 ? 3 : 1,
@@ -197,6 +218,7 @@ const isoSheet = (cat: string) => {
 };
 /** bu hücre bu karede çizilmeli mi: blok çizimi varsa bütün, yoksa parçalar */
 function cellActive(b: Cell) {
+  if (b.flat) return spriteMode() && !!isoSheet(b.cat);
   if (!b.whole && !b.part) return true;
   const whole = spriteMode() && !!isoSheet(b.cat);
   return b.whole ? whole : !whole;
@@ -256,7 +278,9 @@ function cellSprite(b: Cell, draw = true): Box | null {
   const h1 = hsh(Math.round(b.x * 3) + 11, Math.round(b.y * 5) + 7),
     h2 = hsh(Math.round(b.y * 7) + 3, Math.round(b.x * 3) + 19),
     nNew = SI.yeni || 0,
-    ix = nNew
+    ix = b.cat === 'bahce'
+      ? b.i % SI.count // üstten görünümdeki bahçenin aynısı (sıra aynı)
+      : nNew
       ? h2 < (SI.yeniPay ?? 0.75)
         ? (b.i + Math.floor(h1 * nNew)) % nNew
         : nNew + ((b.i + Math.floor(h1 * (SI.count - nNew))) % (SI.count - nNew))
@@ -1197,10 +1221,13 @@ export function renderIso(t: number, dt: number) {
   {
     // ayakta çizilen simge yapılar zemine basılmasın; görseller yüklendikçe harita parçaları yeniden çizilir
     const sig = spriteMode()
-      ? landmarks().filter((m) => lmReady(m.name)).length + 100 * BRIDGES.filter((b) => bridgeReady(b.name)).length
+      ? landmarks().filter((m) => lmReady(m.name)).length +
+        100 * BRIDGES.filter((b) => bridgeReady(b.name)).length +
+        FLAT.reduce((a, c, k) => a + (isoSheet(c) ? 10000 << k : 0), 0)
       : -1;
     if (sig !== lmState.sig) {
       lmState.sig = sig;
+      painterOpts.skipCat = sig >= 0 ? (c: string) => FLAT.includes(c) && !!isoSheet(c) : null;
       painterOpts.skipLm = sig >= 0 ? (n: string) => n !== 'Avrasya Tüneli girişi' && !!(lmReady(n) || bridgeReady(n)) : null;
       buildMap();
     }

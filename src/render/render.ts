@@ -54,8 +54,9 @@ export function drawFerry(x, y, horiz, t) {
   ctx.restore();
 }
 export function render(t, dt) {
-  if (painterOpts.skipLm) {
+  if (painterOpts.skipLm || painterOpts.skipCat) {
     painterOpts.skipLm = null;
+    painterOpts.skipCat = null;
     resetIsoLm();
     buildMap();
   }
