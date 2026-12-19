@@ -12,6 +12,7 @@ import { randFar } from './pathfinding';
 import { bus } from './bus';
 import { maybeRideEvent } from './ridelife';
 import { nearMiss, rushTick } from './rush';
+import { policeCollide, roomTick, roomWorld } from './room';
 // </auto-imports>
 /* ================= GÜNCELLEME: her kare dünya, kovalama, çarpışma ve olaylar ================= */
 export function update(dt) {
@@ -20,7 +21,12 @@ export function update(dt) {
   G.fx = G.fx.filter((f) => f.t > 0);
   for (const c of G.clouds) c.t -= dt;
   G.clouds = G.clouds.filter((c) => c.t > 0);
-  if (G.paused || G.over) return;
+  if (G.over) return;
+  if (G.paused) {
+    // odada dünya durmaz: sorgu açıkken şehir ve botlar akar (sim/room.ts)
+    if (G.room) roomWorld(dt, move);
+    return;
+  }
   let w = dt;
   if (G.cine) {
     G.cine.t += dt;
@@ -158,7 +164,7 @@ export function update(dt) {
       e.chase = false;
       e.target = null;
     }
-    if (e.kind === 'tag' && !e.isPlayer) {
+    if (e.kind === 'tag' && !e.isPlayer && !e.seat) {
       if (e.revealed > 0) e.revealed -= w;
       const th = hunter.get(e);
       if (th && dist(th, e) < 7) {
@@ -198,7 +204,7 @@ export function update(dt) {
   }
   // NPC taksici NPC Tag’i yakaladı
   for (const e of G.ents) {
-    if (!e.chase || !e.target || e.target === P || e.kind !== 'taxi') continue;
+    if (!e.chase || !e.target || e.target === P || e.kind !== 'taxi' || e.seat) continue;
     const T = e.target;
     if (dist(e, T) < 0.7) {
       G.clouds.push({ x: (e.x + T.x) / 2, y: (e.y + T.y) / 2, t: 1.8 });
@@ -210,6 +216,7 @@ export function update(dt) {
       }
       e.chase = false;
       e.target = null;
+      if (G.room) e.kavgaT = G.clock + ECO.oda.kavgaIzSn; // polis kavgacıyı arar
       if (G.role === 'taxi' && G.assist === T && dist(T, P) < 4) {
         G.money += 30;
         fx(P.x, P.y, '+₺30', '#2f9e44');
@@ -232,7 +239,7 @@ export function update(dt) {
       G.helperT = 0.5;
       if (G.ents.some((e) => onPlayer(e) && e.kind === 'taxi'))
         for (const e of G.ents) {
-          if (e.kind !== 'taxi' || e.isPlayer || e.chase || e.carry || e.helperRolled) continue;
+          if (e.kind !== 'taxi' || e.isPlayer || e.seat || e.chase || e.carry || e.helperRolled) continue;
           if (dist(e, P) <= 4.5) {
             e.helperRolled = true;
             if (Math.random() < 0.5) {
@@ -243,9 +250,12 @@ export function update(dt) {
         }
     }
   }
-  if (!G.busy && G.invuln <= 0) {
+  if (G.room) roomTick(w);
+  if (G.role === 'police') policeCollide();
+  else if (!G.busy && G.invuln <= 0) {
     for (const e of G.ents) {
       if (e.isPlayer || dist(e, P) >= 0.7) continue;
+      if (e.seat && e.seat.durum !== 'surus') continue;
       const fx2 = (P.x + e.x) / 2,
         fy2 = (P.y + e.y) / 2;
       if (G.role === 'tag') {

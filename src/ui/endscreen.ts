@@ -14,9 +14,13 @@ import { piggyBank } from './shop';
 import { track } from './meta';
 import { DLG } from '../sim/content';
 import { T } from '../sim/util';
+import { roomOut } from '../sim/room';
+import { roomEndScreen } from './room';
 // </auto-imports>
 /* ================= GÜN SONU: gazete manşeti, rekor, sıralama ================= */
 export function endGame(why) {
+  // odada yakalanmak maçı bitirmez: ceza ve bekleme, sonra şehre dönüş (sim/room.ts)
+  if (G && G.room && !G.over && why !== 'time') return roomOut(why);
   mpStop();
   pageTurn();
   $('nitroBtn').hidden = true;
@@ -35,6 +39,7 @@ export function endGame(why) {
     track('rekor', G.money, true);
   } else if (why === 'hapis') track('hapis');
   if (G.career) return careerEndScreen(why);
+  if (G.room) return roomEndScreen();
   $('again').textContent = 'Tekrar oyna';
   $('swap').textContent = 'Rol değiştir';
   let final = G.money;

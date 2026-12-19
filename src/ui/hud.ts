@@ -3,7 +3,7 @@ import { DLG } from '../sim/content';
 import { $ } from '../core/dom';
 import { DF, G, TL, demand, hourNow } from '../sim/state';
 import { taximeter } from '../sim/passengers';
-import { clamp, tlFmt } from '../sim/util';
+import { T, clamp, tlFmt } from '../sim/util';
 import { district } from '../sim/grid';
 // </auto-imports>
 /* ---- telsiz: yakındaki meslektaşlar Tag kovalıyor (taksici rolü) ---- */
@@ -57,6 +57,11 @@ export function updHud() {
     const exp = (((c.m / 4.5) * 1.5 + 6) * 1.5 * DF().patience * TL().pat) / DF().world,
       k = clamp(Math.ceil(5 * (1 - (c.rideT || 0) / exp)), 0, 5);
     lbl = 'Sabır ' + '●'.repeat(k) + '○'.repeat(5 - k);
+  }
+  if (G.role === 'police' && G.room) {
+    // polis yolcu taşımaz: şerit yakalama sayısını gösterir
+    lbl = DLG.oda.hudEtiket;
+    $('pax').textContent = T(DLG.oda.hudYakalama, { n: G.room.me.yakalama });
   }
   $('paxLbl').textContent = lbl;
 }

@@ -56,7 +56,7 @@ export function npcWitness(t) {
   const z = zoneAt(Math.round(t.x), Math.round(t.y));
   let n = 0;
   for (const x of G.ents) {
-    if (x.isPlayer || x.kind !== 'taxi' || x.carry || x.chase) continue;
+    if (x.isPlayer || x.seat || x.kind !== 'taxi' || x.carry || x.chase) continue;
     if (dist(x, t) <= DF().radius || (z && x.zone === z)) {
       startChase(x, t);
       n++;
@@ -74,7 +74,7 @@ export function witness(P, verb) {
     po = 0;
   const R = DF().radius;
   for (const n of G.ents) {
-    if (n.isPlayer) continue;
+    if (n.isPlayer || n.seat) continue;
     const d = dist(n, P);
     if (n.kind === 'taxi' && !n.carry && (d <= R || (z && n.zone === z))) {
       startChase(n, P);

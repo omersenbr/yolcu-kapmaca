@@ -10,7 +10,7 @@ import { drawCar } from './cars';
 import { drawDest, drawPax } from './people';
 import { DPR, TS, VH, VW, cam, ctx, playerScr, px, rr, star } from './view';
 import { onPlayer } from '../sim/ai';
-import { drawRemotes } from './remotes';
+import { drawRemotes, drawRoom } from './remotes';
 import { resetIsoLm } from './isoView';
 import { smoothRemotes } from '../net/mp';
 // </auto-imports>
@@ -152,6 +152,7 @@ export function render(t, dt) {
     for (const e of G.ents) if (!e.isPlayer && inView(e.x, e.y)) drawCar(e, t);
     smoothRemotes(dt);
     drawRemotes(t, inView);
+    drawRoom(t, inView);
     drawCar(G.player, t);
     drawNitro();
     for (const c of G.clouds) {

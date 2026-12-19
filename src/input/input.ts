@@ -1,8 +1,7 @@
 // <auto-imports>
 import { ui } from '../dialog/comic';
 import { cv, resize } from '../render/view';
-import { nitro, toggleDrive } from '../sim/game';
-import { setWant } from '../sim/movement';
+import { cmd } from '../sim/room';
 import { relativeSteer, steerDir, swipeDir } from '../render/isoView';
 // </auto-imports>
 /* ================= GİRDİ: parmak kaydırma, ok tuşları/WASD, sorularda 1–4, nitro Shift/N ================= */
@@ -31,7 +30,7 @@ export function initInput() {
       if (fired) return;
       fired = true;
     }
-    setWant(swipeDir(dx, dy));
+    cmd({ t: 'yon', d: swipeDir(dx, dy) });
     sx = e.clientX;
     sy = e.clientY;
   });
@@ -55,12 +54,17 @@ export function initInput() {
     }
     if (e.key === ' ' || e.key.toLowerCase() === 'b') {
       e.preventDefault();
-      toggleDrive();
+      cmd({ t: 'dur' });
+      return;
+    }
+    if (e.key.toLowerCase() === 'c') {
+      e.preventDefault();
+      cmd({ t: 'cevirme' });
       return;
     }
     if (e.key === 'Shift' || e.key.toLowerCase() === 'n') {
       e.preventDefault();
-      nitro();
+      cmd({ t: 'nitro' });
       return;
     }
     const m = {
@@ -75,7 +79,7 @@ export function initInput() {
     }[e.key.toLowerCase()];
     if (m) {
       e.preventDefault();
-      setWant(steerDir(m));
+      cmd({ t: 'yon', d: steerDir(m) });
     }
   });
   window.addEventListener('resize', resize);

@@ -30,7 +30,8 @@ export function hudReset() {
 }
 function paintTasks() {
   const box = $('taskCard');
-  if (!G || G.over) {
+  // odada hedef kartı yerine sıra çubuğu var (ui/room.ts)
+  if (!G || G.over || G.room) {
     box.hidden = true;
     return;
   }
