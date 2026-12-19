@@ -16,6 +16,7 @@ import { FN, LOOK, MN } from '../sim/passengers';
 import type { Vars } from '../sim/types';
 import { rideDone } from '../sim/ridelife';
 import { juice } from '../ui/juice';
+import { seatBeaten } from '../sim/room';
 // </auto-imports>
 /* ================= TAKSİCİ SAHNELERİ ================= */
 /* ---- Taksici: turist ---- */
@@ -520,8 +521,12 @@ export async function taxiCatchTag(t) {
   }
   ui.cast.innerHTML = burstSVG();
   await sayL(S.won, v);
-  G.ents = G.ents.filter((e) => e !== t);
-  G.respawns.push({ kind: 'tag', t: 6 });
+  // odada bot Tag’ci şehirde kalır, dayak yer (sim/room.ts); NPC araç kalkar, yerine yenisi gelir
+  if (t.seat) seatBeaten(t);
+  else {
+    G.ents = G.ents.filter((e) => e !== t);
+    G.respawns.push({ kind: 'tag', t: 6 });
+  }
   if (!real) {
     setCast([
       { svg: face(LOOK.tagNpc, 'hurt'), name: 'Şüpheli' },

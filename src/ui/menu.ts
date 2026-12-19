@@ -10,9 +10,12 @@ import { stopTimer } from '../dialog/comic';
 import { toast } from './hud';
 import { renderLB } from './leaderboard';
 import { pageTurn } from './pageflip';
-import { newGame, nitro, toggleDrive } from '../sim/game';
+import { newGame } from '../sim/game';
+import { cmd } from '../sim/room';
 import type { ShiftOpts } from '../sim/game';
-import { career, careerMode, claimDailyToast, nextShift, openCareer } from './career';
+import { career, careerMode, claimDailyToast, nextShift, openCareer, roomMode } from './career';
+import { initRoom, openLobby } from './room';
+import type { RoomOpts } from '../sim/room';
 import { mpEnabled, mpStart, mpStop, mpUrl, setMp } from '../net/mp';
 import { freeformOn, setFreeform } from '../dialog/voice';
 import { clearLearned, myLearned } from '../sim/learn';
@@ -33,6 +36,9 @@ export function toMenu() {
   $('nitroBtn').hidden = true;
   $('driveBtn').hidden = true;
   $('talkBtn').hidden = true;
+  $('ckBtn').hidden = true;
+  $('roomBar').hidden = true;
+  $('roomTable').hidden = true;
   $('taskCard').hidden = true;
   $('acilBox').hidden = true;
   $('pauseOv').hidden = true;
@@ -53,12 +59,15 @@ export function toMenu() {
   $('start').hidden = false;
 }
 export let pendingRole = null;
+/** son oda ayarı: “Yeni oda” aynı düzen ve rolle yeniden kurar */
+let lastRoom: RoomOpts | null = null;
 export function openSheet(k) {
   // sayfa rengi son oynanan rolden (taksici sarı, Tag’ci yeşil); kariyer ve yorumlar kendi rolünü sonra verir
   const tag = document.body.classList.contains('rol-tag');
   document.querySelectorAll<HTMLElement>('#start .sheet').forEach((x) => {
     x.hidden = x.id !== 'sh-' + k;
     x.classList.toggle('th-tag', tag);
+    x.classList.remove('th-police');
   });
   if (k === 'lbs') renderLB($('lb'));
   if (k === 'shop') {
@@ -99,16 +108,18 @@ export function paintDiff() {
     .querySelectorAll<HTMLElement>('#diff button')
     .forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.d === DIFF)));
 }
-export function startRole(r, shift?: ShiftOpts) {
+export function startRole(r, shift?: ShiftOpts, room?: RoomOpts) {
   juiceReset();
-  setReviewTab(r);
-  // rol teması: Tag yeşil, taksi sarı damalı (main.css → ROL TEMASI)
+  if (r !== 'police') setReviewTab(r);
+  // rol teması: Tag yeşil, taksi sarı damalı, polis lacivert (main.css → ROL TEMASI)
   document.body.classList.toggle('rol-tag', r === 'tag');
-  document.body.classList.toggle('rol-taxi', r !== 'tag');
+  document.body.classList.toggle('rol-taxi', r === 'taxi');
+  document.body.classList.toggle('rol-police', r === 'police');
   document.body.classList.remove('inmenu');
   window.dispatchEvent(new Event('resize'));
   pageTurn();
-  newGame(r, shift);
+  newGame(r, shift, room);
+  lastRoom = room || null;
   // yeni günün ekran tarafı: kamera, katmanlar, açılış bildirimleri
   const P = G.player;
   cam.x = px(P.x);
@@ -118,16 +129,23 @@ export function startRole(r, shift?: ShiftOpts) {
   $('end').hidden = true;
   $('comic').hidden = true;
   $('radio').hidden = true;
-  $('adbtns').hidden = false;
+  $('adbtns').hidden = r === 'police'; // polis benzin ödemez, telsizi zaten var
   $('nitroBtn').hidden = false;
   $('driveBtn').hidden = G.proto;
   if (r === 'tag') setTimeout(() => toast(T(DLG.tagLevels.intro, { arac: TL().ad, seviye: tagLevel() + 1 })), 900);
   toast(
-    r === 'taxi'
-      ? `Durağın: ${G.stand.name}. Burada yolcu alabilirsin, başka duraklarda dikkat!`
-      : `Mahallen: ${G.home.name}. Taksiciler peşine düşerse buraya getir!`,
+    r === 'police'
+      ? DLG.oda.polis.basla
+      : r === 'taxi'
+        ? `Durağın: ${G.stand.name}. Burada yolcu alabilirsin, başka duraklarda dikkat!`
+        : `Mahallen: ${G.home.name}. Taksiciler peşine düşerse buraya getir!`,
   );
-  mpStart(UNAME);
+  if (room)
+    setTimeout(
+      () => toast(T(DLG.oda.girdin, { n: G.room.seats.length, rol: DLG.oda.roller[r] })),
+      r === 'tag' ? 3200 : 2300,
+    );
+  else mpStart(UNAME);
   hudReset();
   countdown();
   startTutorial();
@@ -218,11 +236,15 @@ export function initMenu() {
   $('intelBtn').addEventListener('click', () => hudAd('intel'));
   $('nitroBtn').addEventListener('pointerdown', (e) => {
     e.preventDefault();
-    nitro();
+    cmd({ t: 'nitro' });
+  });
+  $('ckBtn').addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    cmd({ t: 'cevirme' });
   });
   $('driveBtn').addEventListener('pointerdown', (e) => {
     e.preventDefault();
-    toggleDrive();
+    cmd({ t: 'dur' });
   });
   $('fuelBtn').addEventListener('click', () => hudAd('fuel'));
   // menü düğmesi: çay molası (oyun durur; oradan ana menüye dönülür)
@@ -261,7 +283,10 @@ export function initMenu() {
       const r = pendingRole;
       pendingRole = null;
       if (careerMode()) openCareer(r);
-      else startRole(r);
+      else if (roomMode()) {
+        openSheet('room');
+        openLobby(r);
+      } else startRole(r);
     }
   });
   document.querySelectorAll<HTMLElement>('#start .role').forEach((b) =>
@@ -274,6 +299,10 @@ export function initMenu() {
         return;
       }
       if (careerMode()) return openCareer(b.dataset.role);
+      if (roomMode() || b.dataset.role === 'police') {
+        openSheet('room');
+        return openLobby(b.dataset.role);
+      }
       startRole(b.dataset.role);
     }),
   );
@@ -286,7 +315,17 @@ export function initMenu() {
     }),
   );
   paintDiff();
-  $('again').addEventListener('click', () => (G.career ? nextShift() : startRole(G.role)));
+  $('again').addEventListener('click', () =>
+    G.career
+      ? nextShift()
+      : G.room && lastRoom
+        ? startRole(G.role, undefined, { ...lastRoom, seed: undefined })
+        : startRole(G.role),
+  );
+  initRoom((r, duzen) => {
+    closeSheets();
+    startRole(r, undefined, { duzen, ad: UNAME });
+  });
   $('swap').addEventListener('click', () => {
     const wasCareer = G && G.career;
     toMenu();

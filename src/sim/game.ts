@@ -14,6 +14,8 @@ import { bus } from './bus';
 import { newStats, rideDone, rideStart } from './ridelife';
 import { maybeRush, rushDeliver } from './rush';
 import type { SceneName } from './bus';
+import { buildRoom, radarShare, seatDeliver } from './room';
+import type { RoomOpts } from './room';
 // </auto-imports>
 /* ================= OYUN: yeni gün, yolcu alma/indirme, ücretler, kontrol noktaları ================= */
 /** yeni gün: dünyayı kurar. Ekran tarafı (kamera, katmanlar, açılış bildirimleri) ui/menu.ts’de. */
@@ -43,7 +45,8 @@ export interface ShiftOpts {
   /** kariyerde Tag’cinin sabit mahallesi (kare) */
   home?: [number, number];
 }
-export function newGame(role, shift?: ShiftOpts) {
+/** room: çok oyunculu oda (sim/room.ts); boş koltuklar bot */
+export function newGame(role, shift?: ShiftOpts, room?: RoomOpts) {
   setDay(((DF().day || 480) * (shift ? shift.span : 24)) / 24);
   setG({
     ...(shift
@@ -120,10 +123,14 @@ export function newGame(role, shift?: ShiftOpts) {
     st = shift && shift.home ? shift.home : rnd(pool);
     G.home = { x: st[0], y: st[1], name: district(st[0], st[1]) };
   }
-  const P = mkEnt(role === 'taxi' ? 'taxi' : 'tag', st[0], st[1], true);
+  if (role === 'police') st = randFar(0);
+  const P = mkEnt(role === 'taxi' ? 'taxi' : role === 'police' ? 'police' : 'tag', st[0], st[1], true);
   G.player = P;
   G.ents.push(P);
+  // odada NPC trafiği biraz azalır: şehri oyuncular (ve botlar) doldurur
+  const npcK = room ? ECO.oda.npc : null;
   const add = (k, n) => {
+    if (npcK) n = Math.round(n * npcK[k]);
     for (let i = 0; i < n; i++) {
       const t = randFar(7);
       G.ents.push(mkEnt(k, t[0], t[1]));
@@ -149,6 +156,7 @@ export function newGame(role, shift?: ShiftOpts) {
   for (let i = 0; i < 100; i++) G.checks.push(newCheck());
   for (let i = 0; i < 200; i++) spawnPax();
   G.nextWave = pickWave();
+  if (room) buildRoom(room);
   bus.hud();
 }
 export function arrive(e) {
@@ -179,6 +187,7 @@ export function arrive(e) {
         G.radarCD[rd[2]] = G.clock + 6;
         const fine = 300;
         G.money -= fine;
+        radarShare(fine);
         fx(e.x, e.y, 'Radar −₺' + fine, '#d6402b');
         bus.toast(`Radar! Nitroyla hız sınırını aştın. Hız cezası −₺${fine}`, true);
         bus.juice('radar');
@@ -255,7 +264,13 @@ export function deliver(e) {
   const p = e.carry;
   e.carry = null;
   G.pax = G.pax.filter((q) => q !== p);
-  if (!e.isPlayer) return;
+  if (!e.isPlayer) {
+    // oda: bot koltuğu da kazanır (Tag ücreti ya da düz taksimetre)
+    if (e.seat)
+      seatDeliver(e, p, e.kind === 'tag' ? Math.round(p.fare || taximeter(p.m, p.cross)) : taximeter(p.m, p.cross));
+    return;
+  }
+  if (G.room) G.room.me.teslim++;
   rushDeliver(p);
   if (G.role === 'tag') {
     const L = TL(),

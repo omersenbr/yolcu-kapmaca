@@ -15,6 +15,7 @@ import { update } from './sim/update';
 import { initBindings } from './ui/bindings';
 import { initCareer } from './ui/career';
 import { initMp } from './net/mp';
+import { bus } from './sim/bus';
 // </auto-imports>
 import * as tagScenes from './dialog/tagScenes';
 import * as taxiScenes from './dialog/taxiScenes';
@@ -93,6 +94,8 @@ export async function boot() {
       openPanel,
       LOOK,
       collectSprites,
+      /** gün sonu ya da yakalanma (odada: nezaret/otopark) */
+      end: (why: string) => bus.end(why as any),
     };
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(buildMap);
 }

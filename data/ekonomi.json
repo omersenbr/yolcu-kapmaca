@@ -525,5 +525,58 @@
     "saniyeBasi": 6,
     "gecPuan": 1,
     "kilPayi": { "mesafe": 1.05, "yakin": 0.7, "tl": 15, "bekle": 3 }
+    },
+  "oda": {
+    "_not": "Çok oyunculu oda (yerel, botlarla): 30 koltuk, rol kotaları; boş koltukları botlar doldurur. Bütün süreler saniye, paralar ₺. npc: oda kalabalığı yüzünden NPC trafiğinin çarpanı.",
+    "kapasite": 30,
+    "duzenler": [
+      { "id": "15-15", "taxi": 15, "tag": 15, "police": 0 },
+      { "id": "10-10-10", "taxi": 10, "tag": 10, "police": 10 },
+      { "id": "12-12-6", "taxi": 12, "tag": 12, "police": 6 }
+    ],
+    "varsayilan": "12-12-6",
+    "npc": { "taxi": 0.75, "tag": 0.75, "police": 0.6 },
+    "hapisSn": 25,
+    "bagliSn": 30,
+    "hapisCeza": 600,
+    "bagliCezaOran": 0.5,
+    "bagliCezaMin": 500,
+    "dayakKayip": 150,
+    "taksiBonus": 60,
+    "kavgaIzSn": 20,
+    "sorguSn": 3,
+    "kavgaSn": 4,
+    "donusKorumaSn": 3,
+    "polis": {
+      "baglaOdul": 400,
+      "cezaOdul": 150,
+      "gozaltiOdul": 300,
+      "yanlisCeza": 300,
+      "uyarOdul": 0,
+      "radarCeza": 300,
+      "radarPay": 0.5,
+      "radarMenzil": 10,
+      "cevirmeSn": 40,
+      "cevirmeCD": 25,
+      "ayniAracCD": 30,
+      "masumOran": 0.2
+    },
+    "bot": {
+      "_not": "Botlar insan gibi oynasın, makine gibi değil: biraz yavaş, teslimden sonra kısa mola (ödeme, sigara, telefon).",
+      "hizMin": 0.8,
+      "hizMax": 0.95,
+      "molaMin": 2,
+      "molaMax": 7,
+      "dusunSn": 0.5,
+      "yolcuMenzil": 24,
+      "avMenzil": 7,
+      "gorusMenzil": 5,
+      "kacisMenzil": 6,
+      "polisSupheSans": 0.12,
+      "cevirmeSans": 0.04,
+      "yakalaSans": 0.55,
+      "baglaSans": 0.4,
+      "nitroMenzil": 4
+    }
   }
 }

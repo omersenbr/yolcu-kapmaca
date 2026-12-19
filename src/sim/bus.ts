@@ -16,7 +16,9 @@ export type SceneName =
   | 'turfDialog'
   | 'taxiCatchTag'
   | 'rideEvent'
-  | 'paxChat';
+  | 'paxChat'
+  | 'policeStop'
+  | 'policeArrest';
 
 export interface Bus {
   /** kısa bildirim; bad: kırmızı */

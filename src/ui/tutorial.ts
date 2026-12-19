@@ -27,7 +27,7 @@ export function stopTutorial() {
 /** vardiya başında çağrılır (geri sayımdan sonra görünür) */
 export function startTutorial() {
   stopTutorial();
-  if (!G || load('yk-ogretici', '1') === '0' || load(doneKey(G.role), '0') === '1') return;
+  if (!G || G.role === 'police' || load('yk-ogretici', '1') === '0' || load(doneKey(G.role), '0') === '1') return;
   role = G.role;
   step = 0;
   show();

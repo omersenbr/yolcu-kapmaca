@@ -82,7 +82,8 @@ export interface Ent {
 }
 
 export interface Game {
-  role: Role;
+  /** odada polis de oynanır (sim/room.ts) */
+  role: Role | 'police';
   time: number;
   money: number;
   ents: Ent[];

@@ -5239,3 +5239,315 @@ body.rol-tag .nitroBtn:not(:disabled) {
   overflow: hidden;
   overflow: clip;
 }
+
+/* ================= ODA (çok oyunculu, botlarla): polis teması, sıra çubuğu, çevirme düğmesi, lobi, tablo =================
+   ui/room.ts. Sürekli hareket eden süs yok; düğmeler sabit durur. */
+body.rol-police .rolframe {
+  display: block;
+  border-left: 5px solid #3b6fd8;
+  border-right: 5px solid #3b6fd8;
+  box-shadow:
+    inset 3px 0 0 #141414,
+    inset -3px 0 0 #141414,
+    inset 0 0 26px rgba(40, 80, 200, 0.3);
+}
+body.rol-police .rolframe::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 14px;
+  border-top: 3px solid #141414;
+  background: repeating-linear-gradient(90deg, #1c3f9e 0 28px, #fff 28px 36px, #e03131 36px 64px, #fff 64px 72px);
+}
+body.rol-police .nitroBtn:not(:disabled) {
+  background: var(--gloss), linear-gradient(180deg, #7fb0ff, #2f62d6) !important;
+}
+.ckBtn {
+  left: 14px;
+  bottom: 16px;
+  background: var(--gloss), linear-gradient(180deg, #ff8a8a, #d62f2f) !important;
+  color: #fff;
+  font-size: 15px;
+}
+.ckBtn:disabled {
+  background: var(--gloss), var(--c-gry) !important;
+}
+.ckBtn[hidden] {
+  display: none;
+}
+.roombar {
+  position: absolute;
+  left: 8px;
+  top: 10px;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  max-width: 42%;
+  padding: 5px 10px 7px;
+  border: 3px solid #141414;
+  border-radius: 12px;
+  background: var(--gloss-c), var(--c-crm);
+  box-shadow: var(--b3d);
+  font-family: 'Grandstander', system-ui, sans-serif;
+  text-align: left;
+  cursor: pointer;
+}
+.roombar[hidden] {
+  display: none;
+}
+.roombar b {
+  font-family: 'Bangers', 'Archivo Black', system-ui, sans-serif;
+  font-size: 20px;
+  letter-spacing: 0.5px;
+  line-height: 1;
+}
+.roombar span {
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.roombar em {
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 800;
+  color: #fff;
+  background: #d62f2f;
+  border: 2px solid #141414;
+  border-radius: 8px;
+  padding: 1px 6px;
+}
+.roombar em[hidden] {
+  display: none;
+}
+.roomtable {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(10, 10, 20, 0.45);
+  padding: 14px;
+}
+.roomtable[hidden] {
+  display: none;
+}
+.roomtable .card {
+  width: min(420px, 100%);
+  max-height: 80%;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 12px 12px;
+}
+.roomtable ol,
+ol.roomtbl {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  overflow-y: auto;
+  display: grid;
+  gap: 4px;
+}
+ol.roomtbl {
+  max-height: 34vh;
+}
+.roomtable li,
+ol.roomtbl li {
+  display: grid;
+  grid-template-columns: 26px 1fr auto;
+  grid-template-rows: auto auto;
+  column-gap: 8px;
+  align-items: center;
+  padding: 4px 8px;
+  border: 2px solid #141414;
+  border-radius: 9px;
+  background: #fff;
+  font-family: 'Grandstander', system-ui, sans-serif;
+  text-align: left;
+}
+.roomtable li em,
+ol.roomtbl li em {
+  grid-row: 1 / 3;
+  font-style: normal;
+  font-family: 'Bangers', system-ui, sans-serif;
+  font-size: 20px;
+  text-align: center;
+}
+.roomtable li b,
+ol.roomtbl li b {
+  font-size: 14px;
+  line-height: 1.1;
+}
+.roomtable li small,
+ol.roomtbl li small {
+  grid-column: 2;
+  font-size: 11px;
+  font-weight: 700;
+  opacity: 0.75;
+}
+.roomtable li span,
+ol.roomtbl li span {
+  grid-column: 3;
+  grid-row: 1 / 3;
+  font-weight: 800;
+  font-size: 14px;
+}
+li.r-taxi {
+  border-left: 8px solid #ffc20e !important;
+}
+li.r-tag {
+  border-left: 8px solid #34b552 !important;
+}
+li.r-police {
+  border-left: 8px solid #2f62d6 !important;
+}
+.roomtable li.me,
+ol.roomtbl li.me {
+  background: #fff3b0;
+  box-shadow: 0 0 0 2px #ffc20e;
+}
+/* lobi */
+.roomlobby .rlay {
+  grid-template-columns: repeat(3, 1fr);
+}
+.roomlobby .rlay button {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 7px 4px 6px;
+}
+.roomlobby .rlay small {
+  font-family: 'Grandstander', system-ui, sans-serif;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.15;
+}
+.roomlobby .rseats {
+  display: grid;
+  grid-template-columns: repeat(15, 1fr);
+  gap: 4px;
+  margin: 4px 2px 10px;
+}
+.roomlobby .rseats i {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid #141414;
+}
+.roomlobby .rseats .d-taxi {
+  background: #ffd84a;
+}
+.roomlobby .rseats .d-tag {
+  background: #5fd068;
+}
+.roomlobby .rseats .d-police {
+  background: #4b7fe6;
+}
+.roomlobby .rseats .me {
+  box-shadow: 0 0 0 3px #fff, 0 0 0 5px #141414;
+}
+.roomlobby .rcards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.roomlobby .rcard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 4px 7px;
+  border: 3px solid #141414;
+  border-radius: 14px;
+  background: var(--gloss-c), var(--c-crm);
+  box-shadow: var(--b3d);
+  cursor: pointer;
+  font-family: 'Grandstander', system-ui, sans-serif;
+}
+.roomlobby .rcard svg {
+  width: 64px;
+  height: 64px;
+}
+.roomlobby .rcard b {
+  font-family: 'Bangers', system-ui, sans-serif;
+  font-size: 19px;
+  letter-spacing: 0.5px;
+}
+.roomlobby .rcard small {
+  font-size: 11px;
+  font-weight: 800;
+}
+.roomlobby .rcard[aria-pressed='true'] {
+  transform: translateY(-2px);
+  box-shadow:
+    0 0 0 3px #fff,
+    var(--b3d);
+}
+.roomlobby .rcard.r-taxi[aria-pressed='true'] {
+  background: var(--gloss), linear-gradient(180deg, #fffbb0, #ffd400);
+}
+.roomlobby .rcard.r-tag[aria-pressed='true'] {
+  background: var(--gloss), linear-gradient(180deg, #dfffc4, #6fd85a);
+}
+.roomlobby .rcard.r-police[aria-pressed='true'] {
+  background: var(--gloss), linear-gradient(180deg, #d8e6ff, #7fa6f5);
+}
+.roomlobby .rcard:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.roomlobby > .btn {
+  width: 100%;
+  margin-top: 8px;
+}
+.home .role.police {
+  background: var(--gloss), linear-gradient(180deg, #a9c6ff, #3b6fd8) !important;
+}
+.home .role[hidden] {
+  display: none !important;
+}
+/* oda lobisinde polis seçiliyken sayfa lacivert-mavi (ui/room.ts → paintLobby) */
+.home .sheet.th-police {
+  --panel-a: #8fb6ff;
+  --panel-b: #3f73dc;
+  --panel-c: #1d3f99;
+  --panel-tx: #fff;
+  --c-crm: linear-gradient(180deg, #ffffff 0%, #f3f7ff 55%, #d9e5ff 100%);
+  background:
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.09) 0 18px, rgba(255, 255, 255, 0) 18px 36px),
+    radial-gradient(130% 55% at 50% 0%, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0) 60%),
+    linear-gradient(180deg, var(--panel-a) 0%, var(--panel-b) 45%, var(--panel-c) 100%);
+  padding-top: 20px;
+}
+.home .sheet.th-police::before {
+  top: 8px;
+}
+.home .sheet.th-police .shint {
+  text-shadow: 0 1.5px 0 rgba(0, 0, 0, 0.4);
+}
+.home .sheet.th-police .btn:not(.alt):not(:disabled),
+.home .sheet.th-police .stabs button[aria-pressed='true'] {
+  background: var(--gloss), linear-gradient(180deg, #e3edff 0%, #7fa6f5 45%, #2f62d6 100%);
+  color: #fff;
+  -webkit-text-stroke: 1.2px #141414;
+  paint-order: stroke fill;
+  text-shadow: 0 2px 0 #141414;
+}
+/* maç sonu: oda tablosu iki sütunlu sıralama ızgarasını tam genişlikte kaplar */
+.lb ol.roomtbl {
+  grid-column: 1 / -1;
+  padding: 0;
+  margin: 0;
+}
+/* polis oynarken üst bilgi şeridi lacivert (taksi şeridi renk döndürülerek) */
+body.rol-police .hud {
+  filter: hue-rotate(178deg) saturate(1.15) brightness(0.98);
+}

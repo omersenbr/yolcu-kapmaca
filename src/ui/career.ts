@@ -24,6 +24,8 @@ const money = tlFmt;
 const tl = (n: number) => Math.round(n).toLocaleString('tr-TR');
 
 export const careerMode = () => mode === 'kariyer';
+/** ana ekranda “Oda” seçili: rol düğmeleri lobiyi açar (ui/room.ts) */
+export const roomMode = () => mode === 'oda';
 export const career = () => C;
 
 export function loadCareer() {
@@ -451,7 +453,7 @@ export function nextShift() {
 export function careerEndScreen(why: string) {
   const c = C,
     s = S();
-  const r = K.endShift(c, G.money, why, G.role, Date.now(), G.usd || 0, G.stats);
+  const r = K.endShift(c, G.money, why, G.role as Role, Date.now(), G.usd || 0, G.stats);
   announceMilestones();
   saveCareer();
   $('endTitle').textContent = s.vardiyaBitti;
