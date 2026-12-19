@@ -3,6 +3,7 @@
    konu bulunamazsa “dolgu” cevabı gelir. Ekrandan bağımsız (tools/nlu-check.ts ile Node’da denenir). */
 import { DLG, ECO } from './content';
 import { rnd } from './util';
+import { G } from './state';
 import { keywordHits, profanity } from './nlu';
 import { recall } from './learn';
 import type { Pax } from './types';
@@ -19,8 +20,11 @@ export interface ChatReply {
 }
 
 const S = () => DLG.sohbet;
-/** profile özel cevap varsa onu, yoksa genel */
-const pick = (byProf: Record<string, string[]>, prof: string) => rnd(byProf[prof] || byProf.genel);
+/** önce role ve profile özel ("tag:turist"), sonra profile, sonra role özel genel, en son genel */
+const pick = (byProf: Record<string, string[]>, prof: string) => {
+  const r = G && G.role === 'tag' ? 'tag' : 'taxi';
+  return rnd(byProf[r + ':' + prof] || byProf[prof] || byProf[r + ':genel'] || byProf.genel);
+};
 const FANS = ['gs', 'fb', 'bjk', 'bsk'];
 
 /** cümlede geçen takım (yoksa null) */

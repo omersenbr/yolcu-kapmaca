@@ -2542,7 +2542,7 @@ body.inmenu .hud {
   background: #ffe28a;
 }
 .crolecard.tag {
-  background: #c9cdf6;
+  background: #c8f0b4;
 }
 .crolecard .csec {
   background: transparent;
@@ -4254,7 +4254,9 @@ body.inmenu .hud {
   --c-blu: linear-gradient(180deg, #a6e4ff 0%, #44adff 42%, #155fd9 100%);
   --c-pur: linear-gradient(180deg, #cdbfff 0%, #8f7dff 42%, #5236dc 100%);
   --c-grn: linear-gradient(180deg, #d0ff8f 0%, #62d742 42%, #1f972b 100%);
-  --c-crm: linear-gradient(180deg, #ffffff 0%, #fff6df 48%, #eed6a2 100%);
+  /* krem: kağıttan şeftaliye yumuşak geçiş (bulanık bej alt ton yok); üstüne sert kenarlı parlama değil, --gloss-c */
+  --c-crm: linear-gradient(180deg, #fffaf0 0%, #fff0d2 52%, #ffdba0 100%);
+  --gloss-c: linear-gradient(180deg, rgba(255, 255, 255, 0.75) 0%, rgba(255, 255, 255, 0.18) 42%, rgba(255, 255, 255, 0) 62%);
   --c-gry: linear-gradient(180deg, #f2efe8 0%, #d4cfc4 50%, #aaa496 100%);
   --c-ink: linear-gradient(180deg, #2a2d3c 0%, #14151d 100%);
   --b3d:
@@ -4310,7 +4312,7 @@ body.inmenu .hud {
   -webkit-text-stroke: 2px #111;
 }
 .home .role::after {
-  background: var(--gloss), var(--c-crm);
+  background: var(--gloss-c), var(--c-crm);
   box-shadow:
     0 4px 0 #111,
     inset 0 -4px 0 rgba(0, 0, 0, 0.18);
@@ -4353,7 +4355,7 @@ body.inmenu .hud {
   filter: drop-shadow(0 2px 0 #111) drop-shadow(0 3px 3px rgba(0, 0, 0, 0.35));
 }
 .home .chip {
-  background: var(--gloss-s), var(--c-crm);
+  background: var(--gloss-c), var(--c-crm);
   box-shadow: var(--b3d);
 }
 .home .chip .pxp i,
@@ -4410,7 +4412,7 @@ body.inmenu .hud {
   border-radius: 16px;
 }
 .btn.alt {
-  background: var(--gloss), var(--c-crm);
+  background: var(--gloss-c), var(--c-crm);
 }
 .btn:active,
 .role:active.btn {
@@ -4419,7 +4421,7 @@ body.inmenu .hud {
 
 /* ---- mağaza ve başarımlar ---- */
 .shop .stabs button {
-  background: var(--gloss-s), var(--c-crm);
+  background: var(--gloss-c), var(--c-crm);
   box-shadow: 0 3px 0 var(--ink), 0 5px 6px rgba(0, 0, 0, 0.2);
 }
 .shop .stabs button[aria-pressed='true'] {
@@ -4431,7 +4433,7 @@ body.inmenu .hud {
 }
 .shop .scard,
 .meta .mrow {
-  background: var(--gloss-s), var(--c-crm);
+  background: var(--gloss-c), var(--c-crm);
   box-shadow:
     inset 0 2px 0 #fff,
     0 4px 0 var(--ink),
@@ -4451,7 +4453,7 @@ body.inmenu .hud {
   background: var(--gloss-s), var(--c-yel);
 }
 .shop .sbtn {
-  background: var(--gloss), var(--c-crm);
+  background: var(--gloss-c), var(--c-crm);
   box-shadow:
     inset 0 -3px 0 rgba(0, 0, 0, 0.15),
     0 4px 0 var(--ink);
@@ -4504,7 +4506,7 @@ body.inmenu .hud {
   border-image: none;
   border-radius: 14px;
   padding: 10px 12px 12px;
-  background: var(--gloss-s), var(--c-crm);
+  background: var(--gloss-c), var(--c-crm);
   box-shadow: var(--b3d);
   align-items: center;
 }
@@ -4620,7 +4622,7 @@ button.send:active {
 }
 /* kariyer sayfası: sekmeler, kasa kutuları, rol kartları */
 .ctab {
-  background: var(--gloss-s), var(--c-crm);
+  background: var(--gloss-c), var(--c-crm);
   box-shadow: 0 3px 0 var(--ink), 0 5px 6px rgba(0, 0, 0, 0.2);
 }
 .ctab[aria-pressed='true'] {
@@ -4632,7 +4634,7 @@ button.send:active {
 }
 .cstats div,
 .crole {
-  background: var(--gloss-s), var(--c-crm);
+  background: var(--gloss-c), var(--c-crm);
   box-shadow:
     inset 0 2px 0 #fff,
     0 4px 0 var(--ink),
@@ -4684,7 +4686,7 @@ button.send:active {
 }
 .adbtns button,
 .talkBtn {
-  background: var(--gloss), var(--c-crm) !important;
+  background: var(--gloss-c), var(--c-crm) !important;
 }
 .talkBtn {
   background: var(--gloss), var(--c-blu) !important;
@@ -4792,7 +4794,7 @@ button.send:active {
   height: min(100%, 760px);
   display: flex;
   flex-direction: column;
-  background: var(--gloss), var(--c-crm);
+  background: var(--gloss-c), var(--c-crm);
   border: 3.5px solid #141414;
   border-radius: 18px;
   box-shadow: var(--b3d);
@@ -4853,7 +4855,7 @@ button.send:active {
   height: 44px;
   border: 3px solid #141414;
   border-radius: 50%;
-  background: var(--gloss), var(--c-crm);
+  background: var(--gloss-c), var(--c-crm);
   box-shadow: var(--b3d);
   font: 900 24px/1 'Archivo Black', system-ui, sans-serif;
   color: #141414;
@@ -5116,4 +5118,124 @@ body.rol-tag .taskcard b {
 }
 body.rol-tag .nitroBtn:not(:disabled) {
   background: var(--gloss), var(--c-grn) !important;
+}
+/* sayfalardaki küçük etiketler: ağır kabartma yerine ince, sıcak alt gölge */
+.home .sheet .chip {
+  box-shadow:
+    inset 0 -2px 0 rgba(170, 100, 20, 0.18),
+    inset 0 2px 0 #fff,
+    0 3px 0 #111,
+    0 5px 6px rgba(0, 0, 0, 0.18);
+}
+/* kart içindeki rol başlığı kartın rengini alır (krem şerit yok) */
+.chead .crole {
+  background: none;
+  box-shadow: none;
+}
+/* kariyer sayfası Tag’ci açıldığında yeşil (src/ui/career.ts → crole) */
+
+/* ================= OYUN PANELİ: alttan açılan sayfalar rol renginde canlı panel (kağıt zemin yerine) =================
+   Taksici (varsayılan): sarı-kehribar panel, üstte dama şerit, sarı tonlarında düğmeler, beyaz kartlar.
+   Tag’ci (.sheet.th-tag): yeşil panel, beyaz kartlar, yeşil-beyaz düğmeler. Sınıfı menu.ts → openSheet (son oynanan rol),
+   kariyer sayfası career.ts → crole, yorumlar sayfası açık sekme verir. */
+.home .sheet {
+  --panel-a: #ffd84a;
+  --panel-b: #ffb800;
+  --panel-c: #f39200;
+  --panel-tx: #3a2200;
+  --c-crm: linear-gradient(180deg, #ffffff 0%, #fffbea 55%, #fff1c2 100%);
+  background:
+    repeating-conic-gradient(#141414 0 25%, rgba(0, 0, 0, 0) 0 50%) 0 0 / 14px 14px repeat-x,
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0 18px, rgba(255, 255, 255, 0) 18px 36px),
+    radial-gradient(130% 55% at 50% 0%, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0) 60%),
+    linear-gradient(180deg, var(--panel-a) 0%, var(--panel-b) 45%, var(--panel-c) 100%);
+  box-shadow:
+    inset 0 4px 0 rgba(255, 255, 255, 0.45),
+    0 -8px 24px rgba(0, 0, 0, 0.45);
+  padding-top: 26px;
+}
+.home .sheet.th-tag {
+  --panel-a: #7fe07a;
+  --panel-b: #34b552;
+  --panel-c: #1b7f3a;
+  --panel-tx: #fff;
+  --c-crm: linear-gradient(180deg, #ffffff 0%, #f6fff2 55%, #dcf7d2 100%);
+  background:
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.09) 0 18px, rgba(255, 255, 255, 0) 18px 36px),
+    radial-gradient(130% 55% at 50% 0%, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0) 60%),
+    linear-gradient(180deg, var(--panel-a) 0%, var(--panel-b) 45%, var(--panel-c) 100%);
+  padding-top: 20px;
+}
+.home .sheet::before {
+  background: rgba(255, 255, 255, 0.7);
+  top: 18px;
+}
+.home .sheet.th-tag::before {
+  top: 8px;
+}
+/* zemine düşen yazılar: takside koyu kahve, Tag’de beyaz gölgeli */
+.home .sheet .shint,
+.home .sheet .wallet small,
+.home .sheet .spage > small,
+.home .sheet .rev > p,
+.home .sheet .cpanel > .cmeta,
+#nmWrap {
+  color: var(--panel-tx);
+  font-family: 'Grandstander', 'Archivo', sans-serif;
+  font-weight: 700;
+}
+.home .sheet.th-tag .shint,
+.home .sheet.th-tag .wallet small,
+.home .sheet.th-tag .spage > small,
+.home .sheet.th-tag .rev > p,
+.home .sheet.th-tag .cpanel > .cmeta {
+  text-shadow: 0 1.5px 0 rgba(0, 0, 0, 0.4);
+}
+.home .sheet .spage > h4,
+.home .sheet .shop > h4,
+.home .sheet .meta .mlvl b {
+  color: #fff;
+  -webkit-text-stroke: 1.6px #111;
+  paint-order: stroke fill;
+  text-shadow: var(--t3d);
+}
+/* takside düğme ve sekmeler sarının tonları: seçili/ana düğme limon-sarı, ikincil ve boş sekme beyaz */
+.home .sheet:not(.th-tag) .btn:not(.alt):not(:disabled),
+.home .sheet:not(.th-tag) .ctab[aria-pressed='true'],
+.home .sheet:not(.th-tag) .stabs button[aria-pressed='true'],
+.home .sheet:not(.th-tag) .shop .sbtn.buy:not(:disabled) {
+  background: var(--gloss), linear-gradient(180deg, #fffbb0 0%, #ffe94a 45%, #ffc800 100%);
+}
+.home .sheet:not(.th-tag) .shop .sbtn.buy:not(:disabled) {
+  color: #fff;
+  -webkit-text-stroke: 1.2px #141414;
+  paint-order: stroke fill;
+}
+/* Tag’de yeşil ve beyaz: ana düğme ve seçili sekme açık yeşil + beyaz yazı, ikincil ve boş sekme beyaz */
+.home .sheet.th-tag .btn:not(.alt):not(:disabled),
+.home .sheet.th-tag .ctab[aria-pressed='true'],
+.home .sheet.th-tag .stabs button[aria-pressed='true'],
+.home .sheet.th-tag .shop .sbtn.buy:not(:disabled) {
+  background: var(--gloss), linear-gradient(180deg, #dfffc4 0%, #7fe05a 45%, #3cae34 100%);
+  color: #fff;
+  -webkit-text-stroke: 1.2px #141414;
+  paint-order: stroke fill;
+  text-shadow: 0 2px 0 #141414;
+}
+.home .sheet .btn.alt,
+.home .sheet .ctab[aria-pressed='false'],
+.home .sheet .stabs button[aria-pressed='false'] {
+  background: var(--gloss-c), linear-gradient(180deg, #ffffff 0%, #fbfbf7 60%, #ecebe2 100%);
+}
+/* sayfa içi metinler web yazı tipi değil, oyunun balon yazı tipi */
+.home .sheet {
+  font-family: 'Grandstander', 'Archivo', sans-serif;
+}
+.home .sheet .shop small {
+  font-family: 'Grandstander', 'Archivo', sans-serif;
+}
+/* logonun arkasındaki dönen ışın ana ekranı yana taşırmasın (telefonda yana kayıyordu) */
+#start.home {
+  overflow: hidden;
+  overflow: clip;
 }
