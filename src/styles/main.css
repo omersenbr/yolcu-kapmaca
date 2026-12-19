@@ -5138,3 +5138,47 @@ body.rol-tag .nitroBtn:not(:disabled) {
   background: var(--gloss), var(--c-grn);
   color: #fff;
 }
+
+/* ================= OYUN PANELİ: alttan açılan sayfalar canlı renkli panel (kağıt zemin yerine) =================
+   Kartlar krem kalır, panelin üstünde parlar; zemine düşen yazılar beyaz, mürekkep gölgeli. Renk --panel-*. */
+.home .sheet {
+  --panel-a: #5aa7ff;
+  --panel-b: #2f6cf0;
+  --panel-c: #2140b8;
+  background:
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.07) 0 18px, rgba(255, 255, 255, 0) 18px 36px),
+    radial-gradient(130% 55% at 50% 0%, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 60%),
+    linear-gradient(180deg, var(--panel-a) 0%, var(--panel-b) 45%, var(--panel-c) 100%);
+  box-shadow:
+    inset 0 4px 0 rgba(255, 255, 255, 0.45),
+    0 -8px 24px rgba(0, 0, 0, 0.45);
+}
+.home .sheet::before {
+  background: rgba(255, 255, 255, 0.55);
+}
+.home .sheet .shint,
+.home .sheet .wallet small,
+.home .sheet .spage > small,
+.home .sheet .rev > p,
+.home .sheet .cpanel > .cmeta,
+#nmWrap {
+  color: #fff;
+  font-family: 'Grandstander', 'Archivo', sans-serif;
+  font-weight: 700;
+  text-shadow: 0 1.5px 0 rgba(0, 0, 0, 0.45);
+}
+.home .sheet .spage > h4,
+.home .sheet .shop > h4,
+.home .sheet .meta .mlvl b {
+  color: #fff;
+  -webkit-text-stroke: 1.6px #111;
+  paint-order: stroke fill;
+  text-shadow: var(--t3d);
+}
+/* sayfa içi metinler web yazı tipi değil, oyunun balon yazı tipi */
+.home .sheet {
+  font-family: 'Grandstander', 'Archivo', sans-serif;
+}
+.home .sheet .shop small {
+  font-family: 'Grandstander', 'Archivo', sans-serif;
+}
