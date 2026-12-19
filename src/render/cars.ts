@@ -61,7 +61,7 @@ export function drawOrn(x, y, r) {
 /* ================= ARAÇLAR (assets/cars, ön yukarı bakar) ================= */
 export const CARS = () => MANIFEST.cars;
 export function pickCarSpr(e) {
-  if (e.isPlayer) return G.role === 'taxi' ? 'taxi1' : 'tag' + (tagLevel() + 1);
+  if (e.isPlayer) return G.role === 'taxi' ? 'taxi1' : G.role === 'police' ? 'police1' : 'tag' + (tagLevel() + 1);
   if (e.kind === 'taxi') return rnd(['taxi1', 'taxi2', 'taxi1', 'taxi2', 'taxi3']);
   if (e.kind === 'police') return Math.random() < 0.12 ? 'sivil' : rnd(['police1', 'police2']);
   return rnd(['tag1', 'tag1', 'tag2', 'tag2', 'tag2', 'tag3', 'tag3', 'tag4', 'tag4', 'tag5']);

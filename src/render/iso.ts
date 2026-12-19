@@ -25,7 +25,7 @@ import {
 } from '../map/painter';
 import { carOpts, drawAlarm, drawCar, drawCarryBadge, pickCarSpr } from './cars';
 import { drawPax, paxOpts } from './people';
-import { drawRemotes } from './remotes';
+import { drawRemotes, drawRoom } from './remotes';
 import { smoothRemotes } from '../net/mp';
 import {
   drawCheckCones,
@@ -1521,6 +1521,11 @@ export function renderIso(t: number, dt: number) {
     smoothRemotes(dt);
     ground(0.25);
     drawRemotes(t, inView);
+    // oda: bariyer ve halkalar yerde, ad etiketleri aracın üstünde ekrana dik
+    drawRoom(t, inView, (vx, vy, fn) => {
+      upright(vx, vy, 1.7, fn);
+      ground(0.25);
+    });
     // ışık: renkleri çarpma ile koyulaştır
     screen();
     if (L.tint) {

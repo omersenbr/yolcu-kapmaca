@@ -4518,7 +4518,8 @@
   "_not": "Vardiya başı geri sayım ve gün sonu gazete manşeti (src/ui/ceremony.ts).",
   "geriSayim": {
    "taxi": "TAKSİMETRE AÇIK!",
-   "tag": "UYGULAMA AÇIK!"
+   "tag": "UYGULAMA AÇIK!",
+   "police": "DEVRİYE BAŞLADI!"
   },
   "manset": {
    "time": {
@@ -4572,7 +4573,8 @@
   "molaBaslik": "ÇAY MOLASI",
   "molaMetin": {
    "taxi": "Durakta çay demlendi. Taksimetre seni bekliyor.",
-   "tag": "Telefonu sessize aldın. Uygulama “molada” görünüyor."
+   "tag": "Telefonu sessize aldın. Uygulama “molada” görünüyor.",
+   "police": "Ekip otosunda simit molası. Telsiz açık."
   },
   "devam": "Yola devam",
   "cik": "Ana menüye dön",
@@ -5952,6 +5954,312 @@
     "He drive fast like Formula. I like!",
     "Taksi... how you say... macera?"
    ]
+  }
+ },
+ "oda": {
+  "_not": "Çok oyunculu oda (yerel, botlarla). Değişkenler: {n}, {rol}, {sira}, {toplam}, {lider}, {para}, {sn}, {ceza}, {odul}, {pay}, {ad}, {taksi}, {tag}, {polis}.",
+  "mod": "Oda",
+  "baslik": "Oda · 30 kişilik şehir",
+  "not": "Herkes aynı şehirde, aynı günü oynar. Boş yerleri botlar doldurur; sunucu gelince bu yerleri gerçek oyuncular alacak.",
+  "duzen": "Oda düzeni",
+  "duzenAd": {
+   "15-15": "15 taksici · 15 Tag’ci",
+   "10-10-10": "10 taksici · 10 Tag’ci · 10 polis",
+   "12-12-6": "12 taksici · 12 Tag’ci · 6 polis"
+  },
+  "rolSec": "Rolünü seç",
+  "roller": {
+   "taxi": "Taksici",
+   "tag": "Tag’ci",
+   "police": "Polis"
+  },
+  "rolAciklama": {
+   "taxi": "Yolcu taşı, Tag’cileri yakala, kavgaya karışırsan polisten kaç.",
+   "tag": "Yolcu taşı, taksicilere ve polise yakalanma.",
+   "police": "Tag’cileri çevir, kavgacı taksicileri gözaltına al, radar cezası kes."
+  },
+  "bos": "{n} boş yer",
+  "dolu": "Dolu",
+  "basla": "Odaya gir",
+  "girdin": "Odaya girdin: {n} kişilik şehir, sen {rol} olarak oynuyorsun.",
+  "bar": "{sira}. / {toplam}",
+  "lider": "Lider: {ad} {para}",
+  "tablo": "Oda sıralaması",
+  "sen": "Sen",
+  "durum": {
+   "surus": "",
+   "sorgu": "sorguda",
+   "kavga": "kavgada",
+   "hapis": "nezarette",
+   "bagli": "aracı bağlı"
+  },
+  "out": {
+   "hapis": "Nezarettesin. {sn} sn sonra şehre dönersin. Ceza −₺{ceza}",
+   "baglandi": "Aracın bağlandı. {sn} sn sonra yeni araçla dönersin. Ceza −₺{ceza}",
+   "ruhsat": "Ruhsatın askıya alındı. {sn} sn sonra şehre dönersin. Ceza −₺{ceza}"
+  },
+  "outBar": "{durum}: {sn} sn",
+  "hudEtiket": "Devriye",
+  "hudYakalama": "{n} yakalama",
+  "dondun": "Yeniden şehirdesin! Kaldığın yerden devam.",
+  "olay": {
+   "tagYakalandi": "{taksi}, Tag’ci {tag} adlı sürücüyü yakaladı!",
+   "tagKacti": "{tag}, {taksi} adlı taksicinin elinden kaçtı.",
+   "baglandi": "Polis {polis}, Tag’ci {tag} adlı sürücünün aracını bağladı.",
+   "gozalti": "Polis {polis}, kavgacı taksici {taksi} adlı sürücüyü gözaltına aldı.",
+   "seniYakaladi": "{ad} seni yakaladı.",
+   "polisOdul": "{ad} yakalamadan ödül aldı."
+  },
+  "son": {
+   "baslik": "Maç bitti",
+   "sampiyon": "Odanın birincisi: {ad} ({rol}) {para}",
+   "sen": "Sen {rol} olarak {sira}. oldun ({toplam} kişi).",
+   "rolBirinci": "{rol} birincisi",
+   "kazanc": "Kazancın:",
+   "tekrar": "Yeni oda",
+   "menu": "Ana ekran"
+  },
+  "botAdlari": {
+   "taxi": ["Kadıköylü Reis", "Sarı Murat", "Kartal Kemal", "Bacanak", "Hızlı Hüso", "Şoför Nebahat", "Beykozlu Cemil", "Topçu Rıza", "Usta Nuri", "Fırtına Fikret", "Mahalle Hasan", "Çaycı Necmi", "Cengiz Abi", "Dumanlı Erol", "Bakkal Recep", "Kurt Cemal"],
+   "tag": ["Gece Kuşu", "Ayşe Kaptan", "Kaptan Selim", "Teyzeoğlu", "Dertli Ahmet", "Bulut Hanım", "Sakin Yusuf", "Lale Abla", "Esenlerli Zeki", "Turbo Tuncay", "Memo", "Selo", "Şimşek Sevgi", "Vapurcu Ali", "Mavi Melek", "Ninja Nail", "Bilge Bilal", "Ressam Rüya"],
+   "police": ["Karakol Kenan", "Komiser Leyla", "Devriye Doğan", "Memur Cem", "Başkomiser Halil", "Trafikçi Tülay", "Ekip Emre", "Çevik Çetin", "Memur Sibel", "Komiser Tarık", "Memur Pınar", "Amir Nevzat"]
+  },
+  "polis": {
+   "cevirme": "ÇEVİRME",
+   "cevirmeKuruldu": "Çevirme kuruldu. Yolcu taşıyan Tag buradan geçerse yakalanır.",
+   "cevirmeYakaladi": "Çevirmen bir Tag’ciyi yakaladı, araç bağlandı! +₺{odul}",
+   "bosArac": "Araç boş çıktı. Rutin kontrol, iyi çalışmalar.",
+   "radarPay": "{ad} nitroyla radara girdi! Cezadan payın +₺{pay}",
+   "kavgaVar": "Bir taksici kavgaya karıştı! Sarı halkalı aracı yakala.",
+   "basla": "Devriyedesin. Yolcu taşıyan Tag araçlarını çevir, kavgacıları gözaltına al.",
+   "stop": {
+    "caption": "Devriye bir Tag aracını kenara çekti. {semt}.",
+    "speaker": "Sen",
+    "surucu": "Sürücü",
+    "open": "Kolay gelsin. Biraz soru soracağım.",
+    "again": "Başka?",
+    "meter": "Ticari taşıma şüphesi",
+    "done": "Yeter, karar ver.",
+    "start": 0.45,
+    "pool": [
+     {
+      "t": "Arkadaki kim?",
+      "real": [
+       [
+        "Sürücü",
+        "Kuzenim memur bey, kuzenim."
+       ],
+       [
+        "{yolcu}",
+        "Ha? Ben uygulamadan çağırdım {sabi}..."
+       ]
+      ],
+      "innocent": [
+       [
+        "Sürücü",
+        "Eşim memur bey, hastaneden dönüyoruz."
+       ],
+       [
+        "{yolcu}",
+        "Evet, bir sorun mu var?"
+       ]
+      ],
+      "dReal": 0.3,
+      "dInnocent": -0.2
+     },
+     {
+      "t": "Telefonu görebilir miyim?",
+      "real": [
+       [
+        "Sürücü",
+        "Şarjı bitti, tam şimdi kapandı..."
+       ]
+      ],
+      "innocent": [
+       [
+        "Sürücü",
+        "Buyrun, sadece navigasyon açık, bakın."
+       ]
+      ],
+      "dReal": 0.2,
+      "dInnocent": -0.2
+     },
+     {
+      "t": "Nereye gidiyorsunuz?",
+      "real": [
+       [
+        "Sürücü",
+        "{hedefDat} gidiyoruz."
+       ],
+       [
+        "{yolcu}",
+        "Yok {sabi}, ben {yerDat} demiştim!"
+       ]
+      ],
+      "innocent": [
+       [
+        "Sürücü",
+        "{hedefDat}, eve."
+       ],
+       [
+        "{yolcu}",
+        "Evet, eve gidiyoruz."
+       ]
+      ],
+      "dReal": 0.3,
+      "dInnocent": -0.1
+     },
+     {
+      "t": "Yolcuya soruyorum: ücreti konuştunuz mu?",
+      "real": [
+       [
+        "{yolcu}",
+        "Uygulama söyledi zaten, kartımdan çekecek..."
+       ],
+       [
+        "Sürücü",
+        "..."
+       ]
+      ],
+      "innocent": [
+       [
+        "{yolcu}",
+        "Ücret mi? Ne ücreti, beraber geziyoruz."
+       ]
+      ],
+      "dReal": 0.35,
+      "dInnocent": -0.3
+     },
+     {
+      "t": "Ehliyet, ruhsat.",
+      "real": [
+       [
+        "Sürücü",
+        "Buyrun... Ama şahsi araç bu, ticari değil."
+       ]
+      ],
+      "innocent": [
+       [
+        "Sürücü",
+        "Buyrun memur bey."
+       ]
+      ],
+      "dReal": 0.1,
+      "dInnocent": -0.05
+     },
+     {
+      "t": "Ön camdaki o telefon tutucu niye?",
+      "real": [
+       [
+        "Sürücü",
+        "Yol için... Yol bulmak için yani."
+       ]
+      ],
+      "innocent": [
+       [
+        "Sürücü",
+        "Müzik dinliyorum memur bey."
+       ]
+      ],
+      "dReal": 0.15,
+      "dInnocent": -0.05
+     }
+    ],
+    "decide": "Ticari taşıma şüphesi %{eminlik}. Ne yapıyorsun?",
+    "decisions": {
+     "bagla": "Aracı bağla",
+     "ceza": "Ceza yaz, devam etsin",
+     "birak": "Uyar, bırak"
+    },
+    "sonuc": {
+     "baglaReal": [
+      [
+       "Sürücü",
+       "Tamam memur bey, kabul... Yolcuyu indiriyorum."
+      ]
+     ],
+     "baglaInnocent": [
+      [
+       "{yolcu}",
+       "Bu yaptığınız haksızlık! Şikayet edeceğim."
+      ]
+     ],
+     "cezaReal": [
+      [
+       "Sürücü",
+       "Peki memur bey, ödeyeceğim."
+      ]
+     ],
+     "cezaInnocent": [
+      [
+       "Sürücü",
+       "Ne cezası? Eşimi taşıyorum ben!"
+      ]
+     ],
+     "birak": [
+      [
+       "Sürücü",
+       "Sağ olun memur bey, iyi nöbetler."
+      ]
+     ]
+    },
+    "toast": {
+     "baglaReal": "Araç bağlandı, yolcu indirildi. +₺{odul}",
+     "baglaInnocent": "Masum çıktı! Şikayet geldi, amirin kızdı. −₺{ceza}",
+     "cezaReal": "Ceza kesildi. +₺{odul}",
+     "cezaInnocent": "Haksız ceza, itiraz kazanıldı. −₺{ceza}",
+     "birak": "Uyardın, bıraktın."
+    }
+   },
+   "arrest": {
+    "caption": "Devriye kavgaya karışan taksiciyi durdurdu. {semt}.",
+    "speaker": "Sen",
+    "surucu": "Taksici",
+    "open": "Az önce burada kavga eden sendin, değil mi?",
+    "lines": [
+     [
+      [
+       "Taksici",
+       "Memur bey, adam korsan taşıyordu, ben sadece uyardım!"
+      ]
+     ],
+     [
+      [
+       "Taksici",
+       "Ben mi? Ben kimseye dokunmadım, o bana saldırdı!"
+      ]
+     ],
+     [
+      [
+       "Taksici",
+       "Sen benim kim olduğumu biliyor musun?"
+      ]
+     ]
+    ],
+    "decide": "Ne yapıyorsun?",
+    "decisions": {
+     "gozalti": "Gözaltına al",
+     "uyar": "Uyar, bırak"
+    },
+    "sonuc": {
+     "gozalti": [
+      [
+       "Taksici",
+       "Tamam tamam, geliyorum. Avukatımı arayacağım!"
+      ]
+     ],
+     "uyar": [
+      [
+       "Taksici",
+       "Sağ olun amirim, bir daha olmaz."
+      ]
+     ]
+    },
+    "toast": {
+     "gozalti": "Gözaltına aldın. +₺{odul}",
+     "uyar": "Uyardın, bıraktın."
+    }
+   }
   }
  }
 }

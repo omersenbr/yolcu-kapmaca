@@ -9,7 +9,7 @@
     "preview": "vite preview --host",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tools",
     "format": "prettier --write src",
-    "test": "node tests/smoke.mjs && node tests/scenes.mjs && node tests/career.mjs",
+    "test": "node tests/smoke.mjs && node tests/scenes.mjs && node tests/career.mjs && node tests/room.mjs",
     "test:parity": "node tests/parity.mjs",
     "test:perf": "node tests/perf.mjs",
     "sim": "vite build --ssr tools/headless.ts --outDir dist-node --emptyOutDir --logLevel warn && node dist-node/headless.js",
@@ -18,7 +18,8 @@
     "server": "node server/index.mjs",
     "test:mp": "node tests/mp.mjs",
     "test:nlu": "vite build --ssr tools/nlu-check.ts --outDir dist-node --emptyOutDir --logLevel warn && node dist-node/nlu-check.js",
-    "test:talk": "node tests/talk.mjs"
+    "test:talk": "node tests/talk.mjs",
+    "test:oda": "vite build --ssr tools/room-check.ts --outDir dist-node --emptyOutDir --logLevel warn && node dist-node/room-check.js"
   },
   "devDependencies": {
     "@types/node": "^22.20.5",

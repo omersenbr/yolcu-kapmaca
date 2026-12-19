@@ -5,6 +5,7 @@ import { DIRS, isRoad, tch } from './grid';
 import { fleeDir, npcGoal } from './ai';
 import { arrive, fx } from './game';
 import { bfs } from './pathfinding';
+import { seatDir, seatSpeed } from './room';
 // </auto-imports>
 /* ================= HAREKET: kareden kareye akıcı gidiş (serbest fizik yok) =================
    Oyuncunun verdiği yön ~0,9 sn saklanır ve ilk uygun kavşakta uygulanır. */
@@ -25,7 +26,8 @@ export function decide(e) {
       want = null;
     } else if (e.dir && isRoad(cx + e.dir[0], cy + e.dir[1])) d = e.dir;
     if (want && !fresh) want = null;
-  } else if (e.flee) d = fleeDir(e, cx, cy);
+  } else if (e.seat) d = seatDir(e, cx, cy);
+  else if (e.flee) d = fleeDir(e, cx, cy);
   else if (!e.chase && !e.home && Math.abs(e.x - G.player.x) + Math.abs(e.y - G.player.y) > 46) {
     const opts = DIRS.filter((v) => isRoad(cx + v[0], cy + v[1]));
     const fw = e.dir && opts.find((v) => v[0] === e.dir[0] && v[1] === e.dir[1]);
@@ -61,6 +63,7 @@ export function speedOf(e) {
   const w = DF().world * mods().speedMul; // kariyer: hava (yağmur, kar, sis) herkesi yavaşlatır
   const tt = tch(Math.round(e.x), Math.round(e.y)),
     rf = tt === 'A' || tt === 'K' || tt === 'T' ? 1.35 : tt === 'c' ? 1.12 : 1;
+  if (e.seat && !e.isPlayer) return seatSpeed(e);
   if (e.isPlayer) return 4.5 * w * rf * (G.nitro > 0 ? 1.65 : 1) * (G.proto ? 1 : throttle());
   if (e.chase) return (e.kind === 'police' ? 4.2 : 4.0) * w * rf * DF().chase;
   if (e.kind === 'tag' && (e.revealed > 0 || e.flee)) return 3.7 * w * rf;
@@ -86,7 +89,7 @@ export function move(e, dt) {
     const step = Math.min(d, left);
     if (e.isPlayer) {
       if (e.carry) e.carry.driven = (e.carry.driven || 0) + step;
-      if (G.freeFuel <= 0) G.fuel += step * 0.8 * mods().fuelMul; // eski araç çok yakar (kariyer)
+      if (G.freeFuel <= 0 && e.kind !== 'police') G.fuel += step * 0.8 * mods().fuelMul; // eski araç çok yakar (kariyer)
       if (G.fuel >= 10) {
         G.fuel -= 10;
         G.money -= 10;

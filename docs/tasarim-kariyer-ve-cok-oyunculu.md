@@ -208,6 +208,23 @@ Tag’ci:
   - GitHub Pages https olduğu için `ws://` adresine bağlanamaz. Şimdilik yerel ağda `npm run dev` + `npm run server` ile denenir; yayın için sunucunun wss (TLS) ile bir barındırmada (ör. Fly.io, Render) çalışması gerekir.
 - **Test:** `npm run test:mp`: sunucu + 4 oyuncu; görme, sorgu durumu, yardım, ekip dolu.
 
+## Uygulama durumu: oda (çok oyunculu altyapı, sunucusuz)
+
+Amaç: sunucuya geçmeden önce oyunu çok oyunculu oynanabilir hâle getirmek. Bir oda 30 kişilik bir şehir; oyuncu girerken rolünü seçer, boş yerleri botlar doldurur. Sunucu gelince aynı kod sunucuda koşacak, botların yerine gerçek oyuncular oturacak.
+
+- **Düzenler** (`data/ekonomi.json` → `oda.duzenler`): 15 taksici + 15 Tag’ci; 10 + 10 + 10 polis; 12 + 12 + 6 polis.
+- **Koltuk** (`src/sim/room.ts` → `Seat`): rol, araç, kasa, teslim ve yakalama sayısı, durum (sürüş, sorgu, kavga, hapis, bağlı), denetleyici (`human`, `bot`, `remote`).
+- **Komutlar:** yön, nitro, dur, çevirme. İnsanın girdisi, botun kararı ve ileride ağdan gelen hamle aynı kuyruktan (`issue`) geçer, her karede uygulanır. Sunucuya gönderilecek şey tam olarak bu komutlardır.
+- **Durmayan dünya:** sorgu ve kavga yalnız o oyuncunun aracını dondurur; şehir, saat ve botlar akmaya devam eder.
+- **Yakalanma maçı bitirmez:** nezaret (25 sn, ₺600) ya da otopark (30 sn, kasanın yarısı, en az ₺500), sonra şehre dönüş. Seni yakalayan polis ödül alır.
+- **Botlar arası temas:** taksici yolcu taşıyan Tag’i döver (Tag yolcusunu ve ₺150 kaybeder, taksici ₺60 prim alır ama 20 sn “kavgacı” kalır); polis Tag’i bağlar ya da ceza yazar, kavgacı taksiciyi gözaltına alır; radara nitroyla giren ceza yer.
+- **Polis rolü:** yolcu taşıyan Tag aracına değince sorgu (şüphe göstergesi, sonra bağla / ceza yaz / bırak; masumu bağlamak şikayet getirir), kavgacı taksiciye değince gözaltı ya da uyarı, yakındaki radardan pay, yola çevirme bariyeri (40 sn, 25 sn bekleme).
+- **Belirlenimcilik:** odanın kararları tohumlu üreteçle; Node testinde aynı tohumla iki oda birebir aynı çıkıyor.
+- **Ölçüm:** 30 koltuk + ~360 NPC araç, 150 sn oyun Node’da 1,3 sn (tek çekirdek).
+- **Denge:** botlar biraz yavaş ve teslimden sonra kısa mola verir; 150 sn’de bot ortalaması ₺3–4 bin, kusursuz oynayan bir oyuncu ₺6–7 bin.
+- **Sınırlar ve sıradaki adım:** NPC trafiği yalnız insan oyuncuya tepki verir (botlar NPC’lerle kısmen etkileşir); `room.ts` henüz yalnız telefonda koşuyor. Sıradaki adım odanın sunucuda koşması, `remote` koltukların ağdan komut alması ve telefona yalnız çevresinin gönderilmesi.
+- **Test:** `npm run test:oda` (Node), `tests/room.mjs` (tarayıcı, `npm test` içinde).
+
 ## 10. Yol haritası
 
 1. ~~Simülasyonu ekrandan ayır~~ (yapıldı; davranış eşitlik testiyle doğrulandı).

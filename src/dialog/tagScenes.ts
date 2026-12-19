@@ -14,6 +14,7 @@ import { inHome } from '../sim/game';
 import { LOOK } from '../sim/passengers';
 import type { Vars } from '../sim/types';
 import { juice } from '../ui/juice';
+import { creditChasers } from '../sim/room';
 // </auto-imports>
 /* ================= TAG’Cİ SAHNELERİ ================= */
 /* ---- Tag sürücüsü taksicilere yakalandı ---- */
@@ -106,6 +107,7 @@ export async function tagVsTaxi(n) {
     P.carry = null;
   }
   G.money -= loss;
+  creditChasers(chasers);
   await sayL(p ? O.summaryWithPax : O.summaryNoPax, fv);
   clearChases();
   G.invuln = 3;

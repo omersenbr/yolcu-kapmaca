@@ -8,11 +8,13 @@ import * as taxiScenes from '../dialog/taxiScenes';
 import { endGame } from './endscreen';
 import { rideEvent } from '../dialog/rideEvents';
 import { paxChat } from '../dialog/paxChat';
+import { policeArrest, policeStop } from '../dialog/policeScenes';
 import { juice } from './juice';
 import { track } from './meta';
 import { freeformOn } from '../dialog/voice';
 import { cinematic } from '../sim/game';
 import { radio, toast, updHud } from './hud';
+import { paintRoom } from './room';
 
 const SCENES = {
   pickupDialog: taxiScenes.pickupDialog,
@@ -26,6 +28,8 @@ const SCENES = {
   stingDialog: tagScenes.stingDialog,
   rideEvent,
   paxChat,
+  policeStop,
+  policeArrest,
 };
 
 export function initBindings() {
@@ -47,6 +51,7 @@ export function initBindings() {
     },
     frame() {
       if (!G) return;
+      paintRoom();
       const b = $('nitroBtn');
       b.disabled = G.nitroCD > 0;
       $('nitroLbl').textContent = G.nitroCD > 0 ? Math.ceil(G.nitroCD) + ' sn' : 'NİTRO';

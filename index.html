@@ -25,6 +25,9 @@
   <div class="adbtns" id="adbtns" hidden><button id="intelBtn" aria-label="Telsiz istihbaratı"><img alt="" src="/assets/ui/i_radio.webp"></button><button id="fuelBtn" aria-label="Benzin kartı"><img alt="" src="/assets/ui/i_fuel.webp"></button></div>
   <button class="nitroBtn" id="nitroBtn" hidden aria-label="Nitro"><img alt="" src="/assets/ui/i_bolt.webp"><span id="nitroLbl">NİTRO</span></button>
   <button class="driveBtn" id="driveBtn" hidden aria-label="Dur / Sür"><i></i><span id="driveLbl">DUR</span></button>
+  <button class="talkBtn ckBtn" id="ckBtn" hidden aria-label="Çevirme kur"><img alt="" src="/assets/ui/i_siren.webp"><span id="ckLbl">ÇEVİRME</span></button>
+  <button class="roombar" id="roomBar" hidden><b id="roomRank"></b><span id="roomLead"></span><em id="roomOut" hidden></em></button>
+  <div class="roomtable" id="roomTable" hidden><div class="card"><div class="shead"><b id="roomTblTitle"></b><button class="sx" id="roomTblX" aria-label="Kapat">✕</button></div><ol id="roomTbl"></ol></div></div>
   <button class="talkBtn" id="talkBtn" hidden aria-label="Yolcuyla konuş"><img alt="" src="/assets/ui/i_talk.webp"><span>KONUŞ</span></button>
   <div class="flash" id="flash"></div>
   <div class="taskcard" id="taskCard" hidden></div>
@@ -62,9 +65,10 @@
     <h1 class="hlogo">Yolcu<br>Kapmaca</h1>
     <p class="hsub">Bütün İstanbul, tek bir gün.</p>
     <div class="hplay">
-      <div class="diff mode" id="modeSel"><button data-m="hizli">Hızlı gün</button><button data-m="kariyer">Kariyer</button></div>
+      <div class="diff mode" id="modeSel"><button data-m="hizli">Hızlı gün</button><button data-m="kariyer">Kariyer</button><button data-m="oda" id="modeOda">Oda</button></div>
       <button class="role taxi" data-role="taxi"><img class="rcar" id="rcTaxi" alt=""><span class="rt"><b>Taksici ol</b><span>Kısa mesafeyi geçiştir, Tag’i yakala</span></span></button>
       <button class="role tag" data-role="tag"><img class="rcar" id="rcTag" alt=""><span class="rt"><b>Tag’ci ol</b><span>Taksicilere ve polise yakalanma</span></span></button>
+      <button class="role police" data-role="police" hidden><img class="rcar" id="rcPol" alt=""><span class="rt"><b>Polis ol</b><span id="rcPolTxt"></span></span></button>
       <div class="diff" id="diff"><button data-d="kolay">Kolay</button><button data-d="orta">Orta</button><button data-d="zor">Zor</button></div>
     </div>
     <nav class="hnav" aria-label="Menü">
@@ -88,9 +92,11 @@
         <label class="nm"><span id="mpUrlLbl">Sunucu adresi</span><input id="mpUrl" placeholder="ws://192.168.1.20:8787" autocomplete="off"></label><small id="mpNote"></small></div>
       <button class="btn" id="profOk">Kaydet</button></div>
     <div class="sheet" id="sh-career" hidden><div class="shead"><b id="careerTitle">Kariyer</b><button class="sx" aria-label="Kapat">✕</button></div><div id="careerBody"></div></div>
+    <div class="sheet" id="sh-room" hidden><div class="shead"><b id="roomTitle">Oda</b><button class="sx" aria-label="Kapat">✕</button></div><div id="roomBody" class="shop roomlobby"></div></div>
     <div class="sheet" id="sh-help" hidden><div class="shead"><b>Nasıl oynanır</b><button class="sx" aria-label="Kapat">✕</button></div>
       <p><b>Taksici:</b> Kısa mesafeyi bahaneyle geçiştir, yolu uzatıp taksimetreyi şişir ama şikayet yeme. Başka durakların bölgesinde durakçılara dikkat. Yolcu alan Tag’i yakala; kavgadan sonra polise yakalanırsan hapse düşersin.</p>
       <p><b>Tag’ci:</b> Taksicilerin önünde yolcu alma ya da indirme. Yolcuyu geç götürürsen şikayet eder. Sivil çevirmeler görünmez. Polis aracını bağlarsa her şey sıfırlanır.</p>
+      <p><b>Oda:</b> 30 kişilik şehir. Taksici, Tag’ci ya da polis ol; boş yerleri botlar doldurur. Polis yolcu taşıyan Tag’i çevirir, kavgacı taksiciyi gözaltına alır, Çevirme düğmesiyle (C) yola bariyer kurar. Odada yakalanınca oyun bitmez: cezanı öder, biraz bekler, şehre dönersin.</p>
       <p class="hint">Ekranda parmağını kaydırarak yön ver. Klavyede ok tuşları ya da WASD, sorularda 1–4. Benzin, köprü ve tünel geçişleri kasadan düşer. Oyun ve karakterler kurgusaldır.</p></div>
   </div>
   <div class="overlay" id="end" hidden>
