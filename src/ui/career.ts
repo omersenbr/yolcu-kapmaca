@@ -64,6 +64,7 @@ export function openCareer(role?: string) {
   tab = 'vardiya';
   render();
   openSheet('career');
+  $('sh-career').classList.toggle('th-tag', crole === 'tag');
 }
 
 /** günlük giriş ödülü (kariyer sayfası ya da mağaza açılınca) */

@@ -39,6 +39,7 @@ export function paintReviews() {
       <small>${esc(T(Y.ortalama, { n: list.length }))}</small></div><div class="rvdist">${dist.join('')}</div></div>
       <ul class="rvlist">${rows}</ul>`;
   }
+  $('sh-rev').classList.toggle('th-tag', tab === 'tag');
   $('revBody').innerHTML = `<div class="stabs">${tabs}</div>${body}<p class="rvnote">${esc(Y.hizliNot)}</p>`;
 }
 

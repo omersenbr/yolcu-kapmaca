@@ -5133,39 +5133,63 @@ body.rol-tag .nitroBtn:not(:disabled) {
   box-shadow: none;
 }
 /* kariyer sayfası Tag’ci açıldığında yeşil (src/ui/career.ts → crole) */
-.crole-tag .ctab[aria-pressed='true'],
-.crole-tag .btn:not(.alt):not(:disabled) {
-  background: var(--gloss), var(--c-grn);
-  color: #fff;
-}
 
-/* ================= OYUN PANELİ: alttan açılan sayfalar canlı renkli panel (kağıt zemin yerine) =================
-   Kartlar krem kalır, panelin üstünde parlar; zemine düşen yazılar beyaz, mürekkep gölgeli. Renk --panel-*. */
+/* ================= OYUN PANELİ: alttan açılan sayfalar rol renginde canlı panel (kağıt zemin yerine) =================
+   Taksici (varsayılan): sarı-kehribar panel, üstte dama şerit, sarı tonlarında düğmeler, beyaz kartlar.
+   Tag’ci (.sheet.th-tag): yeşil panel, beyaz kartlar, yeşil-beyaz düğmeler. Sınıfı menu.ts → openSheet (son oynanan rol),
+   kariyer sayfası career.ts → crole, yorumlar sayfası açık sekme verir. */
 .home .sheet {
-  --panel-a: #5aa7ff;
-  --panel-b: #2f6cf0;
-  --panel-c: #2140b8;
+  --panel-a: #ffd84a;
+  --panel-b: #ffb800;
+  --panel-c: #f39200;
+  --panel-tx: #3a2200;
+  --c-crm: linear-gradient(180deg, #ffffff 0%, #fffbea 55%, #fff1c2 100%);
   background:
-    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.07) 0 18px, rgba(255, 255, 255, 0) 18px 36px),
-    radial-gradient(130% 55% at 50% 0%, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 60%),
+    repeating-conic-gradient(#141414 0 25%, rgba(0, 0, 0, 0) 0 50%) 0 0 / 14px 14px repeat-x,
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0 18px, rgba(255, 255, 255, 0) 18px 36px),
+    radial-gradient(130% 55% at 50% 0%, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0) 60%),
     linear-gradient(180deg, var(--panel-a) 0%, var(--panel-b) 45%, var(--panel-c) 100%);
   box-shadow:
     inset 0 4px 0 rgba(255, 255, 255, 0.45),
     0 -8px 24px rgba(0, 0, 0, 0.45);
+  padding-top: 26px;
+}
+.home .sheet.th-tag {
+  --panel-a: #7fe07a;
+  --panel-b: #34b552;
+  --panel-c: #1b7f3a;
+  --panel-tx: #fff;
+  --c-crm: linear-gradient(180deg, #ffffff 0%, #f6fff2 55%, #dcf7d2 100%);
+  background:
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.09) 0 18px, rgba(255, 255, 255, 0) 18px 36px),
+    radial-gradient(130% 55% at 50% 0%, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0) 60%),
+    linear-gradient(180deg, var(--panel-a) 0%, var(--panel-b) 45%, var(--panel-c) 100%);
+  padding-top: 20px;
 }
 .home .sheet::before {
-  background: rgba(255, 255, 255, 0.55);
+  background: rgba(255, 255, 255, 0.7);
+  top: 18px;
 }
+.home .sheet.th-tag::before {
+  top: 8px;
+}
+/* zemine düşen yazılar: takside koyu kahve, Tag’de beyaz gölgeli */
 .home .sheet .shint,
 .home .sheet .wallet small,
 .home .sheet .spage > small,
 .home .sheet .rev > p,
 .home .sheet .cpanel > .cmeta,
 #nmWrap {
-  color: #fff;
+  color: var(--panel-tx);
   font-family: 'Grandstander', 'Archivo', sans-serif;
   font-weight: 700;
-  text-shadow: 0 1.5px 0 rgba(0, 0, 0, 0.45);
+}
+.home .sheet.th-tag .shint,
+.home .sheet.th-tag .wallet small,
+.home .sheet.th-tag .spage > small,
+.home .sheet.th-tag .rev > p,
+.home .sheet.th-tag .cpanel > .cmeta {
+  text-shadow: 0 1.5px 0 rgba(0, 0, 0, 0.4);
 }
 .home .sheet .spage > h4,
 .home .sheet .shop > h4,
@@ -5175,10 +5199,43 @@ body.rol-tag .nitroBtn:not(:disabled) {
   paint-order: stroke fill;
   text-shadow: var(--t3d);
 }
+/* takside düğme ve sekmeler sarının tonları: seçili/ana düğme limon-sarı, ikincil ve boş sekme beyaz */
+.home .sheet:not(.th-tag) .btn:not(.alt):not(:disabled),
+.home .sheet:not(.th-tag) .ctab[aria-pressed='true'],
+.home .sheet:not(.th-tag) .stabs button[aria-pressed='true'],
+.home .sheet:not(.th-tag) .shop .sbtn.buy:not(:disabled) {
+  background: var(--gloss), linear-gradient(180deg, #fffbb0 0%, #ffe94a 45%, #ffc800 100%);
+}
+.home .sheet:not(.th-tag) .shop .sbtn.buy:not(:disabled) {
+  color: #fff;
+  -webkit-text-stroke: 1.2px #141414;
+  paint-order: stroke fill;
+}
+/* Tag’de yeşil ve beyaz: ana düğme ve seçili sekme açık yeşil + beyaz yazı, ikincil ve boş sekme beyaz */
+.home .sheet.th-tag .btn:not(.alt):not(:disabled),
+.home .sheet.th-tag .ctab[aria-pressed='true'],
+.home .sheet.th-tag .stabs button[aria-pressed='true'],
+.home .sheet.th-tag .shop .sbtn.buy:not(:disabled) {
+  background: var(--gloss), linear-gradient(180deg, #dfffc4 0%, #7fe05a 45%, #3cae34 100%);
+  color: #fff;
+  -webkit-text-stroke: 1.2px #141414;
+  paint-order: stroke fill;
+  text-shadow: 0 2px 0 #141414;
+}
+.home .sheet .btn.alt,
+.home .sheet .ctab[aria-pressed='false'],
+.home .sheet .stabs button[aria-pressed='false'] {
+  background: var(--gloss-c), linear-gradient(180deg, #ffffff 0%, #fbfbf7 60%, #ecebe2 100%);
+}
 /* sayfa içi metinler web yazı tipi değil, oyunun balon yazı tipi */
 .home .sheet {
   font-family: 'Grandstander', 'Archivo', sans-serif;
 }
 .home .sheet .shop small {
   font-family: 'Grandstander', 'Archivo', sans-serif;
+}
+/* logonun arkasındaki dönen ışın ana ekranı yana taşırmasın (telefonda yana kayıyordu) */
+#start.home {
+  overflow: hidden;
+  overflow: clip;
 }

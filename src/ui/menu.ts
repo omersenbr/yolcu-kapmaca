@@ -54,7 +54,12 @@ export function toMenu() {
 }
 export let pendingRole = null;
 export function openSheet(k) {
-  document.querySelectorAll<HTMLElement>('#start .sheet').forEach((x) => (x.hidden = x.id !== 'sh-' + k));
+  // sayfa rengi son oynanan rolden (taksici sarı, Tag’ci yeşil); kariyer ve yorumlar kendi rolünü sonra verir
+  const tag = document.body.classList.contains('rol-tag');
+  document.querySelectorAll<HTMLElement>('#start .sheet').forEach((x) => {
+    x.hidden = x.id !== 'sh-' + k;
+    x.classList.toggle('th-tag', tag);
+  });
   if (k === 'lbs') renderLB($('lb'));
   if (k === 'shop') {
     claimDailyToast();
