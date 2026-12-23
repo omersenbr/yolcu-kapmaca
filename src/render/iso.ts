@@ -945,7 +945,7 @@ interface Key {
 /* ---- yolcunun neon hattı: figür ayrı tuvale çizilir, rengi neona boyanıp her yöne kaydırılarak
    arkasına basılır; böylece hat figürün kendi biçimini izler. Pahalı olduğu için sonuç yolcu başına
    önbelleğe alınır ve birkaç karede bir yenilenir (el sallama yine akıcı görünür). ---- */
-const NEON_STEP = 6, // kaç karede bir yenilenir
+const NEON_STEP = 6, // çizimi (sprite) olmayan figür kaç karede bir yenilenir
   NEON_DIRS = 8,
   NEON_MAX = 80; // önbellekteki en fazla yolcu
 let neonFrame = 0,
@@ -960,7 +960,12 @@ interface NeonEntry {
   W: number;
   H: number;
 }
+// anahtar: çizimli yolcuda görünüm (profil + sıra; aynı görünenler tek kaydı paylaşır), çizimsizde yolcunun kendisi
 const neonCache = new Map<any, NeonEntry>();
+function neonKey(p): string | null {
+  const f = p.look.prof && MANIFEST.passengers.map[p.look.prof];
+  return f && ready(img(f)) ? p.look.prof + '_' + (p.look.pidx || 0) + (p.look.tourist ? 't' : '') : null;
+}
 // yalnızca figür (etiketler neona girmez, ayrıca çizilir): kutu dar, kopyalama ucuz
 const neonBox = () => ({ w: S * 1.9, h: S * 1.95, up: S * 0.5 });
 const sized = (c: HTMLCanvasElement, W: number, H: number) => {
@@ -1010,14 +1015,19 @@ function neonEntry(p, t): NeonEntry {
   const { w, h } = neonBox(),
     W = Math.ceil(w * DPR),
     H = Math.ceil(h * DPR);
-  let e = neonCache.get(p);
-  if (e && e.s === S && neonFrame - e.f < NEON_STEP) return e;
+  const look = neonKey(p),
+    key = look || p;
+  let e = neonCache.get(key);
+  // çizimli figür sabittir: yalnızca ölçek değişince yeniden üretilir (yakınlaşma sürerken eskisi esnetilir)
+  if (e && e.s === S && (look || neonFrame - e.f < NEON_STEP)) return e;
+  if (e && look && neonFrame - e.f < 12 && Math.abs(S / e.s - 1) < 0.15) return e;
   if (!e) {
     if (neonCache.size >= NEON_MAX) neonCache.delete(neonCache.keys().next().value);
     e = { cv: document.createElement('canvas'), ghost: null, f: 0, s: 0, W, H };
-    neonCache.set(p, e);
+    neonCache.set(key, e);
   }
-  paxFigure(p, t, W, H);
+  // çizimli figür salınımsız kaydedilir, salınım basarken eklenir (blitNeon)
+  paxFigure(look ? { ...p, ph: -t * 3 } : p, t, W, H);
   const g = sized(e.cv, W, H);
   stamp(g, W, H);
   g.drawImage(figCv, 0, 0);
@@ -1029,15 +1039,18 @@ function neonEntry(p, t): NeonEntry {
   r.drawImage(figCv, 0, 0);
   r.globalCompositeOperation = 'source-over';
   // ilk çizimde yenileme anı yolcuya göre kaydırılır: hepsi aynı karede yenilenip takılma yapmasın
-  Object.assign(e, { f: e.s ? neonFrame : neonFrame - (neonSeq++ % NEON_STEP), s: S, W, H });
+  Object.assign(e, { f: e.s || look ? neonFrame : neonFrame - (neonSeq++ % NEON_STEP), s: S, W, H });
   return e;
 }
-function blitNeon(p, c: HTMLCanvasElement, W: number, H: number) {
-  const [X, Y] = proj(p.x, p.y, 0),
-    { w, h, up } = neonBox();
+function blitNeon(p, t: number, c: HTMLCanvasElement, W: number, H: number) {
+  const [X, Y0] = proj(p.x, p.y, 0),
+    { w, h, up } = neonBox(),
+    Y = Y0 + (neonKey(p) ? Math.sin(t * 3 + p.ph) * S * 0.03 : 0);
   screen();
   ctx.drawImage(c, 0, 0, W, H, X - w / 2, Y - h + up, w, h);
 }
+/** bu karede basılan turist etiketlerinin yerleri: yan yana turistlerde tek etiket yeter */
+let turistLab: number[][] = [];
 /** bekleyen yolcu: yerdeki halka, neon hatlı figür */
 function drawPaxNeon(p, t) {
   upright(p.x, p.y, 0, () => {
@@ -1046,18 +1059,35 @@ function drawPaxNeon(p, t) {
     paxOpts.part = 'all';
   });
   const e = neonEntry(p, t);
-  blitNeon(p, e.cv, e.W, e.H);
+  blitNeon(p, t, e.cv, e.W, e.H);
+  if (p.look.tourist) {
+    const [X, Y] = proj(p.x, p.y, 0);
+    if (turistLab.some(([a, b]) => Math.abs(a - X) < S * 1.9 && Math.abs(b - Y) < S * 0.45)) return;
+    turistLab.push([X, Y]);
+  }
   upright(p.x, p.y, 0, () => {
     paxOpts.part = 'labels';
     drawPax(p, t);
     paxOpts.part = 'all';
   });
 }
-/** bina arkasında kalan yolcu: yalnızca figürün neon hattı binanın üstüne */
+/** bina arkasında kalan yolcu: yerdeki neon halka (hangi sokakta durduğu) + figürün neon hattı */
 function drawPaxGhost(p, t) {
+  ground(0);
+  const pulse = 0.5 + 0.5 * Math.sin(t * 6);
+  ctx.beginPath();
+  ctx.arc(px(p.x), px(p.y), TS * (0.42 + 0.06 * pulse), 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(255,47,208,0.35)';
+  ctx.fill();
+  ctx.lineWidth = TS * 0.09;
+  ctx.strokeStyle = '#141414';
+  ctx.stroke();
+  ctx.lineWidth = TS * 0.05;
+  ctx.strokeStyle = NEON;
+  ctx.stroke();
   const e = neonEntry(p, t);
   ctx.globalAlpha = 0.75 + 0.25 * Math.sin(t * 6);
-  blitNeon(p, e.ghost, e.W, e.H);
+  blitNeon(p, t, e.ghost, e.W, e.H);
   ctx.globalAlpha = 1;
 }
 function drawSilhouette(k: Key, t: number) {
@@ -1114,9 +1144,20 @@ let navPrev: Int32Array | null = null,
   navSeen: Int32Array | null = null,
   navStamp = 0;
 export function routeTo(sx: number, sy: number, gx: number, gy: number): number[][] {
-  const key = sx + ',' + sy + '>' + gx + ',' + gy;
+  const goal = '>' + gx + ',' + gy,
+    key = sx + ',' + sy + goal;
   const hit = navCache.find((e) => e.key === key);
   if (hit) return hit.path;
+  // rotada ilerlerken yeniden arama yok: aynı hedefin yolundan geçilen kareler atılır
+  for (const e of navCache) {
+    if (!e.key.endsWith(goal)) continue;
+    for (let i = 1; i < Math.min(4, e.path.length); i++)
+      if (e.path[i][0] === sx && e.path[i][1] === sy) {
+        e.path = e.path.slice(i);
+        e.key = key;
+        return e.path;
+      }
+  }
   const n = COLS * ROWS;
   if (!navPrev || navPrev.length !== n) {
     navPrev = new Int32Array(n);
@@ -1252,6 +1293,7 @@ function drawDestBeam(dx: number, dy: number, left: number, t: number, col = NAV
 /* ---- kare ---- */
 export function renderIso(t: number, dt: number) {
   neonFrame++;
+  turistLab = [];
   screen();
   ctx.fillStyle = pal.water;
   ctx.fillRect(0, 0, VW, VH);

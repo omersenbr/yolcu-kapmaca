@@ -35,9 +35,12 @@ export function adBox() {
 }
 export function playAd(target) {
   return new Promise<void>((res) => {
-    const t0 = performance.now();
+    const t0 = performance.now(),
+      game = G;
     target.innerHTML = adBox();
     const tick = () => {
+      // reklam sürerken oyun bitti ya da değişti: sonuç yeni oyuna işlenmez
+      if (G !== game || !G || G.over) return;
       const left = 5 - Math.floor((performance.now() - t0) / 1000),
         n = $('adN');
       if (n) n.textContent = Math.max(0, left);
@@ -68,7 +71,7 @@ export async function rescue(kind, R, v, castBack) {
     ...castBack(),
     {
       svg: charImg(kind === 'lawyer' ? 'avukat' : 'patron', 'smile'),
-      name: kind === 'lawyer' ? 'Avukat' : v.torpil || 'Büyük abi',
+      name: kind === 'lawyer' ? DLG.sahne.ad.avukat : v.torpil || DLG.sahne.ad.patron,
     },
   ]);
   await sayL(R.intro, v);
@@ -77,7 +80,7 @@ export async function rescue(kind, R, v, castBack) {
     await sayL(R.success, v);
     return true;
   }
-  if (kind === 'lawyer') setCast([...castBack(), { svg: charImg('avukat', 'nervous'), name: 'Avukat' }]);
+  if (kind === 'lawyer') setCast([...castBack(), { svg: charImg('avukat', 'nervous'), name: DLG.sahne.ad.avukat }]);
   await sayL(R.fail, v);
   return false;
 }

@@ -3,6 +3,7 @@
    eğik kamera, binalar yükseltilmiş kutular, kamera aracın yönünü izler (araç hep ekranın yukarısına gider).
    Hareket oyundaki gibi kareden kareye (“Pac-Man” mantığı). Görseller sonra 2.5D çizimlerle değişecek;
    şimdilik her şey düz renkli, mürekkep konturlu kutulardan çizilir. */
+import '../styles/fonts.css';
 import mapUrl from '/data/harita.json?url';
 
 const $ = (id: string) => document.getElementById(id) as HTMLElement;

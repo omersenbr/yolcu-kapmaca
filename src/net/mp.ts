@@ -59,20 +59,30 @@ export function mpStart(ad: string) {
     toast(M().baglanamadi, true);
     return;
   }
-  ws.onopen = () => ws.send(JSON.stringify({ t: 'hello', ad, rol, ekip }));
+  ws.onopen = () => {
+    ws.send(JSON.stringify({ t: 'hello', ad, rol, ekip }));
+    sendIv = window.setInterval(sendState, 1000 / ECO.cokOyunculu.gonderimHz);
+    helpIv = window.setInterval(checkHelp, 500);
+  };
   ws.onerror = () => toast(M().baglanamadi, true);
   ws.onclose = () => {
     remotes.clear();
     clearInterval(sendIv);
     clearInterval(helpIv);
   };
-  ws.onmessage = (ev) => onMsg(JSON.parse(ev.data));
-  sendIv = window.setInterval(sendState, 1000 / ECO.cokOyunculu.gonderimHz);
-  helpIv = window.setInterval(checkHelp, 500);
+  ws.onmessage = (ev) => {
+    let m;
+    try {
+      m = JSON.parse(ev.data);
+    } catch (e) {
+      return; // bozuk mesaj atlanır
+    }
+    if (m) onMsg(m);
+  };
 }
 export function mpStop() {
   if (ws) {
-    ws.onclose = null;
+    ws.onopen = ws.onmessage = ws.onerror = ws.onclose = null;
     ws.close();
   }
   ws = null;

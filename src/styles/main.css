@@ -5551,3 +5551,58 @@ ol.roomtbl li.me {
 body.rol-police .hud {
   filter: hue-rotate(178deg) saturate(1.15) brightness(0.98);
 }
+
+/* ================= OKUNABİLİRLİK ================= */
+/* sorgu ve dövüşte sürüş düğmeleri panelin arkasından sarkmaz */
+body:has(#comic:not([hidden])) :is(.nitroBtn, .driveBtn, .talkBtn, .adbtns) {
+  visibility: hidden;
+}
+/* şüphe ve süre etiketleri: her zeminde okunan koyu hap */
+.meter span,
+.timer span {
+  flex: none;
+  min-width: 58px;
+  text-align: center;
+  padding: 2px 9px 1px;
+  border-radius: 999px;
+  background: #141414;
+  color: #fff;
+  font: 700 13px/1.35 'Grandstander', 'Archivo', sans-serif;
+}
+/* yazarken (telefon klavyesi açık) portreler küçülür, cevaplar görünür kalır */
+@media (orientation: portrait) {
+  .panel.yazi .cast {
+    min-height: 0;
+  }
+  .panel.yazi .cast :is(.pimg, svg.f) {
+    width: 54px;
+    height: 54px;
+  }
+}
+/* açık zeminli küçük düğmelerde beyaz yazının konturu kalın */
+.home .sheet .shop .sbtn.buy:not(:disabled),
+.home .sheet:not(.th-tag) .shop .sbtn.buy:not(:disabled) {
+  -webkit-text-stroke: 3px #141414;
+  text-shadow: 0 2px 0 #141414;
+}
+.home .sheet .shop .sbtn.buy s {
+  color: #141414;
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+  opacity: 0.85;
+}
+/* telsiz ve benzin düğmeleri ödüllü reklam: köşede oynat işareti */
+.adbtns button:not(.on)::after {
+  content: '';
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  width: 18px;
+  height: 18px;
+  border: 2px solid #141414;
+  border-radius: 50%;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M3.4 2 L8 5 L3.4 8 Z' fill='white'/%3E%3C/svg%3E") center / 100% 100%,
+    #e03131;
+  pointer-events: none;
+}

@@ -96,6 +96,11 @@ export function initHudPlus(toMenu: () => void) {
     pausedByMe = false;
     toMenu();
   });
+  // telefon başka uygulamaya geçince mola: oyuncu dönünce kaldığı yerden sürer
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) return;
+    if (G && !G.over && !G.paused && !G.busy && $('comic').hidden && $('pauseOv').hidden) openPause();
+  });
   // mini harita: dokununca tam şehir haritası açılır (işaret konur)
   initNavMap();
 }

@@ -380,7 +380,8 @@
     "hafifSupheArtisi": 0.3,
     "anlamadimSupheArtisi": 0.08,
     "kacamakSupheArtisi": 0.12,
-    "kacamakSiniri": 2
+    "kacamakSiniri": 2,
+    "hafifSiniri": 2
   },
   "sohbet": {
     "_not": "Yolcuyla sohbet: yıldıza toplam etki sınırı, ağır küfürde yolcu iner (ücret yok, şikayet).",
@@ -404,6 +405,8 @@
     "sure": 45,
     "can": 100,
     "rakipCan": 100,
+    "carpanSinir": [0.6, 1.8],
+    "_carpanNot": "eşya + yardım çarpanının sınırları: [rakibin en az, oyuncunun en çok]",
     "yuru": 2.4,
     "rakipYuru": 1.7,
     "atil": 0.6,
@@ -578,5 +581,16 @@
       "baglaSans": 0.4,
       "nitroMenzil": 4
     }
+  },
+  "sahne": {
+    "_not": "Sorgu ve kavga sahnelerindeki ceza ve primler (₺). Kariyerde yolcu ücreti çarpanıyla ölçeklenir (src/dialog/sahne.ts).",
+    "turistSikayeti": 600,
+    "reddetme": 400,
+    "yolUzatma": 600,
+    "durakDayagi": 150,
+    "yanlisDarp": 300,
+    "yakalama": 50,
+    "yakalamaYardimli": 80,
+    "bosDayak": 100
   }
 }

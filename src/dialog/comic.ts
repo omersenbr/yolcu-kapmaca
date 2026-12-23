@@ -91,6 +91,7 @@ export function openPanel(theme: string, caption: string, cast: CastMember[], hi
   ui.cap.textContent = caption;
   setCast(cast);
   ui.meter.hidden = true;
+  ui.meter.querySelector('span').textContent = DLG.sahne.suphe; // sahne kendi etiketini koyabilir
   ui.bubble.hidden = false;
   ui.answers.innerHTML = '';
   ui.comic.hidden = false;
@@ -137,8 +138,15 @@ export function buttons(list: Choice[], timed?: number, free?: FreeOpts): Promis
     if (timed) {
       ui.tbar.style.width = '100%';
       ui.tbar.style.background = '#111';
+      let gecen = 0,
+        son = t0;
       timerIv = setInterval(() => {
-        const k = (performance.now() - t0) / 1000 / timed;
+        const now = performance.now(),
+          d = now - son;
+        son = now;
+        // arka planda süre işlemez, yazarken yarı hızda işler
+        if (!document.hidden) gecen += (d > 1000 ? 100 : d) * (ui.panel.classList.contains('yazi') ? 0.5 : 1);
+        const k = gecen / 1000 / timed;
         ui.tbar.style.width = Math.max(0, 100 * (1 - k)) + '%';
         ui.tbar.style.background = k > 0.6 ? '#d62828' : '#111';
         if (k >= 1) finish({ timeout: true });
@@ -183,6 +191,15 @@ export function freeRow(onText: (text: string) => void, placeholder?: string) {
   ui.answers.appendChild(row);
   const inp = row.querySelector('input') as HTMLInputElement,
     hint = row.querySelector('small') as HTMLElement;
+  // telefon klavyesi açılınca panel sıkışır: portreler küçülür (main.css → .panel.yazi)
+  // düğmeye basınca odak kaybolur: panel hemen büyürse düğme parmağın altından kayar, o yüzden beklenir
+  inp.addEventListener('focus', () => ui.panel.classList.add('yazi'));
+  inp.addEventListener('blur', () =>
+    setTimeout(() => {
+      if (!(document.activeElement && document.activeElement.closest('.freeform input')))
+        ui.panel.classList.remove('yazi');
+    }, 400),
+  );
   const submit = (text: string) => {
     if (!text.trim()) return;
     inp.value = '';

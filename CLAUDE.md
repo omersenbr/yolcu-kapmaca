@@ -73,6 +73,8 @@ Vite + TypeScript + düz canvas. Kod `src/` altında modüllere bölündü; ayr�
 ## Bilinen notlar
 
 - Kapak (`assets/ui/cover.jpg`, 1080×1935; 2K kaynağı `kaynak/kapak.webp`) Nano Banana ile yeniden çizildi; Tag aracı çivit. Dikey ekranda görsel biraz yukarı kaydırılır ki olay düğmelerin üstünde kalsın.
+- Gemini incelemesi (Aralık 2026) sonrası: sahne bildirimleri `dialoglar.json` → `sahne`, ceza/prim tutarları `ekonomi.json` → `sahne` (`src/dialog/sahne.ts` → `ST`, `tutar`; kariyerde yolcu ücreti çarpanıyla ölçeklenir). Yazı tipleri yerelde (`assets/fonts`, `src/styles/fonts.css`). Bekleyen (`await`/`setTimeout`) sahne kodu, beklemeden sonra oyunun değişmediğini (`G === game`, `!G.over`) denetlemeli. Uygulama arka plana geçince çay molası açılır, sorgu süresi durur.
+- Kullanıcı kararı bekleyenler (aynı incelemeden): reklam sonrası son şansın garantili olması (şimdi avukat %65, torpil %70), ilk gün ₺200.000 bonusuna karşı mağaza fiyatları, Tag filosunun risk düşülünce taksiden az getirmesi, kademeli özellik açılışı, öğretme modunun gizlenmesi, “Tag” adının marka riski.
 - Higgsfield (Nano Banana) bu oturumdan kullanılabiliyor: referanslar GitHub’daki açık depodan `media_import_url` ile alınır, sonuçlar `d8j0ntlcm91z4.cloudfront.net`’ten indirilir (ortamın ağ iznine eklendi).
 - Gemini birden çok belirli karakter ve aracın bir arada olduğu sahnelerde tutarsız; sahneler için oyunun kendi “donmuş karesi” kullanılıyor. Gemini’ye sadece tek nesnelik işler ya da referans fotoğraflı, mantığı açıkça yazılmış olay görselleri verilmeli (kimin durdurduğu, kimin durdurulduğu, arabaların yönü).
 - Görsel promptları ve diyalog senaryoları claude.ai’deki iki belgede duruyor (linkler README’de).

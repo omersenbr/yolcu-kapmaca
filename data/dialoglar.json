@@ -1483,7 +1483,7 @@
    ],
    "loseSummary": [
     "Sen",
-    "Kavgayı kaybettin. Hem dayak yedin hem yolcu gitti. −₺150"
+    "Kavgayı kaybettin. Hem dayak yedin hem yolcu gitti. −₺{ceza}"
    ],
    "haydar": [
     "Durakçı",
@@ -1683,7 +1683,7 @@
     "{yolcu}",
     "Sadece normal ücreti veriyorum, ₺{normal}. Plakanı da polise bildiriyorum!"
    ],
-   "stamp": "ŞİKAYET: −₺600",
+   "stamp": "ŞİKAYET: −₺{ceza}",
    "police": [
     "Polis",
     "Yolu uzatmaktan şikayet var. Ceza kesildi."
@@ -6260,6 +6260,62 @@
      "uyar": "Uyardın, bıraktın."
     }
    }
+  }
+ },
+ "sahne": {
+  "_not": "Taksici ve Tag’ci sahnelerinin ortak etiketleri ve bildirimleri (src/dialog/taxiScenes.ts, tagScenes.ts).",
+  "suphe": "Şüphe",
+  "eminlik": "Tag olduğuna eminlik",
+  "sonuc": "Sonucu gör",
+  "relYok": "Tanıyorum.",
+  "ogun": [
+   "Kahvaltı",
+   "Öğle yemeği",
+   "Akşam yemeği"
+  ],
+  "ad": {
+   "sen": "Sen",
+   "yolcu": "Yolcu",
+   "durakci": "Durakçı",
+   "taksici": "Taksici",
+   "taksiciler": "Taksiciler",
+   "meslektas": "Meslektaş",
+   "supheli": "Şüpheli",
+   "avukat": "Avukat",
+   "patron": "Büyük abi"
+  },
+  "toast": {
+   "bindi": "{yolcu} bindi. {hedefDat} götür.",
+   "turistKabul": "Turist kabul etti: ₺{ücret}. Umarım kimse duymaz...",
+   "damga": "ŞİKAYET: −₺{ceza}",
+   "turistSikayet": "Turist şikayeti: −₺{ceza}",
+   "turistGitti": "Turist başka taksi aramaya gitti.",
+   "pazarlik": "Pazarlık tuttu! ₺{ücret}",
+   "saygi": "Durağa saygı gösterdin. Ne şikayet ne kavga.",
+   "sikayet": "Şikayet yedin. −₺{ceza}",
+   "durakGeliyor": "{durak} durakçıları yolunu kesmeye geliyor!",
+   "duragaBiraktin": "Yolcuyu durağa bıraktın.",
+   "gecit": "Durakçılar geçit verdi.",
+   "yolcunuAldi": "Durakçılar yolcunu aldı.",
+   "siyrildin": "Duraktan sıyrıldın!",
+   "normalUcret": "Normal ücret aldın. +₺{ücret}",
+   "taksimetreTuttu": "Taksimetre tuttu! +₺{ücret}",
+   "uzattin": "Yolu uzattığın için şikayet: −₺{ceza}",
+   "sanaGecti": "{yolcu} sana geçti!",
+   "polisGordu": "Polis kavgayı gördü! Kaç!",
+   "yanlisAdam": "Yanlış adamı dövdün! Darp şikayeti −₺{ceza}, polis geliyor!",
+   "dayanisma": "Meslektaş dayanışması! +₺{prim}",
+   "serbest": "Serbest bırakıldın!",
+   "turistUzun": "Taksimetre açık. Turistler yolu pek bilmez ama yine de dikkat...",
+   "durakGeliyorTurist": "{durak} durakçıları yolunu kesmeye geliyor! Turisti kaptın, çok kızgınlar!",
+   "kimseGormedi": "Gerçekten Tag’ciymiş. Kimse görmedi. +₺{prim}",
+   "onunuKesti": "Bir taksi önünü kesti.",
+   "kactin": "Kaçtın! Ama hâlâ peşindeler.",
+   "inandi": "Taksiciler inandı!",
+   "kurtuldun": "Taksicilerin elinden kurtuldun!",
+   "gizliBirakti": "Gizli taksici seni bıraktı. Yolcu ve ücret gitti.",
+   "gizliCagirdi": "Gizli taksici arkadaşlarını çağırdı! Kaç!",
+   "onunuKestiler": "{n} taksi önünü kesti."
   }
  }
 }

@@ -42,6 +42,21 @@ await page.waitForTimeout(500);
 await page.keyboard.press('1');
 await page.waitForTimeout(800);
 if (!(await page.$eval('#comic', (e) => e.hidden))) errors.push('olay kartı kapanmadı');
+// dövüş sürerken gün biterse dövüş bırakılmalı: tuşlar yutulmaz, sonuç gelmez
+const sizinti = await page.evaluate(async () => {
+  const y = window.__yk, bekle = (ms) => new Promise((r) => setTimeout(r, ms));
+  y.G.busy = y.G.paused = true;
+  y.openPanel('fight', '', []);
+  let bitti = false, duyuldu = false;
+  y.fight(1, [y.LOOK.taxi2], y.LOOK.taxi1, '', {}).then(() => (bitti = true));
+  await bekle(500);
+  y.end('time');
+  await bekle(1500);
+  addEventListener('keydown', () => (duyuldu = true), { once: true });
+  dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft' }));
+  return { bitti, duyuldu };
+});
+if (sizinti.bitti || !sizinti.duyuldu) errors.push('gün bitince dövüş sürüyor: ' + JSON.stringify(sizinti));
 console.log(errors.length ? 'HATALAR:\n' + errors.join('\n') : 'Konsol hatası yok');
 await browser.close();
 process.exit(errors.length ? 1 : 0);

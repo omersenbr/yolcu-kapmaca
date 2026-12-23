@@ -5,7 +5,7 @@
    Sayılar ECO.dovus, metinler DLG.dovus. Çizim: rig.ts. Oyunun rastgele üretecini kullanır (prototipte
    bu dövüş oynanmaz, eşitlik testi eski dövüşle koşar). */
 import { DLG, ECO, MANIFEST } from '../sim/content';
-import { DF, weapon } from '../sim/state';
+import { DF, G, weapon } from '../sim/state';
 import { T, clamp, esc, rnd } from '../sim/util';
 import { setBubble, stopTimer, ui } from '../dialog/comic';
 import { CHARS, CMOOD } from '../dialog/portraits';
@@ -121,8 +121,11 @@ export function sideFight(
     EW = opt.enemyWeapon,
     bonus = opt.bonus || 0,
     df = Math.sqrt(DF().fight);
-  const youDmg = df * (1 + bonus * 2) * (1 + (W.bonus || 0) * 3),
-    foeDmg = ((1 + (EW ? EW.malus * 4 : 0)) * (1 - Math.min(0.5, bonus))) / df;
+  // eşya ve yardım toplanır, üst üste binince dövüş bozulmasın diye sınırlanır (dovus.carpanSinir)
+  const [cMin, cMax] = C.carpanSinir;
+  const youDmg = df * Math.min(cMax, 1 + bonus * 2 + (W.bonus || 0) * 3),
+    foeDmg = Math.max(cMin, 1 + (EW ? EW.malus * 4 : 0) - Math.min(0.5, bonus)) / df;
+  const game = G;
   return new Promise<FightResult>((res) => {
     ui.panel.className = 'panel fight side';
     ui.meter.hidden = true;
@@ -738,8 +741,16 @@ export function sideFight(
     };
 
     let last = performance.now();
+    const cleanup = () => {
+      over = true;
+      removeEventListener('keydown', keyDown, true);
+      removeEventListener('keyup', keyUp, true);
+      removeEventListener('resize', size);
+    };
     const step = (t: number) => {
       if (over) return;
+      // dövüş sürerken gün bitti ya da menüye dönüldü: döngü ve tuşlar bırakılır, sahne sürmez
+      if (G !== game || (G && G.over)) return cleanup();
       if (import.meta.env.DEV) (window as any).__sf = { you, e: foe(), phase, cur, n: foes.length };
       let dt = Math.min(0.05, (t - last) / 1000);
       last = t;
@@ -1275,10 +1286,7 @@ export function sideFight(
 
     const finish = (win: boolean) => {
       if (over) return;
-      over = true;
-      removeEventListener('keydown', keyDown, true);
-      removeEventListener('keyup', keyUp, true);
-      removeEventListener('resize', size);
+      cleanup();
       ui.answers.innerHTML = '';
       const left = foes.reduce((s, f) => s + f.hp, 0) / (foes.length * C.rakipCan);
       const chv = clamp(you.hp / C.can / (you.hp / C.can + left + 0.001), 0, 1);
@@ -1286,7 +1294,13 @@ export function sideFight(
       ui.bubble.hidden = false;
       setBubble(X.baslik, T(win ? X.kazandin : X.kaybettin, { vurus: hits, savus: parries, kombo: best }));
       bus.juice(win ? 'kavgaKazandi' : 'kavgaKaybetti');
-      setTimeout(() => res({ win, hits, rate: hits / Math.max(1, el), ch: chv, parries, combo: best }), 900);
+      setTimeout(
+        () =>
+          G === game &&
+          !(G && G.over) &&
+          res({ win, hits, rate: hits / Math.max(1, el), ch: chv, parries, combo: best }),
+        900,
+      );
     };
     requestAnimationFrame((t) => {
       last = t;
