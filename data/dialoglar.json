@@ -4352,10 +4352,7 @@
   "modUst": "Üstten",
   "mod3d": "3D (Deneme)",
   "yok3d": "Bu cihazda 3D açılamadı, 2.5D ile devam.",
-  "egim": "Eğim",
-  "aci": "Açı",
-  "yakin": "Yakınlık",
-  "takip": "Kamera aracın yönünü izlesin (ekran döner; kaydırma araca göre: yukarı düz, sol/sağ dön)"
+  "yakin": "Yakınlık"
  },
  "juice": {
   "hatira": {"iyi": true, "metin": ["HATIRASI KALDI!", "KIRK YILLIK DOST!", "AİLEDEN SAYILIRSIN!"]},

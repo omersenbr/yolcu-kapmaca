@@ -414,7 +414,9 @@ export function paintRegion(m, c0, r0, c1, r1) {
   m.font = `700 ${Math.round(TS * 0.36)}px "Grandstander","Archivo",system-ui,sans-serif`;
   const bl = [];
   const SA = MAP.simge_alanlari || {};
-  for (const [n, fp] of Object.entries(SA)) bl.push([n, fp[0] + fp[2] / 2, fp[1] + fp[3] + 0.65]);
+  // ayakta çizilen yapının adı yere yazılmaz: önündeki evlerin altında yarım kalıyordu
+  for (const [n, fp] of Object.entries(SA))
+    if (!painterOpts.skipLm?.(n)) bl.push([n, fp[0] + fp[2] / 2, fp[1] + fp[3] + 0.65]);
   for (const [r, n] of MAP.kopruler) bl.push([n, 136, r + 3.2]);
   bl.push(['Galata Köprüsü', 118.6, 149.5]);
   for (const n of ['Kız Kulesi', 'İstanbul Havalimanı', 'Sabiha Gökçen'])

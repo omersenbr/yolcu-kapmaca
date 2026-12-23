@@ -34,13 +34,24 @@ import { drawSkids, drawSpeedLines, drawTurnArrow, izSayisi, nitroZoom, turnHint
 import { LED, drawAmbiyans, geceMi, isikNoktalari, ledAdim, martiYerleri } from './gece';
 import { BRIDGES, INSET, cableZ, routeTo } from './iso';
 import { drawCloud, drawFx, drawHomeStand, drawMarks, drawWaves, drawWeather, light } from './render';
-import { heading, isoCfg, lmState } from './isoView';
+import { isoCfg, lmState } from './isoView';
 import { DPR, TS, VH, VW, cam, ctx, playerScr, px, setCtx } from './view';
-import { Kume, type Parca, U, keskin, resimBirak } from './uc/malzeme';
+import { Kume, type Parca, U, dokusu, keskin, okunanSil, resimBirak } from './uc/malzeme';
 import { duba, kanat, kopru, marti, ok, radar, tunel, vapur, yssBacak } from './uc/modeller';
-import { dizinle } from './uc/hacim';
+import { BAK_S, dizinle } from './uc/hacim';
 import { type Insan, insanModel, insanResim } from './uc/insan';
-import { type Model, aracModel, aracVar, cesit, evModel, evPlan, simgeModel, simgePlan, simgeVar } from './uc/resim';
+import {
+  type Model,
+  aracModel,
+  aracVar,
+  cesit,
+  evModel,
+  evPlan,
+  hazirMi,
+  simgeModel,
+  simgePlan,
+  simgeVar,
+} from './uc/resim';
 import { modelVar, modelYukle } from './uc/glb';
 
 const C = () => ECO.uc;
@@ -55,7 +66,7 @@ let kurulu = false,
   uctx: CanvasRenderingContext2D,
   R: T.WebGLRenderer,
   sahne: T.Scene,
-  kam: T.PerspectiveCamera,
+  kam: T.OrthographicCamera,
   gunes: T.DirectionalLight,
   gok: T.HemisphereLight;
 /** panel arka planı ve sayfa çevirme bu iki katmanı yakalar */
@@ -64,9 +75,10 @@ let bozuk = false;
 export const calisiyor = () => kurulu && !bozuk;
 
 /* ---- kamera durumu ---- */
-let ang = (isoCfg.aci * Math.PI) / 180,
-  egim = 0.7,
-  S = 40,
+/** sabit kamera: çizimlerin açısı */
+const ang = (isoCfg.aci * Math.PI) / 180,
+  egim = Math.asin(BAK_S);
+let S = 40,
   CX = 0,
   CZ = 0,
   olcek = 0, // WebGL piksel oranı (yavaş telefonda kendiliğinden düşer)
@@ -88,8 +100,7 @@ function proj(x: number, y: number, z: number): [number, number] {
   return [((v3.x + 1) / 2) * VW, ((1 - v3.y) / 2) * VH];
 }
 function olcekAt(x: number, y: number, z: number) {
-  v3.set(x, z, y).applyMatrix4(kam.matrixWorldInverse);
-  return VH / (2 * Math.tan((kam.fov * Math.PI) / 360) * Math.max(1, -v3.z));
+  return S;
 }
 const inView = (x: number, y: number) => {
   const [a, b] = proj(x, y, 0.3);
@@ -138,35 +149,77 @@ let eksik = false; // görseli beklenen model var
 const buyukBekle = new Map<string, HTMLImageElement[]>();
 function buyukleriTak() {
   for (const [ad, b] of buyukBekle) {
-    if (!b.every((im) => im.complete)) continue;
+    if (!butce()) return;
+    if (!b.every(hazirMi)) continue;
     buyukBekle.delete(ad);
     const k = kumeler.get(ad),
       p = modelKur(ad);
     if (!k || !p) continue;
     for (const q of p) q.geo = dizinle(q.geo);
     const eski = parcalar.get(ad) as Model | undefined;
-    if (eski?.kucuk) resimBirak(eski.kucuk);
     parcalar.set(ad, p);
+    dokuSirala(p);
     k.dolu.degistir(p);
     k.saydam.degistir(p);
     k.golge.degistir(golgeP(p));
     eksik = true; // yerleşim yeniden dizilsin
+    // küçük sayfayı bekleyen başka model kalmadıysa ekran kartından silinir
+    const kucuk = eski?.kucuk;
+    if (kucuk && ![...buyukBekle.keys()].some((q) => (parcalar.get(q) as Model)?.kucuk === kucuk)) resimBirak(kucuk);
   }
+}
+/* ---- kare bütçesi: model kurma ve doku yükleme karelere yayılır, yeni semte girince oyun takılmaz ---- */
+let kareBas = 0;
+const BUTCE = 7; // ms
+const butce = () => performance.now() - kareBas < BUTCE;
+/** yüklenecek dokular: karede en çok bir tane */
+const dokuSira: T.Texture[] = [];
+function dokuSirala(p: Parca[]) {
+  for (const q of p) {
+    const tx = dokusu(q.mal);
+    if (tx && tx.source.data && !dokuSira.includes(tx)) dokuSira.push(tx);
+  }
+}
+let isinma: string[] | null = null;
+/** araçlar ve evler oyunun başında, simge yapılar yaklaşırken, boş kalan sürede hazırlanır */
+function isit() {
+  if (!isinma) {
+    isinma = [];
+    for (const ad of Object.keys(MANIFEST.cars_iso.araclar))
+      for (const g of ['od', 'oy', 'ad', 'ay']) isinma.push(`arac:${ad}:${g}`);
+    for (const tur of ['kiremit', 'apartman', 'agac', 'mahalle', 'bahce', 'blok', 'yali', 'sokak'])
+      for (let i = 0; i < cesit(tur); i++) isinma.push(`${tur}:${i}`);
+  }
+  if (kareNo % 30 === 0)
+    for (const q of simgeler()) {
+      const ad = 'simge:' + q.ad;
+      if (!kumeler.has(ad) && Math.abs(q.x - CX) < 34 && Math.abs(q.z - CZ) < 34) isinma.unshift(ad);
+    }
+  let n = isinma.length;
+  while (n-- > 0 && performance.now() - kareBas < BUTCE / 2) {
+    const ad = isinma.shift()!,
+      k = kumeOf(ad);
+    if (k.bos) isinma.push(ad); // görseli iniyor
+    if (!isinma.length) okunanSil();
+  }
+  const tx = dokuSira.shift();
+  if (tx) R.initTexture(tx);
 }
 function kumeOf(ad: string) {
   let k = kumeler.get(ad);
-  if (!k || k.bos) {
-    let p = parcalar.get(ad) || modelKur(ad);
+  if (!k || (k.bos && butce())) {
+    const p = parcalar.get(ad) || (butce() ? modelKur(ad) : null);
     if (p) {
       for (const q of p) q.geo = dizinle(q.geo);
       parcalar.set(ad, p);
+      dokuSirala(p);
       const b = (p as Model).bekle;
       if (b) buyukBekle.set(ad, b);
     } else eksik = true;
     if (!k) {
       k = {
         dolu: new Kume(sahne, p || []),
-        saydam: new Kume(sahne, p || [], true),
+        saydam: new Kume(sahne, p || [], true, ad.startsWith('arac') ? 0 : 8),
         golge: new Kume(sahne, golgeP(p), false, 1),
         bos: !p,
       };
@@ -367,7 +420,7 @@ function zeminCiz(tint: T.Color) {
   }
   for (const [k, z] of zemin) {
     z.m.visible = z.son === kareNo;
-    if (kareNo - z.son > 240 || (zemin.size > 44 && kareNo - z.son > 20)) {
+    if (kareNo - z.son > 240 || (zemin.size > 24 && kareNo - z.son > 20)) {
       parcaSil(z.m);
       zemin.delete(k);
     } else (z.m.material as T.MeshBasicMaterial).color.copy(tint);
@@ -523,14 +576,10 @@ let yerlesimSig = '',
   gorunenYapi: Yapi[] = [];
 function yapilariCiz(dt: number, t: number) {
   if (buyukBekle.size) buyukleriTak();
-  const sig = gorunenler.join() + '|' + isoCfg.aci;
+  const sig = gorunenler.join();
   let kur = eksik; // görseli beklenen model varsa yeniden dene
   eksik = false;
   if (sig !== yerlesimSig) {
-    if (yerlesimSig.split('|')[1] !== String(isoCfg.aci)) {
-      parcaYapi.clear();
-      simgeYapi = null;
-    }
     yerlesimSig = sig;
     kur = true;
     gorunenYapi = gorunenler.flatMap(yapilar);
@@ -1125,7 +1174,7 @@ export function kur(): HTMLCanvasElement {
   uctx = ust.getContext('2d')!;
   sahne = new T.Scene();
   sahne.background = new T.Color(pal.water);
-  kam = new T.PerspectiveCamera(C().fov, 1, 4, 130);
+  kam = new T.OrthographicCamera(-1, 1, 1, -1, 1, 120);
   gunes = new T.DirectionalLight('#fff3dc', 1);
   gok = new T.HemisphereLight('#fff6e4', '#93a0c8', 1);
   sahne.add(gunes, gunes.target, gok);
@@ -1206,6 +1255,7 @@ let sureJs = 0,
 export function renderThree(t: number, dt: number) {
   const bas = performance.now();
   kareNo++;
+  kareBas = bas;
   const sabit = +(localStorage.getItem('yk-3d-olcek') || 0); // testler ve ekran görüntüleri için
   if (!olcek) olcek = Math.min(window.devicePixelRatio || 1, C().enCokOlcek);
   if (sabit) olcek = sabit;
@@ -1217,21 +1267,13 @@ export function renderThree(t: number, dt: number) {
     R.setSize(VW, VH, false);
     ust.width = Math.round(VW * DPR);
     ust.height = Math.round(VH * DPR);
-    kam.aspect = VW / VH;
     // araç ekranın biraz altında dursun: önü daha çok görünsün
     kam.setViewOffset(VW, VH, 0, -VH * 0.1, VW, VH);
   }
-  // kamera: 2.5D ile aynı izleme, yaklaşma ve dönüş
-  const k = Math.min(1, dt * 7),
-    head = G && isoCfg.takip ? heading() : 0,
-    want = head + (isoCfg.aci * Math.PI) / 180;
-  ang +=
-    (((((want - ang + Math.PI * 3) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) - Math.PI) * Math.min(1, dt * 1.8);
+  // kamera: 2.5D ile aynı izleme, yaklaşma ve açı
+  const k = Math.min(1, dt * 7);
   let tg = { x: COLS * TS * 0.55, y: ROWS * TS * 0.7 };
-  if (G)
-    tg = G.focus
-      ? { x: px(G.focus.x), y: px(G.focus.y) }
-      : { x: px(G.player.x) + Math.sin(head) * TS * 1.2, y: px(G.player.y) - Math.cos(head) * TS * 1.2 };
+  if (G) tg = G.focus ? { x: px(G.focus.x), y: px(G.focus.y) } : { x: px(G.player.x), y: px(G.player.y) - TS * 1.2 };
   cam.z += ((G ? G.zoomT : 1) * nitroZoom() - cam.z) * k;
   cam.x += (tg.x - cam.x) * k;
   cam.y += (tg.y - cam.y) * k;
@@ -1239,15 +1281,17 @@ export function renderThree(t: number, dt: number) {
   CZ = cam.y / TS - 0.5;
   setViewAngle(ang);
   S = TS * isoCfg.yakin * (1 + (cam.z - 1) * 0.5);
-  egim = Math.asin(isoCfg.egim) + (C().egimEk * Math.PI) / 180;
-  egim = Math.min(1.45, egim);
-  kam.fov = C().fov;
-  const D = VH / (2 * S * Math.tan((kam.fov * Math.PI) / 360));
+  // paralel izdüşüm, tam çizim açısı: çizim ekranın her yerinde gövdesine piksel piksel oturur
+  const D = 60;
+  kam.right = VW / 2 / S;
+  kam.left = -kam.right;
+  kam.top = VH / 2 / S;
+  kam.bottom = -kam.top;
   kamYon.x = -Math.sin(ang);
   kamYon.z = Math.cos(ang);
   kam.position.set(CX + kamYon.x * D * Math.cos(egim), D * Math.sin(egim), CZ + kamYon.z * D * Math.cos(egim));
-  kam.near = Math.max(1, D * 0.25);
-  kam.far = D * 3.2;
+  kam.near = 1;
+  kam.far = D * 2;
   kam.lookAt(CX, 0, CZ);
   kam.updateProjectionMatrix();
   kam.updateMatrixWorld();
@@ -1270,7 +1314,6 @@ export function renderThree(t: number, dt: number) {
   }
   (sahne.background as T.Color).copy(suC.set(pal.water)).multiply(tintC);
   U.isik.value.copy(tintC);
-  U.don.value = (isoCfg.aci * Math.PI) / 180 - ang; // kartlar kameraya döner
   U.gece.value = L.night;
   U.zaman.value = t % 1000;
   farMal.opacity = 0.42 * L.night;
@@ -1284,6 +1327,7 @@ export function renderThree(t: number, dt: number) {
   for (const [ad, q] of kumeler) if (ad.startsWith('arac')) q.saydam.bitir();
   for (const ad of OYNAK) kumeOf(ad).dolu.bitir();
   for (const q of [golgeOynak, farlar, halkalar, haleler, turistHalka]) q.bitir();
+  isit();
   const cizimBas = performance.now();
   R.render(sahne, kam);
   const cizimSon = performance.now();

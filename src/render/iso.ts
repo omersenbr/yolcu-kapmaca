@@ -43,7 +43,7 @@ import {
   light,
 } from './render';
 import { DPR, TS, VH, VW, cam, ctx, playerScr, px, rr, setCtx } from './view';
-import { heading, isoCfg, lmState } from './isoView';
+import { isoCfg, lmState } from './isoView';
 import { LED, binaYanar, camRengi, camlar, drawAmbiyans, drawFarlar, geceMi, isikNoktalari, ledAdim } from './gece';
 import { drawAracAlti, drawDuman, drawJams, drawTarama, gizliAlfa } from './yolfx';
 import { drawBrakeLights, drawSkids, drawSpeedLines, drawTurnArrow, nitroZoom } from './surusfx';
@@ -51,8 +51,8 @@ import { MARK, MARK_INK, nav, setViewAngle } from '../ui/navmap';
 
 const INK = '#141414';
 /** kamera açısı (radyan) ve o karedeki ölçek */
-let ang = isoCfg.aci * (Math.PI / 180),
-  S = 40,
+const ang = isoCfg.aci * (Math.PI / 180);
+let S = 40,
   K = 0.66,
   HZ = 0.75,
   CX = 0,
@@ -214,17 +214,15 @@ function shade(hex: string, f: number) {
   return `rgb(${ch(n >> 16)},${ch((n >> 8) & 255)},${ch(n & 255)})`;
 }
 /** bina hücresi: görünen dış duvarlar (pencere şeritleriyle) + çatı görseli */
-/** 2.5D çizimler yalnızca sabit kamerada ve çizildikleri açıda (45°) kullanılır */
-const spriteMode = () => !isoCfg.takip && Math.abs(isoCfg.aci - 45) <= 4;
 const isoSheet = (cat: string) => {
   const SI = MANIFEST.sprites_iso && MANIFEST.sprites_iso[cat];
   return SI && ready(img(SI.file)) ? SI : null;
 };
 /** bu hücre bu karede çizilmeli mi: blok çizimi varsa bütün, yoksa parçalar */
 function cellActive(b: Cell) {
-  if (b.flat) return spriteMode() && !!isoSheet(b.cat);
+  if (b.flat) return !!isoSheet(b.cat);
   if (!b.whole && !b.part) return true;
-  const whole = spriteMode() && !!isoSheet(b.cat);
+  const whole = !!isoSheet(b.cat);
   return b.whole ? whole : !whole;
 }
 /* ---- yolu görünür tutmak: binalar basık, kapatan binalar saydam, arkada kalanlar siluetle ---- */
@@ -284,7 +282,6 @@ interface CellPlan {
   k: number;
 }
 function cellPlan(b: Cell): CellPlan | null {
-  if (!spriteMode()) return null;
   const SI = isoSheet(b.cat);
   if (!SI) return null;
   // tür sayfası birden çok sayfadan oluşabilir (mahalle: tek ve iki katlı); yere göre karıştırılır
@@ -455,7 +452,7 @@ function drawCell(b: Cell, night: number, plan = cellPlan(b)) {
   }
 }
 function drawTree(tr: Tree) {
-  const TI = spriteMode() && isoSheet('agac');
+  const TI = isoSheet('agac');
   if (TI) {
     const ix = tr.i % TI.count,
       k = (tr.s * S * 1.15) / Math.max(...TI.w),
@@ -504,7 +501,6 @@ function drawTree(tr: Tree) {
 /* ---- araçlar: 2.5D çizim (sabit kamera) ---- */
 /** aracın 2.5D çizimi varsa onu çizer; yoksa (ya da kamera dönüyorsa) false döner ve katmanlı çizime düşülür */
 function drawCarSprite(e, t: number): boolean {
-  if (isoCfg.takip) return false; // dönen kamerada tek açılı çizim uymaz
   const CI = MANIFEST.cars_iso,
     A = CI && CI.araclar[e.spr];
   if (!A) return false;
@@ -1363,20 +1359,10 @@ export function renderIso(t: number, dt: number) {
   screen();
   ctx.fillStyle = pal.water;
   ctx.fillRect(0, 0, VW, VH);
-  // kamera: aracın biraz önüne bakar, yönünü yumuşakça izler; sorgu sahnesinde olaya yaklaşır
-  const k = Math.min(1, dt * 7),
-    yaw = (isoCfg.aci * Math.PI) / 180,
-    head = G && isoCfg.takip ? heading() : 0;
-  {
-    const want = head + yaw,
-      diff = ((want - ang + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
-    ang += diff * Math.min(1, dt * 1.8); // yavaş dönüş: ani savrulma olmasın
-  }
+  // kamera: aracın biraz ötesine bakar, yönü sabittir; sorgu sahnesinde olaya yaklaşır
+  const k = Math.min(1, dt * 7);
   let tg = { x: COLS * TS * 0.55, y: ROWS * TS * 0.7 };
-  if (G)
-    tg = G.focus
-      ? { x: px(G.focus.x), y: px(G.focus.y) }
-      : { x: px(G.player.x) + Math.sin(head) * TS * 1.2, y: px(G.player.y) - Math.cos(head) * TS * 1.2 };
+  if (G) tg = G.focus ? { x: px(G.focus.x), y: px(G.focus.y) } : { x: px(G.player.x), y: px(G.player.y) - TS * 1.2 };
   {
     const hedef = (G ? G.zoomT : 1) * nitroZoom();
     cam.z += (hedef - cam.z) * k;
@@ -1386,11 +1372,10 @@ export function renderIso(t: number, dt: number) {
   cam.y += (tg.y - cam.y) * k;
   {
     // ayakta çizilen simge yapılar zemine basılmasın; görseller yüklendikçe harita parçaları yeniden çizilir
-    const sig = spriteMode()
-      ? landmarks().filter((m) => lmReady(m.name)).length +
-        100 * BRIDGES.filter((b) => bridgeReady(b.name)).length +
-        FLAT.reduce((a, c, k) => a + (isoSheet(c) ? 10000 << k : 0), 0)
-      : -1;
+    const sig =
+      landmarks().filter((m) => lmReady(m.name)).length +
+      100 * BRIDGES.filter((b) => bridgeReady(b.name)).length +
+      FLAT.reduce((a, c, k) => a + (isoSheet(c) ? 10000 << k : 0), 0);
     if (sig !== lmState.sig) {
       lmState.sig = sig;
       painterOpts.skipCat = sig >= 0 ? (c: string) => FLAT.includes(c) && !!isoSheet(c) : null;
@@ -1455,7 +1440,7 @@ export function renderIso(t: number, dt: number) {
     for (const m of landmarks()) drawLmPlate(m);
   }
   const L = light();
-  const gece = geceMi(L.night) && spriteMode(),
+  const gece = geceMi(L.night),
     isikli: Isikli[] = [],
     onde: Box[] = [];
   // sıralı nesneler: [derinlik, çizim]
@@ -1472,7 +1457,7 @@ export function renderIso(t: number, dt: number) {
     const [sx, sy] = proj(x, y, z);
     keys.push({ x, y, d: depth(x, y), sx, sy, col, car, pax, fade });
   };
-  if (G && spriteMode()) {
+  if (G) {
     const P = G.player,
       d = P.dir || [0, -1];
     // oyuncu: önündeki bina saydamlaşır; ayrıca sarı siluet çizilmez (sürekli yanıp gereksiz duruyordu)

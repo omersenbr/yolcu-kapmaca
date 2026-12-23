@@ -185,32 +185,23 @@ export function initMenu() {
   $('sfxLbl').textContent = TU.ayarEfekt;
   $('sfxOn').checked = !muted;
   $('sfxOn').addEventListener('change', () => setMuted(!$('sfxOn').checked));
-  // görünüm: 2.5D / üstten, eğim, açı, yakınlık, kamera takibi (değişiklik anında arkadaki haritada görünür)
+  // görünüm: 2.5D / üstten / 3D ve yakınlık (değişiklik anında arkadaki haritada görünür)
   const GV = DLG.gorunum;
   $('viewTitle').textContent = GV.baslik;
   $('viewM25').textContent = GV.mod25;
   $('viewMUst').textContent = GV.modUst;
-  $('viewTiltLbl').textContent = GV.egim;
-  $('viewYawLbl').textContent = GV.aci;
   $('viewZoomLbl').textContent = GV.yakin;
-  $('viewFollowLbl').textContent = GV.takip;
   $('viewM3d').textContent = GV.mod3d;
   $('viewMode').value = isoCfg.mod;
-  $('viewTilt').value = Math.round(isoCfg.egim * 100);
-  $('viewYaw').value = isoCfg.aci;
   $('viewZoom').value = Math.round(isoCfg.yakin * 100);
-  $('viewFollow').checked = isoCfg.takip;
   const viewSync = () => {
     setIso({
       mod: $('viewMode').value,
-      egim: +$('viewTilt').value / 100,
-      aci: +$('viewYaw').value,
       yakin: +$('viewZoom').value / 100,
-      takip: $('viewFollow').checked,
     });
     $('viewIso').hidden = !isoCfg.on;
   };
-  for (const id of ['viewMode', 'viewTilt', 'viewYaw', 'viewZoom', 'viewFollow']) {
+  for (const id of ['viewMode', 'viewZoom']) {
     $(id).addEventListener('input', viewSync);
     $(id).addEventListener('change', viewSync);
   }
