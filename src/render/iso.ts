@@ -825,8 +825,8 @@ function drawLandmark({ file, W, H, yf, m1, m2 }: LmPlan) {
 /** köprüler: tabliye yolun karelerinin tam üstüne çizilir (araçlar yoldan doğrudan tabliyeye geçer);
  *  kuleler ve halatlar mürekkep çizgisiyle kodda çizilir, aralar boştur.
  *  tip: asma (iki kule, sarkık ana halat), yss (yüksek kuleler, eğik askılar + halat), duz (alçak, fenerli) */
-type BridgeDef = { name: string; a: number[]; b: number[]; tip: 'asma' | 'yss' | 'duz'; kule: number };
-const BRIDGES: BridgeDef[] = [
+export type BridgeDef = { name: string; a: number[]; b: number[]; tip: 'asma' | 'yss' | 'duz'; kule: number };
+export const BRIDGES: BridgeDef[] = [
   { name: 'Yavuz Sultan Selim Köprüsü', a: [130.5, 40], b: [140.5, 40], tip: 'yss', kule: 6.5 },
   { name: 'FSM Köprüsü', a: [130.5, 76], b: [140.5, 76], tip: 'asma', kule: 4.2 },
   { name: '15 Temmuz Şehitler Köprüsü', a: [130.5, 116], b: [140.5, 116], tip: 'asma', kule: 4.6 },
@@ -867,7 +867,7 @@ function poly(pts: [number, number][], fill: string) {
   ctx.stroke();
 }
 /** ana halatın yüksekliği (t: tabliye boyunca konum) */
-function cableZ(br: BridgeDef, len: number, t: number) {
+export function cableZ(br: BridgeDef, len: number, t: number) {
   const t1 = len * 0.2,
     t2 = len * 0.8,
     H = br.kule - 0.15;

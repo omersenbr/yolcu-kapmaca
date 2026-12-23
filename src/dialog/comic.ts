@@ -3,7 +3,7 @@ import { $ } from '../core/dom';
 import { G, oturum } from '../sim/state';
 import { reduce } from '../core/dom';
 import { esc } from '../sim/util';
-import { cv } from '../render/view';
+import { yuzey } from '../render/view';
 import { updHud } from '../ui/hud';
 import { pageTurn } from '../ui/pageflip';
 import type { Choice } from '../sim/types';
@@ -48,8 +48,10 @@ function setSceneBg(url: string | null) {
 export function panelScene(): boolean {
   const token = ++sceneToken;
   try {
-    const W = cv.width,
-      H = cv.height,
+    // katmanların piksel oranı farklı olabilir (3D): her biri kendi boyundan kırpılır
+    const g0 = yuzey.katmanlar[0],
+      W = g0.clientWidth,
+      H = g0.clientHeight,
       ch = Math.min(H, W * 1.25),
       cw = ch * 0.8,
       sx = (W - cw) / 2,
@@ -58,7 +60,10 @@ export function panelScene(): boolean {
     c.width = 480;
     c.height = 600;
     const g = c.getContext('2d');
-    g.drawImage(cv, sx, sy, cw, ch, 0, 0, 480, 600);
+    for (const k of yuzey.katmanlar) {
+      const o = k.width / W;
+      g.drawImage(k, sx * o, sy * o, cw * o, ch * o, 0, 0, 480, 600);
+    }
     c.toBlob(
       (b) => {
         if (!b || token !== sceneToken) return;

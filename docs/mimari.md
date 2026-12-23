@@ -71,3 +71,11 @@ Bu sürelerin çoğu piksel boyama (raster); GPU’lu telefonda çok daha ucuzdu
 - **GitHub Pages:** `.github/workflows/pages.yml`, `main`’e her gönderimde derleyip yayınlar. Bir kez Settings → Pages → Source: “GitHub Actions” seçilmeli. Adres: `https://<kullanıcı>.github.io/yolcu-kapmaca/`. Derleme göreli yollarla (`base: './'`) yapıldığı için alt dizinde çalışır.
 
 Eşitlik notu: performans değişikliklerinden sonra oyun durumu prototiple her karede hâlâ birebir aynı. Görüntüde ekranın ~%0,2’si kadar, gözle görülmeyen fark kalıyor: araç kenarlarında atlas örneklemesi ve 8 karelik parça birleşim çizgilerinde ≤8/255 yoğunluk farkı.
+
+## 3D görünüm (deneme)
+
+`main.ts` → `ucHazir()` görünüm `3d` ise `src/render/three.ts`’i indirir, tuvalleri değiştirir ve `renderThree(t, dt)` çağırır. Kare sırası: kamera → zemin parçaları (kare başına ~6 ms sınırıyla dokuya çevrilir, ana bellekteki tuval bırakılır) → yapılar (görünen parçalar ya da saydamlaşan bina değişince kümeler yeniden dizilir) → araçlar, gölgeler, farlar → yolcular (`THREE.Sprite`, bina arkasında pembe siluet) → rota şeridi → yer çıkartması (kilit trafik, dalga, dönüş oku gibi yere yapışan 2D çizimler tek dokuda) → WebGL çizimi → üst tuval (yazılar, balonlar, hava).
+
+Dünya ölçüsü: 1 kare = 1 birim, X = sütun, Z = satır, kare ortası tam sayı. Örtme: önemli noktadan (oyuncu, varış, yakın yolcu, yolun başı) kameraya giden doğru binanın kutusunu keserse bina 0,3 opaklığa iner (noktalı eleme, sıralama gerektirmez). `window.__yk.uc()` çizim çağrısı, üçgen, doku ve kare başına işlemci süresini verir.
+
+Modeller çizimden kurulur (`uc/resim.ts`): `Iz` arsa koordinatını çizim pikseline çevirir (`taban` köşelerinden, yükseklik ölçeği `1,2247 × yatay`), `kutleler` her çizimin kutu/çatı/silindirlerini aynı izdüşümle dokular, `arsa` yeri, `kart` kütle dışında kalan ayrıntıyı (derinliği en yakın kütle kenarından), `camlar` gece yanan pencereleri ekler. Varsayılan açıda görünen, çizimin kendisidir; kameranın görmediği yüzler karşı yüzün aynasını kullanır. Görsel inmeden model null döner, sonraki karelerde yeniden denenir.
