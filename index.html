@@ -26,6 +26,7 @@
   <button class="roombar" id="roomBar" hidden><b id="roomRank"></b><span id="roomLead"></span><em id="roomOut" hidden></em></button>
   <div class="roomtable" id="roomTable" hidden><div class="card"><div class="shead"><b id="roomTblTitle"></b><button class="sx" id="roomTblX" aria-label="Kapat">✕</button></div><ol id="roomTbl"></ol></div></div>
   <button class="talkBtn" id="talkBtn" hidden aria-label="Yolcuyla konuş"><img alt="" src="/assets/ui/i_talk.webp"><span>KONUŞ</span></button>
+  <div class="telsiz" id="telsiz" role="status" hidden><img alt="" src="/assets/ui/i_radio.webp"><span id="telsizTxt"></span></div>
   <div class="flash" id="flash"></div>
   <div class="taskcard" id="taskCard" hidden></div>
   <div class="acilbox" id="acilBox" hidden><b id="acilLbl"></b><span id="acilSn"></span><i><em id="acilBar"></em></i></div>
@@ -98,12 +99,16 @@
   </div>
   <div class="overlay" id="end" hidden>
     <div class="card">
-      <div class="newsbox"><img alt="" src="/assets/ui/news_head.jpg"><b>YOLCU KAPMACA</b><span>SON DAKİKA</span></div>
-      <p class="manset" id="endHead"></p>
-      <div class="endstamp" id="endStamp" hidden></div>
       <h1 id="endTitle">Vardiya bitti</h1>
       <p id="endWhy"></p>
-      <div class="big" id="endMoney">₺0</div>
+      <div class="fis" id="fis">
+        <div class="fbas"><b id="fisMarka"></b><span id="fisAlt"></span></div>
+        <ul id="fisRows"></ul>
+        <div class="fnet"><b id="fisNetLbl"></b><div class="big" id="endMoney">₺0</div></div>
+        <div class="fdip"><small id="fisNot"></small><div class="endstamp" id="endStamp" hidden></div></div>
+      </div>
+      <div class="kupur"><div class="newsbox"><img alt="" src="/assets/ui/news_head.jpg"><b>YOLCU KAPMACA</b><span>SON DAKİKA</span></div>
+      <p class="manset" id="endHead"></p></div>
       <p id="endBest"></p>
       <div class="founder" id="founder" hidden></div>
       <div class="lb" id="lbEnd"></div>

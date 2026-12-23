@@ -7,6 +7,7 @@ import { toast, updHud } from '../ui/hud';
 import { DAT, DISTS, district } from '../sim/grid';
 import { FN, MN } from '../sim/passengers';
 import type { Pax, Vars } from '../sim/types';
+import { kasa } from '../sim/fis';
 // </auto-imports>
 /* ================= DİYALOG MOTORU: metinler data/dialoglar.json’dan; sorgu düğümleri, şüphe ================= */
 /** konuşma satırı [konuşan, söz]; çeşitlemeli ise [[konuşan, söz], ...] içinden biri seçilir */
@@ -131,7 +132,7 @@ export async function interrogate(cfg) {
       }
       meter(1);
       if (tur === 'polis' && G) {
-        G.money -= E.hakaretCezasi;
+        kasa('ceza', -E.hakaretCezasi);
         toast(T(SS.hakaretToast, { ceza: E.hakaretCezasi }), true);
         updHud();
       }

@@ -5621,3 +5621,238 @@ button.send,
     #e03131;
   pointer-events: none;
 }
+
+/* ================= TELSİZ BANDI (src/ui/telsiz.ts): şeridin hemen altında, dokunmayı engellemez ================= */
+.telsiz {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px 0 6px;
+  background: #1b1a17;
+  border-bottom: 2.5px solid #ffc20e;
+  color: #fff8e6;
+  pointer-events: none;
+  animation: telsizIn 0.22s ease-out both;
+}
+body.rol-tag .telsiz {
+  border-bottom-color: #46c94f;
+}
+.telsiz[hidden] {
+  display: none;
+}
+.telsiz img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  flex: none;
+}
+.telsiz span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font: italic 700 13px/1.4 'Grandstander', system-ui, sans-serif;
+}
+@keyframes telsizIn {
+  from {
+    transform: translateY(-100%);
+  }
+}
+/* bant açıkken sol üstteki kartlar altına iner */
+.taskcard,
+.acilbox,
+.roombar {
+  transition: top 0.2s ease-out;
+}
+.telsizli :is(.taskcard, .acilbox, .roombar) {
+  top: 34px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .telsiz {
+    animation: none;
+  }
+}
+
+/* ================= GÜN SONU FİŞİ (src/ui/fis.ts): termal kağıt, altta tırtık kesim; hemen altında gazete kupürü ================= */
+#end h1 {
+  margin: 0;
+  text-align: center;
+}
+#end #endWhy {
+  margin: 2px 0 8px;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.3;
+}
+#end .endlines {
+  font-size: 13px;
+  margin: 0;
+}
+.fis {
+  position: relative;
+  max-width: 330px;
+  margin: 0 auto 18px;
+  padding: 10px 14px 4px;
+  background: #fffdf3;
+  border: 2px solid #1b1a17;
+  border-bottom: 0;
+  color: #1b1a17;
+  font: 700 14px/1.2 'Grandstander', ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+.fis::after {
+  content: '';
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  top: 100%;
+  height: 9px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M0 0L7 7L14 0' fill='%23fffdf3' stroke='%231b1a17' stroke-width='2'/%3E%3Cpath d='M1.6 0H12.4' stroke='%23fffdf3' stroke-width='1.6'/%3E%3C/svg%3E") 0 0 / 14px 9px repeat-x;
+}
+.fbas {
+  text-align: center;
+  padding-bottom: 7px;
+  border-bottom: 2px dashed #1b1a17;
+}
+.fbas b {
+  display: block;
+  font: 400 24px/1 'Bangers', 'Archivo Black', sans-serif;
+  letter-spacing: 1.5px;
+}
+.fbas span {
+  font-size: 12px;
+}
+#fisRows {
+  list-style: none;
+  margin: 7px 0;
+  padding: 0;
+}
+#fisRows li {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 2px 0;
+}
+#fisRows i {
+  flex: 1;
+  border-bottom: 2px dotted rgba(27, 26, 23, 0.4);
+}
+#fisRows b {
+  white-space: nowrap;
+}
+#fisRows .bos {
+  justify-content: center;
+}
+.fnet {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 0 5px;
+  border-top: 3px solid #1b1a17;
+}
+.fnet > b {
+  font: 400 24px/1 'Bangers', 'Archivo Black', sans-serif;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+#end .fnet .big {
+  margin: 0;
+  font-size: 36px;
+  line-height: 1;
+}
+#end .fnet .big::before {
+  display: none;
+}
+.fdip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  border-top: 2px dashed #1b1a17;
+}
+.fdip small {
+  flex: 1;
+  font-size: 11.5px;
+  line-height: 1.25;
+}
+.fdip .endstamp {
+  position: static;
+  flex: none;
+  padding: 14px 18px;
+}
+.fdip .endstamp b {
+  font-size: 18px;
+  white-space: nowrap;
+}
+.kupur {
+  max-width: 330px;
+  margin: 0 auto 8px;
+  background: #f4ead0;
+  border: 2px solid #1b1a17;
+  transform: rotate(-1deg);
+  box-shadow: 3px 4px 0 rgba(27, 26, 23, 0.35);
+}
+.kupur .newsbox {
+  margin: 0;
+}
+.kupur .newsbox img {
+  border-radius: 0;
+}
+.kupur .manset {
+  margin: 0;
+  padding: 9px 10px 10px;
+  font-size: 22px;
+}
+/* kupür başlığı sıkı: ekran görüntüsüne fiş, manşet ve düğmeler birlikte sığsın */
+.kupur .newsbox {
+  line-height: 1;
+  padding-top: 7px;
+  text-align: center;
+}
+.kupur .newsbox img {
+  display: none;
+}
+.kupur .newsbox b,
+.kupur .newsbox span {
+  position: static;
+  display: block;
+  height: auto;
+}
+.kupur .newsbox b {
+  margin: 0 10px;
+  padding: 3px 0 2px;
+  border-top: 3px double #1b1a17;
+  border-bottom: 3px double #1b1a17;
+  font-size: 20px;
+}
+.kupur .newsbox span {
+  margin: 6px 10px 0;
+  padding: 4px 0 3px;
+  background: #c42b2b;
+  border: 2px solid #1b1a17;
+  font-size: 18px;
+}
+#end .kupur .manset {
+  color: #1b1a17;
+  line-height: 1.08;
+}
+#end #endBest {
+  margin: 4px 0 8px;
+  text-align: center;
+  font: 700 13px/1.3 'Grandstander', system-ui, sans-serif;
+}
+#end #endWhy {
+  font-family: 'Grandstander', system-ui, sans-serif;
+  font-weight: 700;
+}
+.telsizli .toast {
+  top: 106px;
+}

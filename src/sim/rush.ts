@@ -8,6 +8,7 @@ import { T, dist, rnd } from './util';
 import { bus } from './bus';
 import { fx } from './game';
 import type { Pax } from './types';
+import { kasa, ozet } from './fis';
 
 const A = () => ECO.acil;
 const vars = (p: Pax, extra: Record<string, any> = {}) => ({
@@ -55,7 +56,8 @@ export function rushDeliver(p: Pax) {
     return;
   }
   const ik = Math.round(A().taban + (p.m || 0) * A().kareBasi + R.left * A().saniyeBasi);
-  G.money += ik;
+  kasa('bahsis', ik);
+  ozet('acilTeslim');
   p.puanEk = (p.puanEk || 0) + 1;
   fx(G.player.x, G.player.y - 0.6, '+₺' + ik, '#2f9e44');
   bus.juice('acil');
@@ -73,7 +75,7 @@ export function nearMiss() {
     const d = dist(e, P);
     if (d > K.mesafe || d < K.yakin || (e.nm && e.nm > G.clock)) continue;
     e.nm = G.clock + K.bekle;
-    G.money += K.tl;
+    kasa('bahsis', K.tl);
     fx(e.x, e.y, rnd(DLG.acil.kilPayi) + ' +₺' + K.tl, '#e08a00');
     bus.stat('kilPayi');
   }

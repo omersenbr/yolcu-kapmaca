@@ -6,6 +6,7 @@ import { fleeDir, npcGoal } from './ai';
 import { arrive, fx } from './game';
 import { bfs } from './pathfinding';
 import { seatDir, seatSpeed } from './room';
+import { kasa } from './fis';
 // </auto-imports>
 /* ================= HAREKET: kareden kareye akıcı gidiş (serbest fizik yok) =================
    Oyuncunun verdiği yön ~0,9 sn saklanır ve ilk uygun kavşakta uygulanır. */
@@ -92,7 +93,7 @@ export function move(e, dt) {
       if (G.freeFuel <= 0 && e.kind !== 'police') G.fuel += step * 0.8 * mods().fuelMul; // eski araç çok yakar (kariyer)
       if (G.fuel >= 10) {
         G.fuel -= 10;
-        G.money -= 10;
+        kasa('benzin', -10);
         fx(e.x, e.y, 'Benzin −₺10', '#868e96');
       }
     }

@@ -13,6 +13,7 @@ import { onPlayer } from '../sim/ai';
 import { drawRemotes, drawRoom } from './remotes';
 import { resetIsoLm } from './isoView';
 import { smoothRemotes } from '../net/mp';
+import { drawBrakeLights, drawSkids, drawSpeedLines, drawTurnArrow, nitroZoom } from './surusfx';
 // </auto-imports>
 /* ================= ÇİZİM: kamera, harita parçaları, nesneler, ışık, ekran kenarı işaretleri, mini harita ================= */
 /* gün ışığı: renkleri çarpma ile koyulaştır (pus yok) */
@@ -65,7 +66,7 @@ export function render(t, dt) {
   ctx.fillRect(0, 0, VW, VH);
   let tg = { x: COLS * TS * 0.55, y: ROWS * TS * 0.7 };
   if (G) tg = G.focus ? { x: px(G.focus.x), y: px(G.focus.y) } : { x: px(G.player.x), y: px(G.player.y) }; // focus kare koordinatında
-  const zt = G ? G.zoomT : 1,
+  const zt = (G ? G.zoomT : 1) * nitroZoom(),
     k = Math.min(1, dt * 7);
   cam.z += (zt - cam.z) * k;
   cam.x += (tg.x - cam.x) * k;
@@ -149,11 +150,13 @@ export function render(t, dt) {
           t,
         );
       }
+    drawSkids();
     for (const e of G.ents) if (!e.isPlayer && inView(e.x, e.y)) drawCar(e, t);
     smoothRemotes(dt);
     drawRemotes(t, inView);
     drawRoom(t, inView);
     drawCar(G.player, t);
+    drawBrakeLights();
     drawNitro();
     for (const c of G.clouds) {
       drawCloud(c, t);
@@ -193,6 +196,7 @@ export function render(t, dt) {
       }
     }
     if (G.hava && G.hava !== 'acik') drawWeather(G.hava, t, cx - hw, cy - hh, hw * 2, hh * 2);
+    drawTurnArrow(t);
     for (const f of G.fx) {
       drawFx(f);
     }
@@ -202,6 +206,7 @@ export function render(t, dt) {
     const toS = (wx, wy) => [(wx - cx) * Z + VW / 2, (wy - cy) * Z + VH / 2];
     [playerScr.x, playerScr.y] = toS(px(G.player.x), px(G.player.y));
     drawMarks(toS);
+    drawSpeedLines(t);
   }
   drawMini();
 }

@@ -3,7 +3,7 @@
    izlenerek yakalanır. Burada Math.random kullanılmaz (oyunun rastgeleliğini ve eşitlik testini bozmasın). */
 import { $, reduce } from '../core/dom';
 import { assetUrl } from '../core/assets';
-import { DLG, MANIFEST } from '../sim/content';
+import { DLG, ECO, MANIFEST } from '../sim/content';
 import { G, TL, tagLevel } from '../sim/state';
 import { levelUp } from './ceremony';
 import { T, tlFmt } from '../sim/util';
@@ -11,6 +11,7 @@ import { hornSfx, muted, sfx } from '../audio/sound';
 import { horn } from '../sim/shop';
 import { track } from './meta';
 import { playerScr } from '../render/view';
+import { izSifirla, lastikIzi, surusFxTick } from '../render/surusfx';
 
 let seed = 7;
 const pick = <X>(a: X[]): X => {
@@ -81,10 +82,33 @@ export function juiceFrame(dt: number) {
   }
   showMoney();
 }
+/* ---- sürüş hissi: fren sesi ve lastik izi, nitro patlaması (değişim anı izlenir) ---- */
+let eskiFren = false,
+  eskiThr = 1,
+  eskiNitro = 0;
+export function surusFrame(dt: number) {
+  surusFxTick(dt);
+  if (!G || G.proto || G.over) return;
+  const H = ECO.surusHissi;
+  const gider = G.player.moving;
+  if (gider && G.brake && !eskiFren && G.thr > H.frenEsik) sfx('fren');
+  if (gider && G.brake && G.thr <= 0 && eskiThr > 0) lastikIzi();
+  if (G.nitro > 0 && eskiNitro <= 0) {
+    sfx('nitro');
+    vibrate(H.nitroTitresimMs);
+  }
+  eskiFren = G.brake;
+  eskiThr = G.thr;
+  eskiNitro = G.nitro;
+}
 /** yeni gün/vardiya: sayaç sıfırdan başlamasın */
 export function juiceReset() {
   lastMoney = null;
   shown = null;
+  eskiFren = false;
+  eskiThr = 1;
+  eskiNitro = 0;
+  izSifirla();
 }
 function bump(kind: 'pos' | 'neg') {
   const box = $('moneyBox');
@@ -142,6 +166,7 @@ function fly(d: number, usd = false) {
 /* ---- damga: dergi sayfasına basılmış gibi; iyi olay sarı patlama, kötü olay kırmızı mühür ---- */
 let lastStamp = 0;
 export function juice(kind: string, n?: number) {
+  if (kind === 'gise') return sfx('gise'); // köprü ve tünel geçişi: damga yok, yalnız bip
   if (kind === 'seviye' && G) setTimeout(() => levelUp(TL().ad, 'tag' + (tagLevel() + 1)), 1800);
   if (/^(sisti|kazik|radar|yildiz5)$/.test(kind)) track(kind);
   if (kind === 'kombo' && n) {

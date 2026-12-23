@@ -15,6 +15,7 @@ import { closePanel, freeRow, openPanel, setBubble, setCast, ui } from './comic'
 import { baseVars } from './engine';
 import { face } from './portraits';
 import { toast, updHud } from '../ui/hud';
+import { kasa } from '../sim/fis';
 
 export function paxChat(p: Pax) {
   const P = G.player;
@@ -105,7 +106,7 @@ export function paxChat(p: Pax) {
         if (P.carry === p) {
           P.carry = null;
           G.pax = G.pax.filter((q) => q !== p);
-          G.money -= ECO.sohbet.inisCezasi;
+          kasa('ceza', -ECO.sohbet.inisCezasi);
           rideDone(p, 0, true);
           toast(T(S.kufur.inisToast, { yolcu: L.name }), true);
         }

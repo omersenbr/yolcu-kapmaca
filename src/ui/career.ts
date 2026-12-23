@@ -1,3 +1,4 @@
+import { paintFis } from './fis';
 import { endReveal } from './ceremony';
 /* ================= KARİYER EKRANI: kasa, vardiya seçimi, garaj, plaka, döviz, günlük ödül =================
    Kural ve hesaplar sim/career.ts’de; burası yalnızca gösterir ve kaydeder (localStorage: yk-kariyer). */
@@ -453,25 +454,29 @@ export function nextShift() {
 export function careerEndScreen(why: string) {
   const c = C,
     s = S();
+  const gunNo = c.gun + 1,
+    gunAd = K.weekday(c); // endShift takvimi ilerletir
   const r = K.endShift(c, G.money, why, G.role as Role, Date.now(), G.usd || 0, G.stats);
   announceMilestones();
   saveCareer();
   $('endTitle').textContent = s.vardiyaBitti;
-  const lines = [T(s.sonucBrut, { brut: money(r.brut) })];
-  if (r.rol === 'tag') {
-    if (r.arkadas) lines.push(T(s.sonucArkadas, { tutar: tl(r.arkadas) }));
-    if (r.komisyon) lines.push(T(s.sonucKomisyon, { tutar: tl(r.komisyon) }));
-  } else lines.push(T(s.sonucUcret, { ucret: tl(r.ucret) }));
+  // ücret, pay ve cezalar fişte satır satır; burada yalnızca fişe girmeyenler
+  const F = DLG.fis,
+    ek: [string, number][] = [];
+  if (r.rol === 'tag') ek.push([F.arkadas, -r.arkadas], [F.komisyon, -r.komisyon]);
+  else ek.push([F.vardiya, -r.ucret]);
+  if (r.ceza) ek.push([F.kefalet[why] || F.kefalet.hapis, -r.ceza]);
+  const lines: string[] = [];
   if (r.dolar) lines.push(T(s.sonucDolar, { usd: tl(r.dolar) }));
   if (r.puan) lines.push(T(s.sonucPuan, { puan: r.puan.toFixed(1).replace('.', ',') }));
   if (r.gorevOdul)
     lines.push(
       T(s.sonucGorev, { odul: tl(r.gorevOdul) }) + ' (' + r.gorevler.map((g) => s.gorevler[g]).join(', ') + ')',
     );
-  if (r.ceza) lines.push(T(s.sonucCeza, { ceza: tl(r.ceza) }));
   if (why === 'hapis' || why === 'ruhsat' || why === 'baglandi') lines.unshift(s[why]);
   $('endWhy').innerHTML = `<span class="endlines">${lines.map(esc).join('<br>')}</span>`;
   $('endMoney').textContent = money(r.net);
+  paintFis(r.net, ek, T(s.ozet, { gun: gunNo, haftaGunu: gunAd }));
   $('endBest').textContent =
     T(s.sonucKasa, { kasa: tl(c.kasa) }) + ' · ' + T(s.ozet, { gun: c.gun + 1, haftaGunu: K.weekday(c) });
   $('founder').hidden = true;

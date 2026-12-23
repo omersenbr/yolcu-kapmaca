@@ -51,8 +51,9 @@ check(await page.$eval('#taskCard', (e) => e.hidden), 'odada hedef kartı yok');
 // çevirme: düğmeye basınca kurulur, düğme beklemeye geçer
 await page.dispatchEvent('#ckBtn', 'pointerdown');
 await page.evaluate(() => window.__fake.step(3, 1000 / 30));
-const ck = await page.evaluate(() => ({ n: window.__yk.G.room.cevirmeler.length, dis: document.getElementById('ckBtn').disabled }));
-check(ck.n === 1 && ck.dis, 'çevirme kuruldu, düğme beklemede');
+// botlar da çevirme kurabilir; kendi çevirmen ilk karede bir Tag yakalayıp kalkmış da olabilir
+const ck = await page.evaluate(() => ({ n: window.__yk.G.room.cevirmeler.filter((c) => c.sahip === window.__yk.G.room.me).length, yak: window.__yk.G.room.me.yakalama, dis: document.getElementById('ckBtn').disabled }));
+check((ck.n === 1 || ck.yak === 1) && ck.dis, `çevirme kuruldu, düğme beklemede (${JSON.stringify(ck)})`);
 // oda tablosu
 await page.click('#roomBar');
 await page.evaluate(() => window.__fake.step(2, 1000 / 30));

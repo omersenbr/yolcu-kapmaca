@@ -12,12 +12,13 @@ import { LOOK } from '../sim/passengers';
 import { juice } from '../ui/juice';
 import { releaseStop, seatCaught } from '../sim/room';
 import type { Ent } from '../sim/types';
+import { kasa } from '../sim/fis';
 // </auto-imports>
 /* ================= POLİS SAHNELERİ (yalnız odada; oyuncu polis) =================
    Metinler data/dialoglar.json → oda.polis, sayılar ekonomi.json → oda.polis. */
 const PZ = () => ECO.oda.polis;
 const earn = (n: number) => {
-  G.money += n;
+  kasa(n >= 0 ? 'bahsis' : 'ceza', n);
   fx(G.player.x, G.player.y, (n >= 0 ? '+₺' : '−₺') + Math.abs(n), n >= 0 ? '#2f9e44' : '#d6402b');
 };
 

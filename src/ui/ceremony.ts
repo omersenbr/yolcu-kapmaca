@@ -3,7 +3,7 @@
 import { $, reduce } from '../core/dom';
 import { assetUrl } from '../core/assets';
 import { DLG, MANIFEST } from '../sim/content';
-import { G } from '../sim/state';
+import { G, UNAME } from '../sim/state';
 import { load } from '../sim/storage';
 import { T, tlFmt } from '../sim/util';
 import { sfx } from '../audio/sound';
@@ -48,13 +48,23 @@ export function countdown() {
   next();
 }
 
+/** bugün yapılanlardan kişiye özel manşet: listede koşulu tutan ilk satır (öncelik sırası dosyada) */
+export function ozelManset(why: string): string | null {
+  if (!G || !G.ozet) return null;
+  const o = DLG.toren.ozelMansetler.liste.find(
+    (m: any) => (m.neden || ['time']).includes(why) && (!m.rol || m.rol === G.role) && (G.ozet as any)[m.sayac] >= m.en,
+  );
+  if (!o) return null;
+  const ad = (UNAME || DLG.fis.adsiz[G.role]).toLocaleUpperCase('tr-TR');
+  return T(pick(o.metin), { ad, n: (G.ozet as any)[o.sayac] });
+}
 /** gün sonu: manşet, sayarak artan kazanç, satırlar sırayla, damga */
 export function endReveal(why: string, final: number, rekor: boolean) {
   const R = DLG.toren,
     role = G ? G.role : 'taxi';
   const key = why === 'time' ? (final < 0 ? 'zarar' : 'time') : why;
   const M = R.manset[key];
-  $('endHead').textContent = pick(Array.isArray(M) ? M : M[role]);
+  $('endHead').textContent = ozelManset(why) || pick(Array.isArray(M) ? M : M[role]);
   // damga
   const st = $('endStamp'),
     dk = rekor && why === 'time' ? 'rekor' : why === 'time' ? (final < 0 ? 'zarar' : 'iyi') : why;
@@ -86,8 +96,6 @@ export function endReveal(why: string, final: number, rekor: boolean) {
     } else {
       el.textContent = txt; // son değer hesaplanan metinle birebir
       st.hidden = false;
-      // damga kazanç rakamının yanına basılır; üstteki döküm satırlarını örtmesin
-      if (st.offsetParent === el.offsetParent) st.style.top = el.offsetTop + el.offsetHeight / 2 - st.offsetHeight / 2 + 'px';
       sfx(good ? 'iyi' : 'kotu');
     }
   };

@@ -8,12 +8,14 @@ import { T, esc } from '../sim/util';
 import * as K from '../sim/career';
 import { career } from './career';
 import { initNavMap, navReset } from './navmap';
+import { telsizFrame, telsizReset } from './telsiz';
 
 const A = () => DLG.arayuz;
 let n = 0,
   lastDial = -1;
 /** her kare (hafif): gün kadranı; birkaç karede bir görev kartı */
-export function hudFrame() {
+export function hudFrame(dt: number) {
+  telsizFrame(dt);
   if (!G || G.over) return;
   const frac = Math.max(0, Math.min(1, 1 - G.time / DAY));
   if (Math.abs(frac - lastDial) > 0.004) {
@@ -24,6 +26,7 @@ export function hudFrame() {
 }
 export function hudReset() {
   navReset();
+  telsizReset();
   lastDial = -1;
   n = 0;
   paintTasks();

@@ -22,7 +22,7 @@ import * as taxiScenes from './dialog/taxiScenes';
 import * as rideEvents from './dialog/rideEvents';
 import { board } from './sim/game';
 import { renderIso } from './render/iso';
-import { juice, juiceFrame } from './ui/juice';
+import { juice, juiceFrame, surusFrame } from './ui/juice';
 import { hudFrame } from './ui/hudplus';
 import { isoCfg } from './render/isoView';
 import * as mp from './net/mp';
@@ -45,7 +45,8 @@ export function loop(now) {
   if (isoCfg.on) renderIso(now / 1000, dt);
   else render(now / 1000, dt);
   juiceFrame(dt);
-  hudFrame();
+  surusFrame(dt);
+  hudFrame(dt);
   requestAnimationFrame(loop);
 }
 

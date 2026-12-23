@@ -1,4 +1,5 @@
 // <auto-imports>
+import { paintFis } from './fis';
 import { $ } from '../core/dom';
 import { assetUrl } from '../core/assets';
 import { DLG, MANIFEST } from '../sim/content';
@@ -153,6 +154,7 @@ export function roomEndScreen() {
   $('endTitle').textContent = S.baslik;
   $('endWhy').textContent = T(S.sen, { rol: rolName(me.rol), sira: i + 1, toplam: list.length });
   $('endMoney').textContent = tlFmt(me.para);
+  paintFis(me.para);
   const best = (['taxi', 'tag', 'police'] as RRole[])
     .map((r) => list.find((s) => s.rol === r))
     .filter(Boolean)

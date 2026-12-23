@@ -44,6 +44,7 @@ import {
 } from './render';
 import { DPR, TS, VH, VW, cam, ctx, playerScr, px, rr, setCtx } from './view';
 import { heading, isoCfg, lmState } from './isoView';
+import { drawBrakeLights, drawSkids, drawSpeedLines, drawTurnArrow, nitroZoom } from './surusfx';
 import { MARK, MARK_INK, nav, setViewAngle } from '../ui/navmap';
 
 const INK = '#141414';
@@ -1315,7 +1316,11 @@ export function renderIso(t: number, dt: number) {
     tg = G.focus
       ? { x: px(G.focus.x), y: px(G.focus.y) }
       : { x: px(G.player.x) + Math.sin(head) * TS * 1.2, y: px(G.player.y) - Math.cos(head) * TS * 1.2 };
-  cam.z += ((G ? G.zoomT : 1) - cam.z) * k;
+  {
+    const hedef = (G ? G.zoomT : 1) * nitroZoom();
+    cam.z += (hedef - cam.z) * k;
+    if (Math.abs(hedef - cam.z) < 0.003) cam.z = hedef; // ölçek otursun: yolcu tuvalleri boşuna yenilenmesin
+  }
   cam.x += (tg.x - cam.x) * k;
   cam.y += (tg.y - cam.y) * k;
   {
@@ -1514,6 +1519,7 @@ export function renderIso(t: number, dt: number) {
       objs.push([d, () => drawBridgeHigh(br)]);
     }
     ground(0);
+    drawSkids();
     for (const p of G.pax)
       if ((p.state === 'wait' || p.state === 'talk') && inView(p.x, p.y))
         objs.push([depth(p.x, p.y) + 0.05, () => drawPaxNeon(p, t)]);
@@ -1540,7 +1546,19 @@ export function renderIso(t: number, dt: number) {
     objs.push([
       pd,
       () => {
-        drawCarIso(G.player, t);
+        // fren lambaları aracın arkasında: arka taraf kameradan uzaksa önce çizilir, araç örter
+        const P = G.player,
+          d = P.dir || [0, -1],
+          arkaYakin = depth(P.x - d[0], P.y - d[1]) > depth(P.x, P.y);
+        if (G.brake && !arkaYakin) {
+          ground(0.2);
+          drawBrakeLights();
+        }
+        drawCarIso(P, t);
+        if (G.brake && arkaYakin) {
+          ground(0.2);
+          drawBrakeLights();
+        }
         ground(0.12);
         drawNitro();
       },
@@ -1584,9 +1602,15 @@ export function renderIso(t: number, dt: number) {
       ctx.restore();
     }
     if (G.hava && G.hava !== 'acik') drawWeather(G.hava, t, 0, 0, VW, VH);
+    if (!G.cine) {
+      ground(0.05);
+      drawTurnArrow(t);
+      screen();
+    }
     for (const f of G.fx) upright(f.x, f.y, 0.4, () => drawFx(f));
     screen();
     drawMarks((wx, wy) => proj(wx / TS - 0.5, wy / TS - 0.5, 0));
+    drawSpeedLines(t);
     [playerScr.x, playerScr.y] = proj(G.player.x, G.player.y, 0.3);
   }
   screen();

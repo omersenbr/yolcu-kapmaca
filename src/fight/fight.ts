@@ -9,6 +9,7 @@ import { LOOK } from '../sim/passengers';
 import type { Look } from '../sim/types';
 import { bus } from '../sim/bus';
 import { sideFight } from './side';
+import { ozet } from '../sim/fis';
 // </auto-imports>
 export interface FightOpts {
   bonus?: number;
@@ -53,6 +54,7 @@ export function fight(
   }
   if (!G || !G.proto)
     return sideFight(n, enemyLooks, youLook, enemyName, opt).then((r) => {
+      ozet(r.win ? 'kavgaKazan' : 'kavgaKaybet');
       if (r.win) bus.stat('kavgaKazan');
       bus.stat('savus', r.parries || 0);
       return r;
