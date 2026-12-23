@@ -8,7 +8,8 @@ export function setFreeform(on: boolean) {
   save('yk-serbest', on ? '1' : '0');
 }
 /** öğretme modu: yolcu bilmediği cümlenin cevabını sorar */
-export const teachOn = () => load('yk-ogret', '0') === '1';
+/** yalnız geliştirme sürümünde: öğretilen cevaplar dialoglar.json’a taşınır */
+export const teachOn = () => import.meta.env.DEV && load('yk-ogret', '0') === '1';
 export function setTeach(on: boolean) {
   save('yk-ogret', on ? '1' : '0');
 }

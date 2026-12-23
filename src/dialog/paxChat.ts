@@ -2,7 +2,7 @@
    Yazılan ya da söylenen her cümle gönderilir; yolcu profiline göre cevap verir (src/sim/chat.ts).
    Kariyerde sohbet yolcunun vereceği yıldızı etkiler; ağır küfürde yolcu iner. */
 import { DLG, ECO } from '../sim/content';
-import { G } from '../sim/state';
+import { G, oturum } from '../sim/state';
 import { T, esc } from '../sim/util';
 import { LOOK } from '../sim/passengers';
 import { chatOpening, chatReply } from '../sim/chat';
@@ -99,9 +99,9 @@ export function paxChat(p: Pax) {
     if (r.kufur === 'agir') {
       // yolcu iner: ücret yok, ceza ve şikayet
       ui.answers.querySelectorAll('input,button,select').forEach((b) => ((b as HTMLButtonElement).disabled = true));
-      const game = G;
+      const canli = oturum();
       setTimeout(() => {
-        if (G !== game || G.over) return;
+        if (!canli()) return;
         if (P.carry === p) {
           P.carry = null;
           G.pax = G.pax.filter((q) => q !== p);
@@ -131,8 +131,11 @@ export function paxChat(p: Pax) {
     l.append(c, ' ' + label);
     opts.appendChild(l);
   };
-  chk(O.mod, teachOn(), setTeach);
-  ui.answers.appendChild(opts);
+  if (import.meta.env.DEV) {
+    // geliştirici aracı: yayınlanan oyunda görünmez
+    chk(O.mod, teachOn(), setTeach);
+    ui.answers.appendChild(opts);
+  }
   const end = document.createElement('button');
   end.className = 'ans go';
   end.innerHTML = `<span>${S.bitir}</span>`;

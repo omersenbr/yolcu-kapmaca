@@ -8,8 +8,9 @@
 import { img, ready } from '../core/assets';
 import { MANIFEST } from '../sim/content';
 import { G, ORN } from '../sim/state';
+import { findPath } from '../sim/pathfinding';
 import { clamp, hsh } from '../sim/util';
-import { COLS, DIRS, LMK, MAP, RADARS, ROWS, isRoad, isTunnel } from '../sim/grid';
+import { COLS, LMK, MAP, RADARS, ROWS, isTunnel } from '../sim/grid';
 import {
   CHT,
   CHX,
@@ -268,8 +269,18 @@ function drawSquashed(
   return box;
 }
 /** binanın 2.5D çizimi: nesne genişliği haritadaki yerinin “dolu” oranı kadar, alt ucu yerin alt köşesinde.
-    draw=false: yalnızca ekran kutusunu hesaplar (saydamlık için) */
-function cellSprite(b: Cell, draw = true): Box | null {
+    yerleşim bir kez hesaplanır (cellPlan): örtme denetimi kutusunu, çizim kendisini kullanır */
+interface CellPlan {
+  SI: any;
+  ix: number;
+  X: number;
+  Y: number;
+  plot: number;
+  kaide: number;
+  bottom: number;
+  k: number;
+}
+function cellPlan(b: Cell): CellPlan | null {
   if (!spriteMode()) return null;
   const SI = isoSheet(b.cat);
   if (!SI) return null;
@@ -292,6 +303,10 @@ function cellSprite(b: Cell, draw = true): Box | null {
     [X, Y] = proj(b.x + b.w / 2, b.y + b.w / 2, 0),
     kaide = plot * per(SI.kaide, 0.05),
     bottom = Y + plot * K * 0.5 + kaide;
+  return { SI, ix, X, Y, plot, kaide, bottom, k };
+}
+/** draw=false: yalnızca ekran kutusu */
+function drawPlan(b: Cell, { SI, ix, X, Y, plot, kaide, bottom, k }: CellPlan, draw = true): Box {
   if (b.flat && draw) {
     // bahçe/tezgâh zeminle aynı hizada: arsanın kaidesi yerin altında kalır (karenin alt kenarlarından aşağısı kesilir)
     screen();
@@ -338,9 +353,9 @@ function cellSprite(b: Cell, draw = true): Box | null {
     draw,
   );
 }
-const drawCellSprite = (b: Cell) => !!cellSprite(b);
-function drawCell(b: Cell, night: number) {
-  if (drawCellSprite(b)) {
+function drawCell(b: Cell, night: number, plan = cellPlan(b)) {
+  if (plan) {
+    drawPlan(b, plan);
     // geliştirme: arsalı parçanın oturması gereken kareyi kırmızıyla göster (window.__arsa = true)
     if (import.meta.env.DEV && b.flat && (window as any).__arsa) {
       const sl = b.w / (1 - 2 * INSET),
@@ -703,7 +718,17 @@ function solve3(M: number[][], v: number[]): number[] | null {
 }
 /** simge yapı: görselin tabanı (sol, alt, sağ köşe) alanın eşkenar dörtgenine birebir oturur.
  *  Dönüşüm dikeyleri dik tutar (x' = a·x + c, y' = b·x + d·y + e); taban üstü SQ_SIMGE oranında basılır. */
-function drawLandmark(m: Lm, draw = true): Box | null {
+interface LmPlan {
+  file: string;
+  W: number;
+  H: number;
+  yf: number;
+  /** taban ve gövde dönüşümü */
+  m1: number[];
+  m2: number[];
+  box: Box;
+}
+function lmPlan(m: Lm): LmPlan | null {
   const L = lmReady(m.name);
   if (!L) return null;
   const W = L.w,
@@ -779,16 +804,18 @@ function drawLandmark(m: Lm, draw = true): Box | null {
   const xs = [c, a * W + c],
     ys = [b * 0 + sqd * 0 + eU, b * W + eU, b * 0 + d * H + e, b * W + d * H + e];
   const box = { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
-  if (!draw) return box;
-  const im = img(L.file);
+  return { file: L.file, W, H, yf, m1: [a, b, 0, d, c, e], m2: [a, b, 0, sqd, c, eU], box };
+}
+function drawLandmark({ file, W, H, yf, m1, m2 }: LmPlan) {
+  const im = img(file),
+    set = (q: number[]) => ctx.setTransform(DPR * q[0], DPR * q[1], DPR * q[2], DPR * q[3], DPR * q[4], DPR * q[5]);
   // taban kısmı: tam ölçek
-  ctx.setTransform(DPR * a, DPR * b, 0, DPR * d, DPR * c, DPR * e);
+  set(m1);
   if (H - yf > 0.5) ctx.drawImage(im, 0, yf, W, H - yf, 0, yf, W, H - yf);
   // gövde: dikeyde basık
-  ctx.setTransform(DPR * a, DPR * b, 0, DPR * sqd, DPR * c, DPR * eU);
+  set(m2);
   ctx.drawImage(im, 0, 0, W, yf + 0.5, 0, 0, W, yf + 0.5);
   screen();
-  return box;
 }
 
 /* ---- köprüler: görselin iki ucu yolun iki ucuna oturur, zemin katmanında çizilir ---- */
@@ -937,7 +964,7 @@ interface Key {
   sy: number;
   col: string;
   car?: number[] | null;
-  /** yolcu: siluet olarak figürün kendi hattı çizilir */
+  /** yolcu: siluet yerine yerdeki halka ve pin çizilir */
   pax?: any;
   /** önündeki binayı saydamlaştırır mı */
   fade?: boolean;
@@ -948,13 +975,13 @@ interface Key {
 const NEON_STEP = 6, // çizimi (sprite) olmayan figür kaç karede bir yenilenir
   NEON_DIRS = 8,
   NEON_MAX = 80; // önbellekteki en fazla yolcu
-let neonFrame = 0,
+let neonOturum = 0,
+  neonFrame = 0,
   neonSeq = 0,
   figCv: HTMLCanvasElement | null = null,
   tintCv: HTMLCanvasElement | null = null;
 interface NeonEntry {
   cv: HTMLCanvasElement;
-  ghost: HTMLCanvasElement | null;
   f: number;
   s: number;
   W: number;
@@ -1023,7 +1050,7 @@ function neonEntry(p, t): NeonEntry {
   if (e && look && neonFrame - e.f < 12 && Math.abs(S / e.s - 1) < 0.15) return e;
   if (!e) {
     if (neonCache.size >= NEON_MAX) neonCache.delete(neonCache.keys().next().value);
-    e = { cv: document.createElement('canvas'), ghost: null, f: 0, s: 0, W, H };
+    e = { cv: document.createElement('canvas'), f: 0, s: 0, W, H };
     neonCache.set(key, e);
   }
   // çizimli figür salınımsız kaydedilir, salınım basarken eklenir (blitNeon)
@@ -1031,13 +1058,6 @@ function neonEntry(p, t): NeonEntry {
   const g = sized(e.cv, W, H);
   stamp(g, W, H);
   g.drawImage(figCv, 0, 0);
-  // bina arkası için yalnızca hat (içi boş); tintCv bu karede hazırken üretilir
-  if (!e.ghost) e.ghost = document.createElement('canvas');
-  const r = sized(e.ghost, W, H);
-  stamp(r, W, H);
-  r.globalCompositeOperation = 'destination-out';
-  r.drawImage(figCv, 0, 0);
-  r.globalCompositeOperation = 'source-over';
   // ilk çizimde yenileme anı yolcuya göre kaydırılır: hepsi aynı karede yenilenip takılma yapmasın
   Object.assign(e, { f: e.s || look ? neonFrame : neonFrame - (neonSeq++ % NEON_STEP), s: S, W, H });
   return e;
@@ -1071,12 +1091,12 @@ function drawPaxNeon(p, t) {
     paxOpts.part = 'all';
   });
 }
-/** bina arkasında kalan yolcu: yerdeki neon halka (hangi sokakta durduğu) + figürün neon hattı */
-function drawPaxGhost(p, t) {
+/** bina arkasında kalan yolcu: figür çizilmez (çatıda duruyor gibi görünüyordu), durduğu yere neon halka ve küçük pin */
+function drawPaxGhost(p, t, pin: boolean) {
   ground(0);
   const pulse = 0.5 + 0.5 * Math.sin(t * 6);
   ctx.beginPath();
-  ctx.arc(px(p.x), px(p.y), TS * (0.42 + 0.06 * pulse), 0, Math.PI * 2);
+  ctx.arc(px(p.x), px(p.y), TS * (0.36 + 0.06 * pulse), 0, Math.PI * 2);
   ctx.fillStyle = 'rgba(255,47,208,0.35)';
   ctx.fill();
   ctx.lineWidth = TS * 0.09;
@@ -1085,13 +1105,29 @@ function drawPaxGhost(p, t) {
   ctx.lineWidth = TS * 0.05;
   ctx.strokeStyle = NEON;
   ctx.stroke();
-  const e = neonEntry(p, t);
-  ctx.globalAlpha = 0.75 + 0.25 * Math.sin(t * 6);
-  blitNeon(p, t, e.ghost, e.W, e.H);
-  ctx.globalAlpha = 1;
+  if (!pin) return; // öndeki bina zaten saydamlaştı, yolcunun kendisi görünüyor
+  // pin: ucu yolcunun durduğu noktada
+  const [X, Y] = proj(p.x, p.y, 0),
+    r = S * 0.17,
+    cy = Y - S * 0.46;
+  screen();
+  ctx.beginPath();
+  ctx.moveTo(X, Y);
+  ctx.lineTo(X - r * 0.88, cy + r * 0.48);
+  ctx.arc(X, cy, r, Math.PI - 0.5, Math.PI * 2 + 0.5);
+  ctx.closePath();
+  ctx.fillStyle = NEON;
+  ctx.fill();
+  ctx.lineWidth = Math.max(1.5, S * 0.035);
+  ctx.strokeStyle = '#141414';
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(X, cy, r * 0.4, 0, Math.PI * 2);
+  ctx.fillStyle = '#fff';
+  ctx.fill();
 }
 function drawSilhouette(k: Key, t: number) {
-  if (k.pax) return drawPaxGhost(k.pax, t);
+  if (k.pax) return drawPaxGhost(k.pax, t, !k.fade);
   const pulse = 0.75 + 0.25 * Math.sin(t * 6);
   ctx.lineJoin = 'round';
   if (k.car) {
@@ -1140,9 +1176,6 @@ function drawSilhouette(k: Key, t: number) {
 const NAV = '#3cff7a',
   NAV_INK = '#0b5a23';
 const navCache: { key: string; path: number[][] }[] = [];
-let navPrev: Int32Array | null = null,
-  navSeen: Int32Array | null = null,
-  navStamp = 0;
 export function routeTo(sx: number, sy: number, gx: number, gy: number): number[][] {
   const goal = '>' + gx + ',' + gy,
     key = sx + ',' + sy + goal;
@@ -1158,40 +1191,7 @@ export function routeTo(sx: number, sy: number, gx: number, gy: number): number[
         return e.path;
       }
   }
-  const n = COLS * ROWS;
-  if (!navPrev || navPrev.length !== n) {
-    navPrev = new Int32Array(n);
-    navSeen = new Int32Array(n);
-  }
-  const st = ++navStamp,
-    s0 = sx + sy * COLS,
-    g0 = gx + gy * COLS,
-    q = [s0];
-  navSeen[s0] = st;
-  navPrev[s0] = -1;
-  let found = false;
-  for (let h = 0; h < q.length && q.length < 60000; h++) {
-    const k = q[h];
-    if (k === g0) {
-      found = true;
-      break;
-    }
-    const x = k % COLS,
-      y = (k / COLS) | 0;
-    for (const [dx, dy] of DIRS) {
-      const nx = x + dx,
-        ny = y + dy;
-      if (!isRoad(nx, ny)) continue;
-      const nk = nx + ny * COLS;
-      if (navSeen[nk] === st) continue;
-      navSeen[nk] = st;
-      navPrev[nk] = k;
-      q.push(nk);
-    }
-  }
-  const navPath: number[][] = [];
-  if (found) for (let k = g0; k >= 0; k = navPrev[k]) navPath.push([k % COLS, (k / COLS) | 0]);
-  navPath.reverse();
+  const navPath = findPath(sx, sy, gx, gy);
   navCache.unshift({ key, path: navPath });
   if (navCache.length > 3) navCache.pop();
   return navPath;
@@ -1293,6 +1293,10 @@ function drawDestBeam(dx: number, dy: number, left: number, t: number, col = NAV
 /* ---- kare ---- */
 export function renderIso(t: number, dt: number) {
   neonFrame++;
+  if (G && G.sessionId !== neonOturum) {
+    neonOturum = G.sessionId; // yeni oyun: eski yolcuların tuvalleri bırakılır
+    neonCache.clear();
+  }
   turistLab = [];
   screen();
   ctx.fillStyle = pal.water;
@@ -1454,7 +1458,8 @@ export function renderIso(t: number, dt: number) {
           const d = depth(mx, my);
           // kapatan binalar yarı saydam: çizimli binada ekran kutusuyla, kutu binada aracın önü
           // yerdeki arsalar (bahçe, tezgâh) kimseyi kapatmaz: saydamlaşmaz
-          const box = keys.length && !b.flat ? cellSprite(b, false) : null;
+          const plan = cellPlan(b),
+            box = plan && keys.length && !b.flat ? drawPlan(b, plan, false) : null;
           const hide = b.flat
             ? false
             : box
@@ -1466,7 +1471,7 @@ export function renderIso(t: number, dt: number) {
               const al = fadeAlpha(b, hide, 0.32, t);
               if (al < 1) screen();
               ctx.globalAlpha = al;
-              drawCell(b, L.night);
+              drawCell(b, L.night, plan);
               ctx.globalAlpha = 1;
             },
           ]);
@@ -1479,12 +1484,13 @@ export function renderIso(t: number, dt: number) {
           cy = m.y + m.h / 2 - 0.5;
         if (Math.abs(cx - CX) < R + 6 && Math.abs(cy - CY) < R + 6 && lmReady(m.name)) {
           const d = depth(cx, cy),
-            hide = occludes(d, drawLandmark(m, false));
+            plan = lmPlan(m),
+            hide = occludes(d, plan && plan.box);
           objs.push([
             d,
             () => {
               ctx.globalAlpha = fadeAlpha(m, hide, 0.4, t);
-              drawLandmark(m);
+              if (plan) drawLandmark(plan);
               ctx.globalAlpha = 1;
             },
           ]);

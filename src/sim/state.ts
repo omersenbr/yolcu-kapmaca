@@ -6,8 +6,15 @@ import type { Game } from './types';
 /* ================= OYUN DURUMU ================= */
 /* Modüller arası paylaşılan, değişen durum. Okuma doğrudan (canlı bağlantı), yazma setter ile. */
 export let G: Game | null = null;
+let sonOturum = 0;
 export function setG(g: Game | null) {
+  if (g) g.sessionId = ++sonOturum;
   G = g;
+}
+/** şimdiki oyuna bağlı denetleyici: await ya da setTimeout sonrası oyun bitti ya da değişti ise false döner */
+export function oturum(): () => boolean {
+  const sid = G ? G.sessionId : 0;
+  return () => (G ? G.sessionId === sid && !G.over : sid === 0);
 }
 export const DIFFS = {
   kolay: { label: 'Kolay', day: 600, world: 0.85, chase: 0.92, timer: 10, patience: 1.4, fight: 1.5, radius: 3.0 },

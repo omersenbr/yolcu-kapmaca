@@ -118,6 +118,64 @@ export function bfs(sx: number, sy: number, gx: number, gy: number, wantDist?: b
   }
   return best >= 0 && AFD[best] >= 0 ? DIRS[AFD[best]] : null;
 }
+/** bütün yol (başlangıç ve hedef dahil), yoksa []. Hedefe yönlü A*: adım maliyeti 1, uzaklık kare farkı olduğundan
+    toplam tahmin her adımda ya aynı kalır ya 2 artar; öncelik kuyruğu yerine iki yığın yeter. En kısa yolu verir,
+    oyunun rastgele üretecini kullanmaz (navigasyon çizgisi bunu çağırır). */
+let yolOnce: Int32Array | null = null,
+  yolG: Int32Array | null = null,
+  yolDamga: Int32Array | null = null,
+  yolKapali: Int32Array | null = null,
+  yolNo = 0;
+export function findPath(sx: number, sy: number, gx: number, gy: number): number[][] {
+  if (!isRoad(sx, sy) || !isRoad(gx, gy)) return [];
+  const n = COLS * ROWS;
+  if (!yolOnce || yolOnce.length !== n) {
+    yolOnce = new Int32Array(n);
+    yolG = new Int32Array(n);
+    yolDamga = new Int32Array(n);
+    yolKapali = new Int32Array(n);
+    yolNo = 0;
+  }
+  const no = ++yolNo,
+    s = sx + sy * COLS,
+    hedef = gx + gy * COLS;
+  let simdi = [s],
+    sonra: number[] = [];
+  yolOnce[s] = -1;
+  yolG[s] = 0;
+  yolDamga[s] = no;
+  while (simdi.length) {
+    const k = simdi.pop();
+    if (yolKapali[k] !== no) {
+      yolKapali[k] = no;
+      if (k === hedef) {
+        const yol: number[][] = [];
+        for (let q = k; q >= 0; q = yolOnce[q]) yol.push([q % COLS, (q / COLS) | 0]);
+        return yol.reverse();
+      }
+      const x = k % COLS,
+        y = (k / COLS) | 0,
+        h = Math.abs(gx - x) + Math.abs(gy - y),
+        ng = yolG[k] + 1;
+      for (const [dx, dy] of DIRS) {
+        const nx = x + dx,
+          ny = y + dy;
+        if (!isRoad(nx, ny)) continue;
+        const nk = nx + ny * COLS;
+        if (yolKapali[nk] === no || (yolDamga[nk] === no && yolG[nk] <= ng)) continue;
+        yolDamga[nk] = no;
+        yolG[nk] = ng;
+        yolOnce[nk] = k;
+        (Math.abs(gx - nx) + Math.abs(gy - ny) < h ? simdi : sonra).push(nk);
+      }
+    }
+    if (!simdi.length) {
+      simdi = sonra;
+      sonra = [];
+    }
+  }
+  return [];
+}
 export function randNear(x, y, R) {
   for (let i = 0; i < 30; i++) {
     const c = Math.round(x + (Math.random() * 2 - 1) * R),

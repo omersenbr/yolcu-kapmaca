@@ -1,7 +1,7 @@
 // <auto-imports>
 import { DLG } from '../sim/content';
 import { $ } from '../core/dom';
-import { G } from '../sim/state';
+import { G, oturum } from '../sim/state';
 import { esc } from '../sim/util';
 import { buttons, setBubble, setCast, ui } from './comic';
 import { sayL } from './engine';
@@ -36,11 +36,11 @@ export function adBox() {
 export function playAd(target) {
   return new Promise<void>((res) => {
     const t0 = performance.now(),
-      game = G;
+      canli = oturum();
     target.innerHTML = adBox();
     const tick = () => {
       // reklam sürerken oyun bitti ya da değişti: sonuç yeni oyuna işlenmez
-      if (G !== game || !G || G.over) return;
+      if (!canli()) return;
       const left = 5 - Math.floor((performance.now() - t0) / 1000),
         n = $('adN');
       if (n) n.textContent = Math.max(0, left);

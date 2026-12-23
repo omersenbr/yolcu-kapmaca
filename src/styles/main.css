@@ -5579,11 +5579,26 @@ body:has(#comic:not([hidden])) :is(.nitroBtn, .driveBtn, .talkBtn, .adbtns) {
     height: 54px;
   }
 }
-/* açık zeminli küçük düğmelerde beyaz yazının konturu kalın */
-.home .sheet .shop .sbtn.buy:not(:disabled),
-.home .sheet:not(.th-tag) .shop .sbtn.buy:not(:disabled) {
+/* klavye açıkken görünen alan dar: portreler gizlenir, panel kendi içinde kayar */
+.panel.dar {
+  max-height: 100%;
+  overflow-y: auto;
+}
+.panel.dar .cast {
+  display: none;
+}
+/* parlak sarı düğmelerde koyu mürekkep yazı (kullanıcı kararı); yeşil, mavi ve kırmızıda beyaz 3D yazı kalır */
+.home .sheet:not(.th-tag):not(.th-police) :is(.btn:not(.alt), .shop .sbtn.buy):not(:disabled),
+:is(#end, .pauseov) .btn:not(.alt),
+.freeform .send,
+button.send,
+.panel.side .sf-tek {
+  color: #1b1a17;
+  -webkit-text-stroke: 0;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+.home .sheet.th-tag .shop .sbtn.buy:not(:disabled) {
   -webkit-text-stroke: 3px #141414;
-  text-shadow: 0 2px 0 #141414;
 }
 .home .sheet .shop .sbtn.buy s {
   color: #141414;

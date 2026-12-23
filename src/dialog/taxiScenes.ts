@@ -1,7 +1,7 @@
 // <auto-imports>
 import { DLG } from '../sim/content';
 import { ST, tutar } from './sahne';
-import { G, hourNow, mods } from '../sim/state';
+import { G, hourNow, mods, oturum } from '../sim/state';
 import { T, clamp, dist, esc, rnd, shuffle } from '../sim/util';
 import { rescue } from './ads';
 import { ask, closePanel, openPanel, say, setCast, ui } from './comic';
@@ -255,9 +255,9 @@ export function turfCheck(p) {
     startChase(e, P);
     e.turf = true;
   }
-  const game = G;
+  const canli = oturum();
   setTimeout(() => {
-    if (G !== game || G.over) return;
+    if (!canli()) return;
     toast(T(p.look.tourist ? ST().durakGeliyorTurist : ST().durakGeliyor, { durak: z.name }), true);
   }, 300);
 }
