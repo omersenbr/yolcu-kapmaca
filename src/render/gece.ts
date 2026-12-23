@@ -133,22 +133,39 @@ function suNoktalari() {
           }
   return sular;
 }
+export interface Marti {
+  x: number;
+  y: number;
+  /** uçtuğu yön (yerdeki açı) */
+  yon: number;
+  /** kanat çırpışı, −1…1 */
+  cirp: number;
+}
+/** ekrandaki martılar (3D görünüm kendi modeliyle çizer) */
+export function martiYerleri(t: number, inView: Kit['inView']): Marti[] {
+  const o: Marti[] = [];
+  if (!G || G.proto) return o;
+  for (const [cx, cy] of suNoktalari()) {
+    if (o.length >= E().marti) break;
+    if (!inView(cx, cy)) continue;
+    const f = hsh(cx, cy) * 6.28,
+      s = hsh(cy, cx) < 0.5 ? 1 : -1,
+      a = f + (reduce ? 0 : t * 0.32 * s);
+    o.push({
+      x: cx + Math.cos(a) * SUZ,
+      y: cy + Math.sin(a) * SUZ,
+      yon: a + (s * Math.PI) / 2,
+      // çoğunlukla süzülür, ara sıra birkaç kez kanat çırpar
+      cirp: reduce ? 0 : Math.max(0, Math.sin(t * 0.7 + f) - 0.55) * Math.sin(t * 9 + f) * 0.9,
+    });
+  }
+  return o;
+}
 function martilar(t: number, K: Kit) {
   const S = K.S;
-  let n = 0;
-  for (const [cx, cy] of suNoktalari()) {
-    if (n >= E().marti) return;
-    if (!K.inView(cx, cy)) continue;
-    n++;
-    const f = hsh(cx, cy) * 6.28,
-      yon = hsh(cy, cx) < 0.5 ? 1 : -1,
-      a = f + (reduce ? 0 : t * 0.32 * yon),
-      x = cx + Math.cos(a) * SUZ,
-      y = cy + Math.sin(a) * SUZ,
-      [gx, gy] = K.p(x, y, 0),
+  for (const { x, y, cirp } of martiYerleri(t, K.inView)) {
+    const [gx, gy] = K.p(x, y, 0),
       [mx, my] = K.p(x, y, 2.4),
-      // çoğunlukla süzülür, ara sıra birkaç kez kanat çırpar
-      cirp = reduce ? 0 : Math.max(0, Math.sin(t * 0.7 + f) - 0.55) * Math.sin(t * 9 + f) * 0.9,
       w = S * 0.46,
       ust = -S * (0.16 + cirp * 0.3);
     ctx.fillStyle = 'rgba(15,35,60,.2)';
@@ -294,9 +311,9 @@ function cay(t: number, K: Kit) {
 }
 
 /** şehir ambiyansı: ışık katmanından sonra, işaretlerden önce çizilir */
-export function drawAmbiyans(t: number, K: Kit) {
+export function drawAmbiyans(t: number, K: Kit, marti = true) {
   if (!G || G.proto) return;
-  martilar(t, K);
+  if (marti) martilar(t, K);
   mesaleler(t, K);
   cay(t, K);
 }

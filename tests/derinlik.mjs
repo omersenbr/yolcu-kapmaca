@@ -33,8 +33,9 @@ async function open(ad, kayit = {}) {
     for (const [k, m] of Object.entries({ trafik: 'sim/trafik', yet: 'sim/yetenek', mikro: 'sim/mikro', bakim: 'sim/bakim', itibar: 'sim/itibar', karar: 'sim/karar', career: 'sim/career', room: 'sim/room', mov: 'sim/movement', upd: 'sim/update', state: 'sim/state', content: 'sim/content', grid: 'sim/grid', game: 'sim/game', ride: 'sim/ridelife', pax: 'sim/passengers', nav: 'ui/navmap', ai: 'sim/ai', sahne: 'dialog/rideEvents', taxi: 'dialog/taxiScenes', tag: 'dialog/tagScenes' })) M[k] = await im(m);
     // Math.random geçici olarak sabitlenir
     window.sabit = (v, fn) => { const r = Math.random; Math.random = () => v; try { return fn(); } finally { Math.random = r; } };
-    window.yolcu = (ek = {}) => { const G = window.__yk.G, P = G.player, s = M.grid.STREETS.find((q) => Math.abs(q[0] - P.x) + Math.abs(q[1] - P.y) > 12);
-      return { x: Math.round(P.x), y: Math.round(P.y), dx: s[0], dy: s[1], dest: M.grid.district(s[0], s[1]), m: 20, driven: 20, fare: 250, state: 'ride', claim: null, look: M.pax.mkLook(), ...ek }; };
+    // Tag’cide yolcuların %12’si kılık değiştirmiş sivil polistir; onlar eşya unutmaz, testte sıradan yolcu istenir
+    window.yolcu = (ek = {}) => { let look; do look = M.pax.mkLook(); while (look.sting || look.tourist); const G = window.__yk.G, P = G.player, s = M.grid.STREETS.find((q) => Math.abs(q[0] - P.x) + Math.abs(q[1] - P.y) > 12);
+      return { x: Math.round(P.x), y: Math.round(P.y), dx: s[0], dy: s[1], dest: M.grid.district(s[0], s[1]), m: 20, driven: 20, fare: 250, state: 'ride', claim: null, look, ...ek }; };
   });
   return page;
 }

@@ -126,10 +126,38 @@ async function surus(ad, x, y) {
   }
   const kare = ((await p.evaluate(() => window.kare())) - n0) / ((Date.now() - t0) / 1000);
   check(yol > 5, `${ad}: araç 3D’de sürüldü (${yol.toFixed(0)} kare, ${panel} panel adımı)`);
-  check(enDoku < 110 && enUcgen < 400000, `${ad}: en çok ${enUcgen} üçgen, ${enDoku} doku, ${o.cagri} çizim çağrısı`);
+  // görsel sayfaları (küçük + büyütülmüş, bahçe katmanları) ve ~50 zemin karosu; dolaşınca ~111’de sabitlenir
+  check(enDoku < 140 && enUcgen < 400000, `${ad}: en çok ${enUcgen} üçgen, ${enDoku} doku, ${o.cagri} çizim çağrısı`);
   console.log(`  ${ad}: sahne hazırlığı ${o.js} ms, WebGL gönderimi ${o.gl} ms; yazılımla çizimde ${kare.toFixed(1)} kare/sn`);
   await p.close();
 }
+/** çözünürlük ayarı sahte saatle: kare süresi (ms) çözünürlüğün işlevi */
+async function netlik(ad, sure, uygun) {
+  // karar pencere boyuna bağlı değil: küçük pencere yazılımla çizimde testi hızlandırır
+  const p = await browser.newPage({ viewport: { width: 120, height: 210 }, deviceScaleFactor: 3 });
+  p.on('pageerror', (e) => errors.push(`${ad}: ${e.message}`));
+  await p.addInitScript((sure) => {
+    for (const [k, v] of Object.entries({ 'yk-name': 'R', 'yk-geri-sayim': '0', 'yk-ogretici': '0', 'yk-hepsi-acik': '1', 'yk-gorunum': '3d' })) localStorage.setItem(k, v);
+    const f = new Function('o', 'return ' + sure), raf = window.requestAnimationFrame.bind(window);
+    let v = performance.now(), son = 0;
+    window.sayi = 0;
+    performance.now = () => v;
+    window.requestAnimationFrame = (c) => raf((g) => {
+      if (g !== son) { son = g; window.sayi++; v += f(window.__yk?.uc?.()?.olcek || 2.5); }
+      c(v);
+    });
+  }, sure);
+  await p.goto(url);
+  await p.waitForFunction(() => window.__yk?.uc?.() && window.sayi > 620, null, { timeout: 150000 });
+  const o = await p.evaluate(() => window.__yk.uc().olcek);
+  check(uygun(o), `${ad}: çözünürlük ${o.toFixed(2)}`);
+  await p.close();
+}
+await Promise.all([
+  netlik('hızlı telefon', '16.7', (o) => o === 2.5),
+  netlik('ekran 30 kareye sabit', '33.3', (o) => o === 2.5),
+  netlik('yavaş telefon', '6 * o * o + 4', (o) => o >= 1.5 && o < 2.4),
+]);
 // geçiş ve sürüşler birbirinden bağımsız sayfalar
 await Promise.all([gecis().then(webglYok), surus('Sultanahmet', 121, 169), surus('Kız Kulesi', 143, 161)]);
 await browser.close();

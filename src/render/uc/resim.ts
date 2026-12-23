@@ -5,9 +5,11 @@
    Kütlelerin dışında kalan ayrıntı (çanak anten, çamaşır, ağaç, minare ucu) çizimin düzleminde duran ince karta,
    arsa yere serilir. Kameraya bakmayan yüzler (dönen kamera) görünen yüzün aynasını alır. */
 import * as T from 'three';
-import { img, ready } from '../../core/assets';
+import { assetUrl, img, ready } from '../../core/assets';
+import ARSA from '../../../data/arsa3d.json';
 import { MANIFEST } from '../../sim/content';
-import { type Parca, resimMal } from './malzeme';
+import { type Kabart, dizinle, kabart } from './hacim';
+import { type Parca, golgeMal, resimMal } from './malzeme';
 
 /** kutu: ön alt köşe (u, v), sol ve sağ uçların u’su, ön üst köşenin v’si; çatı isteğe bağlı */
 interface Kutu {
@@ -16,13 +18,35 @@ interface Kutu {
   kirma?: number[];
   /** eğik çatı: ön, sol ve sağ saçak köşelerinin v’leri */
   egik?: number[];
+  /** beşik çatı: mahya x boyunca, sol yüzdeki üçgenin tepe v’si */
+  besik?: number;
 }
 /** dönel kütle: eksenin u’su, sonra [yarı genişlik, v] halkaları (ilki yerde) */
 interface Doner {
   d: number;
   p: number[][];
 }
-type Kutle = Kutu | Doner;
+/** stadyum çanağı: çatı halkası, boşluk ve saha; her biri [orta u, orta v, x yarı boyu, z yarı boyu] (piksel) */
+interface Canak {
+  ust: number[];
+  ic: number[];
+  saha: number[];
+  /** duvar yüksekliği (piksel) */
+  h: number;
+  /** yarım çanak (amfi): açı aralığı, derece */
+  yay?: number[];
+  /** köşelilik: 2 oval, 4 yuvarlatılmış, 8+ dikdörtgen */
+  n: number;
+}
+/** arsa kenarında duvar ya da çit: [yükseklik, hangi kenarlar] */
+interface Duvar {
+  duvar: [number, 'dort' | 'on' | 'arka'];
+}
+/** direklerin üstünde yatay örtü: Kutu.k ile aynı ölçü, yalnız üst yüz */
+interface Tavan {
+  tavan: number[];
+}
+type Kutle = Kutu | Doner | Canak | Duvar | Tavan;
 const kt = (...k: number[]): Kutu => ({ k }),
   dn = (d: number, ...p: number[][]): Doner => ({ d, p });
 
@@ -59,6 +83,60 @@ const EV: Record<string, Kutle[][]> = {
     [kt(130, 224, 42, 218, 112)],
   ],
 };
+/** eski yalıların çatı tepesi (v) */
+const YALI_TEPE = [139, 147, 149, 146, 151, 149, 148, 145, 141, 143, 147, 139, 142, 146, 145, 145];
+/* eski (küçük) çizimler: yeni çizimlerin ardından gelir, 2.5D’deki gibi arada bir görünür */
+const tekrar = (n: number, f: (i: number) => Kutle[]) => Array.from({ length: n }, (_, i) => f(i + 4)),
+  bahceDuvari: Duvar = { duvar: [17, 'dort'] };
+EV.apartman.push(...tekrar(16, () => [kt(129, 248, 90, 168, 181)]));
+EV.kiremit.push(...tekrar(16, () => [{ k: [131, 257, 77, 184, 189], kirma: [131, 189, 73, 187, 133] }]));
+// ön köşe, sol ve sağ uç
+EV.yali.push(
+  ...[
+    [138, 78, 183],
+    [142, 87, 183],
+    [138, 84, 184],
+    [133, 80, 185],
+    [133, 79, 187],
+    [142, 82, 184],
+    [142, 83, 187],
+    [127, 81, 184],
+    [135, 82, 184],
+    [132, 79, 183],
+    [135, 77, 184],
+    [133, 80, 186],
+    [133, 78, 186],
+    [142, 82, 184],
+    [142, 82, 184],
+    [142, 78, 185],
+  ].map(([f, l, r], i): Kutle[] => [{ k: [f, 258, l, r, 193], kirma: [f, 193, l - 3, r + 4, YALI_TEPE[i]] }]),
+);
+EV.mahalle.push(
+  ...tekrar(16, (i): Kutle[] => {
+    if (i === 7) return [{ k: [131, 217, 88, 175, 188], kirma: [131, 188, 85, 177, 146] }, bahceDuvari];
+    if (i === 15) return [{ k: [120, 216, 88, 163, 184], besik: 160 }, bahceDuvari];
+    if (i === 17) return [kt(130, 212, 92, 163, 182), bahceDuvari];
+    if (i === 18) return [kt(125, 218, 93, 163, 170), bahceDuvari];
+    if (i === 19) return [{ k: [128, 217, 93, 165, 167], besik: 143 }, bahceDuvari];
+    return [kt(118, 215, 89, 158, 187), kt(150, 212, 118, 174, 187), bahceDuvari];
+  }),
+  ...tekrar(16, (j): Kutle[] => {
+    const i = j + 16;
+    if ([25, 30, 31, 33].includes(i)) return [kt(131, 231, 86, 175, 168), ...(i === 25 ? [] : [bahceDuvari])];
+    return [{ k: [130, 232, 84, 175, 174], besik: 149 }];
+  }),
+);
+EV.blok.push(
+  [kt(129, 258, 73, 185, 167)],
+  [kt(131, 258, 73, 189, 184), kt(152, 247, 98, 184, 142), kt(141, 238, 109, 159, 115)],
+  [kt(105, 258, 47, 210, 223), kt(170, 251, 74, 208, 216)],
+  [kt(86, 259, 62, 190, 202), kt(158, 254, 68, 180, 197)],
+  [kt(131, 258, 88, 171, 151)],
+  [dn(110, [43, 223], [43, 140], [35, 140], [35, 121], [1, 121]), kt(155, 258, 117, 192, 207)],
+  [kt(130, 258, 75, 185, 160)],
+  [kt(147, 258, 76, 182, 161)],
+  [kt(86, 233, 57, 145, 150), kt(170, 242, 130, 197, 162), kt(138, 258, 111, 165, 181)],
+);
 /** arsanın çizimdeki köşeleri: sol, alt, sağ */
 const TABAN: Record<string, number[]> = {
   apartman: [0, 184, 128, 257, 256, 184],
@@ -130,12 +208,25 @@ const SIMGELER: Record<string, Kutle[]> = {
     dn(205, [27, 215], [27, 185], [18, 168], [1, 158]),
   ],
   'Dolmabahçe Sarayı': [kt(225, 182, 140, 300, 96), kt(150, 225, 98, 192, 165), kt(340, 118, 282, 381, 60)],
-  'Rams Park': [kt(300, 318, 62, 462, 245)],
-  'Tüpraş Stadyumu': [kt(236, 338, 70, 432, 245), kt(330, 303, 318, 345, 235), kt(405, 243, 390, 420, 178)],
-  'Şükrü Saracoğlu Stadyumu': [kt(245, 322, 65, 455, 258)],
-  'Başakşehir Fatih Terim Stadyumu': [kt(238, 304, 55, 430, 232)],
-  'Atatürk Olimpiyat Stadı': [kt(232, 418, 30, 460, 372)],
-  'Harbiye Açıkhava': [],
+  'Rams Park': [{ ust: [264, 126, 120, 120], ic: [268, 114, 62, 57], saha: [278, 157, 38, 30], h: 70, n: 4 }],
+  'Tüpraş Stadyumu': [
+    { ust: [251, 123, 128, 128], ic: [251, 118, 76, 76], saha: [245, 153, 45, 34], h: 64, n: 2 },
+    kt(330, 303, 318, 345, 235),
+    kt(405, 243, 390, 420, 178),
+  ],
+  'Şükrü Saracoğlu Stadyumu': [
+    { ust: [260, 128, 109, 109], ic: [259, 125, 71, 54], saha: [270, 168, 48, 26], h: 67, n: 6 },
+  ],
+  'Başakşehir Fatih Terim Stadyumu': [
+    { ust: [245, 115, 106, 106], ic: [243, 107, 60, 53], saha: [247, 152, 35, 22], h: 65, n: 4 },
+  ],
+  'Atatürk Olimpiyat Stadı': [
+    { ust: [250, 263, 148, 148], ic: [250, 263, 141, 141], saha: [252, 287, 101, 101], h: 22, n: 2 },
+  ],
+  'Harbiye Açıkhava': [
+    { ust: [276, 151, 105, 105], ic: [276, 151, 100, 100], saha: [291, 186, 42, 42], h: 24, n: 2, yay: [78, 296] },
+    kt(413, 190, 283, 425, 136),
+  ],
   'KüçükÇiftlik Park': [kt(385, 186, 275, 415, 172)],
   'Volkswagen Arena': [kt(278, 308, 100, 446, 208)],
   'Zorlu PSM': [
@@ -213,9 +304,17 @@ class Yapici {
   p: number[] = [];
   uv: number[] = [];
   tip: number[] = [];
+  /** kartın kameraya dönerken etrafında döndüğü yer (x, z) */
+  mil: number[] = [];
+  milde: number[] = [0, 0];
+  /** yalnız kabartılmış parçalarda: yüzey yönü (ışık bandı buna göre) */
+  nor: number[] = [];
   on: V[][] = []; // önden görünen yüzlerin izdüşümü (maske)
   /** aynı yüzlerin köşelerinde kameraya yakınlık (z − x) */
   der: number[][] = [];
+  /** yüzün ait olduğu kütlenin ortası (x, z): kartı onun etrafında döner */
+  orta: number[][] = [];
+  kutle: number[] = [0, 0];
   constructor(
     public iz: Iz,
     private sx: number,
@@ -223,10 +322,15 @@ class Yapici {
     private W: number,
     private H: number,
   ) {}
+  /** aynı çizimden boş kurucu */
+  ayni() {
+    return new Yapici(this.iz, this.sx, this.sy, this.W, this.H);
+  }
   kose(q: V, px: V, tip: number) {
     this.p.push(q[0], q[1], q[2]);
     this.uv.push((this.sx + px[0]) / this.W, 1 - (this.sy + px[1]) / this.H);
     this.tip.push(tip);
+    this.mil.push(this.milde[0], this.milde[1]);
   }
   /** dışbükey yüz (dışarıdan saat yönünün tersine); ay: doku için nokta aynası */
   yuz(q: V[], ay: ((a: V) => V) | null = null, tip = 1) {
@@ -238,6 +342,7 @@ class Yapici {
     if (!ay) {
       this.on.push(px);
       this.der.push(q.map((a) => a[2] - a[0]));
+      this.orta.push(this.kutle);
     }
   }
   /** çizimdeki noktaya en yakın kütle kenarının derinliği: kart oraya yapışır, dikiş yeri açılmaz */
@@ -255,16 +360,51 @@ class Yapici {
         if (m < en) {
           en = m;
           d = this.der[i][j] + (this.der[i][j1] - this.der[i][j]) * t;
+          this.milde = this.orta[i];
         }
       }),
     );
     return d;
   }
+  /** çizimin kutusunu kabartır (hacim.ts); tip: 1 durur, 5 rüzgârda sallanır */
+  kabart(mk: Mk, o: Kabart, zemin: number, tip = 1) {
+    const iz = this.iz,
+      r = Math.SQRT1_2,
+      [x0, z0] = iz.yer((o.kutu[0] + o.kutu[2]) / 2, zemin),
+      dd = z0 - x0,
+      // 2:1 çizim: kamera yerden 30° yukarıda, sol önde (−x, +z)
+      cs = Math.sqrt(3) / 2;
+    while (this.nor.length < this.p.length) this.nor.push(0);
+    kabart(
+      mk.alfa,
+      {
+        yer: (u, v) => {
+          const X = (u - iz.ox - dd * iz.ez[0]) / (iz.ex[0] + iz.ez[0]),
+            Z = X + dd;
+          return [X, 0.016 + (iz.uv(X, 0, Z)[1] - v) / iz.ky, Z];
+        },
+        sag: [r, 0, r],
+        yukari: [0.5 * r, cs, -0.5 * r],
+        bak: [-cs * r, 0.5, cs * r],
+        olcek: (iz.ex[0] + iz.ez[0]) * r,
+      },
+      o,
+      (q, px, n) => {
+        this.kose(q, px, tip);
+        this.nor.push(n[0], n[1], n[2]);
+      },
+    );
+  }
   bitir() {
     const g = new T.BufferGeometry();
+    if (this.nor.length) {
+      while (this.nor.length < this.p.length) this.nor.push(0);
+      g.setAttribute('normal', new T.Float32BufferAttribute(this.nor, 3));
+    }
     g.setAttribute('position', new T.Float32BufferAttribute(this.p, 3));
     g.setAttribute('uv', new T.Float32BufferAttribute(this.uv, 2));
     g.setAttribute('aTip', new T.Float32BufferAttribute(this.tip, 1));
+    g.setAttribute('aMil', new T.Float32BufferAttribute(this.mil, 2));
     return g;
   }
 }
@@ -276,22 +416,133 @@ function kutuCoz(iz: Iz, [u, v, ul, ur, vt]: number[]) {
   return { x0, x1, z0, z1, h: (v - vt) / iz.ky };
 }
 function planla(iz: Iz, K: Kutle[]): Plan {
-  return {
-    kutular: K.map((q) => {
-      if ('k' in q) {
-        const b = kutuCoz(iz, q.k),
-          tepe = q.kirma ? (iz.uv((b.x0 + b.x1) / 2, 0, (b.z0 + b.z1) / 2)[1] - q.kirma[4]) / iz.ky : b.h;
-        return [b.x0, b.z0, b.x1, b.z1, q.kirma ? (b.h + tepe) / 2 : b.h * (q.egik ? 1.1 : 1)];
-      }
+  const kutular: number[][] = [];
+  for (const q of K) {
+    if ('duvar' in q || 'tavan' in q) continue;
+    if ('ust' in q) {
+      const c = canakCoz(iz, q);
+      kutular.push([c.x - c.ax, c.z - c.bz, c.x + c.ax, c.z + c.bz, c.h]);
+    } else if ('k' in q) {
+      const b = kutuCoz(iz, q.k),
+        tepe = q.kirma ? (iz.uv((b.x0 + b.x1) / 2, 0, (b.z0 + b.z1) / 2)[1] - q.kirma[4]) / iz.ky : b.h;
+      kutular.push([b.x0, b.z0, b.x1, b.z1, q.kirma ? (b.h + tepe) / 2 : b.h * (q.egik || q.besik ? 1.1 : 1)]);
+    } else {
       const [x, z] = iz.yer(q.d, q.p[0][1]),
         r = q.p[0][0] / (iz.ex[0] * Math.SQRT2);
-      return [x - r, z - r, x + r, z + r, ((q.p[0][1] - q.p[q.p.length - 1][1]) / iz.ky) * 0.8];
-    }),
-  };
+      kutular.push([x - r, z - r, x + r, z + r, ((q.p[0][1] - q.p[q.p.length - 1][1]) / iz.ky) * 0.8]);
+    }
+  }
+  return { kutular };
+}
+/** çanağın yerdeki ortası, yarı boyları ve yüksekliği (kare) */
+function canakCoz(iz: Iz, q: Canak) {
+  const [x, z] = iz.yer(q.ust[0], q.ust[1] + q.h);
+  return { x, z, ax: q.ust[2] / iz.ex[0], bz: q.ust[3] / iz.ez[0], h: q.h / iz.ky };
+}
+function canak(y: Yapici, q: Canak) {
+  const iz = y.iz,
+    c = canakCoz(iz, q),
+    n = 40,
+    hs = Math.max(0.03, (q.ust[1] + q.h - q.saha[1]) / iz.ky), // sahanın çizimdeki yüksekliği
+    halka = ([u, v, a, b]: number[], h: number, kose: number, yer = h): V[] => {
+      const [x, z] = iz.yer(u, v + h * iz.ky);
+      return Array.from({ length: n }, (_, i) => {
+        const t = (i / n) * Math.PI * 2,
+          ct = Math.cos(t),
+          st = Math.sin(t),
+          f = (w: number) => Math.sign(w) * Math.abs(w) ** (2 / kose);
+        return [x + (f(ct) * a) / iz.ex[0], yer, z + (f(st) * b) / iz.ez[0]];
+      });
+    },
+    U = halka(q.ust, c.h, q.n),
+    I = halka(q.ic, c.h, Math.max(q.n, 2)),
+    F = halka(q.saha, hs, q.n > 2 ? 10 : 2),
+    A = U.map(([a, , b]): V => [a, 0, b]),
+    // kameraya bakan yüz çizimin kendisini, ötekiler karşı tarafın görüntüsünü alır
+    dose = (Q: V[]) => {
+      const e = (i: number, j: number) => [Q[j][0] - Q[i][0], Q[j][1] - Q[i][1], Q[j][2] - Q[i][2]],
+        a = e(0, 1),
+        b = e(0, 2),
+        nx = a[1] * b[2] - a[2] * b[1],
+        ny = a[2] * b[0] - a[0] * b[2],
+        nz = a[0] * b[1] - a[1] * b[0];
+      // yüzün çizimde en iyi göründüğü yer: kendisi ya da karşısındaki simetriği
+      const L = Math.hypot(nx, ny, nz) || 1,
+        bak = (mx: number, mz: number) => (-nx * mx * 0.612 + ny * 0.5 + nz * mz * 0.612) / L;
+      if (bak(1, 1) > 0.3) return y.yuz(Q);
+      const [mx, mz] = [
+        [1, 1],
+        [-1, 1],
+        [1, -1],
+        [-1, -1],
+      ].reduce((p, q) => (bak(q[0], q[1]) > bak(p[0], p[1]) + 0.01 ? q : p));
+      y.yuz(Q, (q) => [c.x + mx * (q[0] - c.x), q[1], c.z + mz * (q[2] - c.z)]);
+    };
+  y.kutle = [c.x, c.z];
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n,
+      aci = ((i + 0.5) / n) * 360;
+    if (q.yay && (aci < q.yay[0] || aci > q.yay[1])) continue;
+    dose([A[j], A[i], U[i], U[j]]);
+    dose([U[j], U[i], I[i], I[j]]);
+    dose([I[j], I[i], F[i], F[j]]);
+  }
+  if (!q.yay) y.yuz([...F].reverse());
+}
+function duvarlar(y: Yapici, [hpx, hangi]: [number, string]) {
+  const h = hpx / y.iz.ky,
+    e = 0.49,
+    K: V[] = [
+      [-e, 0, -e],
+      [-e, 0, e],
+      [e, 0, e],
+      [e, 0, -e],
+    ],
+    ust = (a: V): V => [a[0], h, a[2]],
+    ayna = (a: V): V => [-a[0], a[1], -a[2]];
+  for (let i = 0; i < 4; i++) {
+    const on = i < 2; // 0: −x, 1: +z kenarı kameraya yakın
+    if ((hangi === 'on' && !on) || (hangi === 'arka' && on)) continue;
+    const a = K[i],
+      b = K[(i + 1) % 4],
+      D = [a, b, ust(b), ust(a)],
+      I = [b, a, ust(a), ust(b)],
+      cift = hangi === 'dort'; // karşı kenar da varsa görünmeyen yüz onun görüntüsünü alır
+    if (on) {
+      y.yuz(D);
+      if (cift) y.yuz(I, ayna);
+      else y.yuz(I, (q) => q);
+    } else {
+      y.yuz(I);
+      if (cift) y.yuz(D, ayna);
+      else y.yuz(D, (q) => q);
+    }
+  }
 }
 function kutleler(y: Yapici, K: Kutle[]) {
   const iz = y.iz;
   for (const q of K) {
+    y.kutle = [0, 0];
+    if ('ust' in q) {
+      canak(y, q);
+      continue;
+    }
+    if ('duvar' in q) {
+      duvarlar(y, q.duvar);
+      continue;
+    }
+    if ('tavan' in q) {
+      const { x0, x1, z0, z1, h } = kutuCoz(iz, q.tavan),
+        Q: V[] = [
+          [x0, h, z1],
+          [x1, h, z1],
+          [x1, h, z0],
+          [x0, h, z0],
+        ];
+      y.yuz(Q);
+      y.yuz([...Q].reverse(), (a) => a);
+      continue;
+    }
     if ('k' in q) {
       const { x0, x1, z0, z1, h } = kutuCoz(iz, q.k),
         cx = (x0 + x1) / 2,
@@ -299,6 +550,7 @@ function kutleler(y: Yapici, K: Kutle[]) {
         ax = (a: V): V => [2 * cx - a[0], a[1], a[2]],
         az = (a: V): V => [a[0], a[1], 2 * cz - a[2]],
         axz = (a: V): V => ax(az(a));
+      y.kutle = [cx, cz];
       // köşe yükseklikleri: ön (x0,z1), sol (x0,z0), sağ (x1,z1), arka
       let hF = h,
         hL = h,
@@ -339,6 +591,36 @@ function kutleler(y: Yapici, K: Kutle[]) {
         ],
         az,
       );
+      if (q.besik) {
+        const o = 0.03,
+          P = (iz.uv(x0, 0, cz)[1] - q.besik) / iz.ky;
+        y.yuz([
+          [x0, h, z0],
+          [x0, h, z1],
+          [x0, P, cz],
+        ]);
+        y.yuz(
+          [
+            [x1, h, z1],
+            [x1, h, z0],
+            [x1, P, cz],
+          ],
+          ax,
+        );
+        y.yuz([
+          [x0 - o, h, z1 + o],
+          [x1 + o, h, z1 + o],
+          [x1 + o, P, cz],
+          [x0 - o, P, cz],
+        ]);
+        y.yuz([
+          [x1 + o, h, z0 - o],
+          [x0 - o, h, z0 - o],
+          [x0 - o, P, cz],
+          [x1 + o, P, cz],
+        ]);
+        continue;
+      }
       if (!q.kirma) {
         const o = q.egik ? 0.035 : 0; // saçak
         y.yuz([
@@ -361,8 +643,10 @@ function kutleler(y: Yapici, K: Kutle[]) {
       y.yuz([L, F, Tp]);
       y.yuz([F, Rr, Tp]);
       // arka yüzler çizimde görünmez: karşı yüzün aynası
-      y.yuz([Rr, B, Tp], axz);
-      y.yuz([B, L, Tp], axz);
+      // (basık çatıda arka yüz de görünür, o zaman çizimin kendisi)
+      const arka = iz.uv(Tp[0], Tp[1], Tp[2])[1] > iz.uv(B[0], B[1], B[2])[1] ? null : axz;
+      y.yuz([Rr, B, Tp], arka);
+      y.yuz([B, L, Tp], arka);
     } else {
       const [x, z] = iz.yer(q.d, q.p[0][1]),
         n = q.p[0][0] > 15 ? 18 : 8,
@@ -394,12 +678,12 @@ function kutleler(y: Yapici, K: Kutle[]) {
   }
 }
 /** çizimin saydamlığı ve kütle maskesi küçük bir tuvalde okunur */
-function maskeler(im: CanvasImageSource, sx: number, sy: number, w: number, h: number, on: V[][]) {
+function maskeler(im: CanvasImageSource, sx: number, sy: number, w: number, h: number, on: V[][], buyuk = 1) {
   const c = document.createElement('canvas');
   c.width = w;
   c.height = h;
   const g = c.getContext('2d', { willReadFrequently: true })!;
-  g.drawImage(im, sx, sy, w, h, 0, 0, w, h);
+  g.drawImage(im, sx, sy, w * buyuk, h * buyuk, 0, 0, w, h);
   const alfa = g.getImageData(0, 0, w, h).data;
   g.clearRect(0, 0, w, h);
   g.fillStyle = g.strokeStyle = '#000';
@@ -416,11 +700,12 @@ function maskeler(im: CanvasImageSource, sx: number, sy: number, w: number, h: n
 }
 type Mk = ReturnType<typeof maskeler>;
 /** arsa: yere serilir; binanın arkasında kalan (çizimde görünmeyen) yer düz arsa renginde */
-function arsa(y: Yapici, mk: Mk, w: number, h: number, n: number) {
+function arsa(y: Yapici, mk: Mk, w: number, h: number, n: number, yakin = false) {
   const iz = y.iz,
     nx = Math.round(n * w),
     nz = Math.round(n * h),
     bos = iz.uv(w * 0.42, 0, -h * 0.2); // sağ köşeye yakın boş zemin
+  const kare: { q: V[]; px: V[]; m: V; gizli: boolean }[] = [];
   for (let i = 0; i < nx; i++)
     for (let j = 0; j < nz; j++) {
       const x0 = -w / 2 + (w * i) / nx,
@@ -434,12 +719,26 @@ function arsa(y: Yapici, mk: Mk, w: number, h: number, n: number) {
           [x0, 0, z0],
         ],
         px = q.map((a) => iz.uv(a[0], 0, a[2])),
-        m = iz.uv((x0 + x1) / 2, 0, (z0 + z1) / 2),
-        // karenin biraz arkası da kapalıysa çizimde burada bina var
-        gizli = mk.dolu(m[0], m[1]) > 0 || px.filter((a) => mk.dolu(a[0], a[1]) > 0).length > 1;
-      for (const t of [0, 1, 2, 0, 2, 3])
-        y.kose([q[t][0], 0.014, q[t][2]], gizli ? [bos[0] + (t % 2) * 2, bos[1] + (t >> 1) * 2] : px[t], 0);
+        m = iz.uv((x0 + x1) / 2, 0, (z0 + z1) / 2);
+      // çizimde burada bina var; kütlenin önünde kalan kare (ön köşesi açık) çizimin kendisini gösterir
+      const kac = px.filter((a) => mk.dolu(a[0], a[1]) > 0).length,
+        on = !mk.dolu(px[0][0], px[0][1] - 1);
+      kare.push({ q, px, m, gizli: on ? kac > 2 : kac > 1 || mk.dolu(m[0], m[1]) > 0 });
     }
+  const acik = kare.filter((k) => !k.gizli && mk.alfa(k.m[0], k.m[1]) > 200);
+  for (const k of kare) {
+    let r = bos;
+    if (k.gizli && yakin && acik.length) {
+      // bahçede kapalı yer en yakın açık zeminin rengini alır
+      let en = Infinity;
+      for (const o of acik) {
+        const d = (o.m[0] - k.m[0]) ** 2 + 4 * (o.m[1] - k.m[1]) ** 2;
+        if (d < en) [en, r] = [d, o.m];
+      }
+    }
+    for (const t of [0, 1, 2, 0, 2, 3])
+      y.kose([k.q[t][0], 0.014, k.q[t][2]], k.gizli ? [r[0] + (t % 2) * 2, r[1] + (t >> 1) * 2] : k.px[t], 0);
+  }
 }
 /** kütlelerin dışında kalan çizim: kameraya dik duran, en yakın kütlenin kenarına yapışan kart */
 function kart(y: Yapici, mk: Mk, w: number, h: number, ad: number, hep = false, ust = 0) {
@@ -477,9 +776,19 @@ function kart(y: Yapici, mk: Mk, w: number, h: number, ad: number, hep = false, 
           [u, v],
         ],
         q = px.map((a) => kose(a[0], a[1]));
+      if (!hep && !ust)
+        for (const j of [0, 1])
+          if (q[j][1] < 0.014) {
+            // kartın yerin altında kalan ucu kesilir
+            px[j] = [px[j][0], Math.max(v, px[j][1] - (0.014 - q[j][1]) * iz.ky)];
+            q[j] = [q[j][0], 0.014, q[j][2]];
+          }
       if (!hep && q.every((a) => a[1] <= 0.02)) continue; // yerdeki kısım arsada
+      if (!ust) y.derinlik((u + u1) / 2, (v + v1) / 2);
+      else y.milde = [0, 0];
       for (const t of [0, 1, 2, 0, 2, 3]) y.kose(q[t], px[t], 2 + ust);
     }
+  y.milde = [0, 0];
 }
 /** gece yanan camlar: çizimdeki cam dikdörtgeni duvarın hemen önünde */
 function camlar(y: Yapici, P: number[][], K: Kutu) {
@@ -508,7 +817,9 @@ function camlar(y: Yapici, P: number[][], K: Kutu) {
 function aynala(g: T.BufferGeometry) {
   const p = g.attributes.position.array as Float32Array,
     u = g.attributes.uv.array as Float32Array,
-    t = g.attributes.aTip.array as Float32Array;
+    t = g.attributes.aTip.array as Float32Array,
+    d = g.attributes.aMil.array as Float32Array;
+  for (let i = 0; i < d.length; i += 2) [d[i], d[i + 1]] = [-d[i + 1], -d[i]];
   for (let i = 0; i < p.length; i += 3) [p[i], p[i + 2]] = [-p[i + 2], -p[i]];
   // yön ters döndü: üçgenlerin 2. ve 3. köşesi yer değiştirir
   for (let i = 0; i < t.length; i += 3) {
@@ -517,18 +828,38 @@ function aynala(g: T.BufferGeometry) {
     for (let k = 0; k < 3; k++) [p[a * 3 + k], p[b * 3 + k]] = [p[b * 3 + k], p[a * 3 + k]];
     for (let k = 0; k < 2; k++) [u[a * 2 + k], u[b * 2 + k]] = [u[b * 2 + k], u[a * 2 + k]];
     [t[a], t[b]] = [t[b], t[a]];
+    for (let k = 0; k < 2; k++) [d[a * 2 + k], d[b * 2 + k]] = [d[b * 2 + k], d[a * 2 + k]];
   }
   return g;
 }
 
+/** ayakta duran tek nesne (masa, ağaç, satıcı): dibinden yere basar, çizimi kabartılır */
+function nesne(y: Yapici, mk: Mk, [a, b, d, e, zemin]: number[]) {
+  y.kabart(mk, { kutu: [a, b, d, e], ad: 9, kalin: 26, arka: 'ayna' }, zemin ?? e);
+}
+
+/* ---- dokular: 3D’de iki kat büyütülmüş çizim (assets/hd); inene kadar, yoksa hep, küçüğü ---- */
+export type Model = Parca[] & { bekle?: HTMLImageElement[]; kucuk?: HTMLImageElement };
+const hdYol = (yol: string, ek = '') => yol.replace('assets/', 'assets/hd/').replace('.webp', ek + '.webp');
+/** inmişse büyük görsel; iniyorsa sıraya yazılır, yoksa null */
+export function hd(yol: string, bekle: HTMLImageElement[]) {
+  if (!assetUrl(yol)) return null;
+  const im = img(yol);
+  if (!im.complete) bekle.push(im);
+  return ready(im) ? im : null;
+}
+const model = (p: Parca[], bekle: HTMLImageElement[], kucuk: HTMLImageElement): Model =>
+  Object.assign(p, bekle.length ? { bekle, kucuk } : {});
+
 /* ---- evler, ağaçlar, bahçeler ---- */
-/** türün çizimi: yeni sayfaların ilk çizimleri; ağaç, bahçe ve tezgâhta hepsi */
+/** ağaç sayfasının satırlarında yaprak kütlesinin ortası (hücre boyunun payı); servi dik durur */
+const AGAC_ORTA = [0.42, undefined, 0.26, 0.42];
 export const cesit = (cat: string): number =>
   EV[cat] ? EV[cat].length : MANIFEST.sprites_iso[cat] ? MANIFEST.sprites_iso[cat].count : 0;
 const evIz = (cat: string, i: number) => {
-  if (TABAN[cat]) return Iz.taban(TABAN[cat]);
-  const S = MANIFEST.sprites_iso[cat],
-    al = (v: any, d: number) => (Array.isArray(v) ? v[i] : (v ?? d)),
+  const S = MANIFEST.sprites_iso[cat];
+  if (TABAN[cat] && i < S.yeni) return Iz.taban(TABAN[cat]);
+  const al = (v: any, d: number) => (Array.isArray(v) ? v[i] : (v ?? d)),
     w = S.w[i],
     alt = S.ch - 2 - (cat === 'agac' ? 0 : w * al(S.kaide, 0.05));
   // ağaçta gövdenin dibi yerin ortası
@@ -539,25 +870,100 @@ const evIz = (cat: string, i: number) => {
   }
   return Iz.taban([S.cw / 2 - w / 2, alt - w / 4, S.cw / 2, alt, S.cw / 2 + w / 2, alt - w / 4]);
 };
+/** bahçe ve tezgâhın kütleleri (data/arsa3d.json) */
+function arsaKutle(cat: string, i: number): Kutle[] {
+  const A = (ARSA as any)[cat],
+    K: Kutle[] = [];
+  if (A.kutu[i]) K.push(A.kutu[i]);
+  if (A.duvar[i]) K.push({ duvar: A.duvar[i] });
+  if (A.tavan[i]) K.push({ tavan: A.tavan[i] });
+  return K;
+}
 export const evPlan = (cat: string, i: number): Plan => (EV[cat] ? planla(evIz(cat, i), EV[cat][i]) : { kutular: [] });
 /** görsel henüz inmediyse null */
-export function evModel(cat: string, i: number): Parca[] | null {
+export function evModel(cat: string, i: number): Model | null {
   const S = MANIFEST.sprites_iso[cat],
     im = img(S.file);
   if (!ready(im)) return null;
   const sx = (i % S.cols) * S.cw,
     sy = Math.floor(i / S.cols) * S.ch,
-    y = new Yapici(evIz(cat, i), sx, sy, im.naturalWidth, im.naturalHeight),
+    bekle: HTMLImageElement[] = [];
+  if ((ARSA as any)[cat]) {
+    const yer = hd(hdYol(S.file, '_yer'), bekle),
+      nes = hd(hdYol(S.file, '_nesne'), bekle),
+      yeni = (d: HTMLImageElement) =>
+        new Yapici(
+          evIz(cat, i),
+          sx,
+          sy,
+          d === im ? im.naturalWidth : S.cols * S.cw,
+          d === im ? im.naturalHeight : Math.ceil(S.count / S.cols) * S.ch,
+        );
+    if (yer && nes) {
+      const y = yeni(yer),
+        n = yeni(nes),
+        N = (ARSA as any)[cat].nesne[i] as number[][];
+      kutleler(y, arsaKutle(cat, i));
+      const mk = maskeler(im, sx, sy, S.cw, S.ch, y.on);
+      arsa(y, mk, 1, 1, y.on.length ? 16 : 6, true);
+      const P = [{ geo: y.bitir(), ...resimMal(yer) }];
+      if (N.length) {
+        const nk = maskeler(
+          nes,
+          (sx * nes.naturalWidth) / (S.cols * S.cw),
+          (sy * nes.naturalHeight) / (Math.ceil(S.count / S.cols) * S.ch),
+          S.cw,
+          S.ch,
+          [],
+          nes.naturalWidth / (S.cols * S.cw),
+        );
+        for (const q of N) nesne(n, nk, q);
+        P.push({ geo: n.bitir(), ...resimMal(nes) });
+      }
+      return P;
+    }
+    const y = yeni(im);
+    arsa(y, maskeler(im, sx, sy, S.cw, S.ch, []), 1, 1, 6);
+    return model([{ geo: y.bitir(), ...resimMal(im) }], bekle, im);
+  }
+  // eski çizimlerin büyütülmüşü ayrı sayfada, hücresinin dolu penceresi kesilmiş
+  const nY = S.yeni ?? S.count,
+    E = i >= nY ? S.eski3d : null,
+    b = hd(hdYol(S.file, E ? '_eski' : ''), bekle),
+    e = i - nY,
+    satir = Math.ceil(nY / S.cols),
+    y = !b
+      ? new Yapici(evIz(cat, i), sx, sy, im.naturalWidth, im.naturalHeight)
+      : E
+        ? new Yapici(
+            evIz(cat, i),
+            (e % E.cols) * E.w - E.x,
+            Math.floor(e / E.cols) * E.h - E.y,
+            E.cols * E.w,
+            Math.ceil((S.count - nY) / E.cols) * E.h,
+          )
+        : new Yapici(evIz(cat, i), sx, sy, S.cols * S.cw, satir * S.ch),
     K = EV[cat] && EV[cat][i];
   if (K) kutleler(y, K);
   const mk = maskeler(im, sx, sy, S.cw, S.ch, y.on);
-  if (cat === 'agac') kart(y, mk, S.cw, S.ch, 400, true);
-  else {
-    arsa(y, mk, 1, 1, K ? 14 : 6);
-    if (K) kart(y, mk, S.cw, S.ch, 7);
+  if (cat === 'agac') {
+    const o: Kabart = {
+        kutu: [0, 0, S.cw - 1, S.ch - 1],
+        ad: 9,
+        kalin: 80,
+        arka: 'ayna',
+        tepe: AGAC_ORTA[i >> 2] && S.ch * AGAC_ORTA[i >> 2]!,
+      },
+      g = y.ayni();
+    y.kabart(mk, o, S.ch - 8, 5);
+    g.kabart(mk, { ...o, ad: 18, arka: 'yok' }, S.ch - 8);
+    const im1 = b || im;
+    return model([{ geo: y.bitir(), ...resimMal(im1), golge: golgeMal(im1), golgeGeo: dizinle(g.bitir()) }], bekle, im);
   }
+  arsa(y, mk, 1, 1, K ? 14 : 6, !!E);
+  if (K) kart(y, mk, S.cw, S.ch, 7);
   if (K && S.pencere && S.pencere[i]) camlar(y, S.pencere[i], K[0] as Kutu);
-  return [{ geo: y.bitir(), ...resimMal(im) }];
+  return model([{ geo: y.bitir(), ...resimMal(b || im) }], bekle, im);
 }
 
 /* ---- simge yapılar: çizimin arsası, haritadaki alana sığan en büyük parça; gerekirse aynalı ---- */
@@ -578,17 +984,36 @@ export function simgePlan(ad: string, w: number, h: number): Plan {
   if (q.ayna) P.kutular = P.kutular.map(([a, b, c, d, e]) => [-d, -c, -b, -a, e]);
   return P;
 }
-export function simgeModel(ad: string, w: number, h: number): Parca[] | null {
+export function simgeModel(ad: string, w: number, h: number): Model | null {
   const q = simgeYer(ad, w, h),
     im = img(q.L.file);
   if (!ready(im)) return null;
   const y = new Yapici(Iz.taban(q.L.taban, q.w, q.h), 0, 0, im.naturalWidth, im.naturalHeight);
+  const bekle: HTMLImageElement[] = [],
+    b = hd(hdYol(q.L.file), bekle);
   kutleler(y, SIMGELER[ad]);
-  const mk = maskeler(im, 0, 0, q.L.w, q.L.h, y.on);
+  const tur = Object.keys(ARSA).find((k) => q.L.file.includes(k)),
+    yer = tur ? hd(hdYol(q.L.file, '_yer'), bekle) : null,
+    nes = tur ? hd(hdYol(q.L.file, '_nesne'), bekle) : null,
+    mk = maskeler(im, 0, 0, q.L.w, q.L.h, y.on);
+  if (yer && nes) {
+    // ağaçları ayrı ayrı duran simge yapı (Harbiye)
+    const n = new Yapici(y.iz, 0, 0, q.L.w, q.L.h),
+      nk = maskeler(nes, 0, 0, q.L.w, q.L.h, [], nes.naturalWidth / q.L.w);
+    for (const r of (ARSA as any)[tur!].nesne[0]) nesne(n, nk, r);
+    arsa(y, mk, q.w, q.h, 26 / Math.max(q.w, q.h), true);
+    return [
+      [y, yer],
+      [n, nes],
+    ].map(([k, d]: any) => {
+      const g = k.bitir();
+      return { geo: q.ayna ? aynala(g) : g, ...resimMal(d) };
+    });
+  }
   arsa(y, mk, q.w, q.h, 26 / Math.max(q.w, q.h));
   kart(y, mk, q.L.w, q.L.h, 9);
   const g = y.bitir();
-  return [{ geo: q.ayna ? aynala(g) : g, ...resimMal(im) }];
+  return model([{ geo: q.ayna ? aynala(g) : g, ...resimMal(b || im) }], bekle, im);
 }
 
 /* ---- araçlar: dört görünüm (ön, arka ve aynaları); kameraya uyan çizim seçilir ---- */

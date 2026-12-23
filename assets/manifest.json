@@ -662,6 +662,7 @@
  "sprites_iso": {
   "_not": "2.5D bina sayfaları (sabit kamera, 45°): her nesne hücrenin alt ortasında; w: kaide (arsa) genişliği px; pencere: gece yanabilen camlar, yalnız yeni çizimlerde [x, y, en, boy, cephe −1 sol / 1 sağ] hücre pikseli (src/render/gece.ts).",
   "apartman": {
+   "eski3d": {"x": 74, "y": 126, "w": 111, "h": 136, "cols": 6},
    "file": "assets/sprites_iso/apartman.webp",
    "cols": 4,
    "count": 20,
@@ -738,6 +739,7 @@
    "yeniPay": 0.75
   },
   "mahalle": {
+   "eski3d": {"x": 59, "y": 111, "w": 145, "h": 141, "cols": 6},
    "file": "assets/sprites_iso/mahalle.webp",
    "cols": 4,
    "count": 36,
@@ -862,6 +864,7 @@
    "yeniPay": 0.75
   },
   "kiremit": {
+   "eski3d": {"x": 69, "y": 122, "w": 123, "h": 140, "cols": 6},
    "file": "assets/sprites_iso/kiremit.webp",
    "cols": 4,
    "count": 20,
@@ -938,6 +941,7 @@
    "yeniPay": 0.75
   },
   "yali": {
+   "eski3d": {"x": 68, "y": 134, "w": 125, "h": 128, "cols": 6},
    "file": "assets/sprites_iso/yali.webp",
    "cols": 4,
    "count": 20,
@@ -1014,6 +1018,7 @@
    "yeniPay": 0.75
   },
   "blok": {
+   "eski3d": {"x": 44, "y": 84, "w": 170, "h": 178, "cols": 6},
    "file": "assets/sprites_iso/blok.webp",
    "cols": 4,
    "count": 13,
