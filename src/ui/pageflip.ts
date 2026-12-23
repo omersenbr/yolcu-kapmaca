@@ -2,7 +2,7 @@
 import { $ } from '../core/dom';
 import { reduce } from '../core/dom';
 import { ui } from '../dialog/comic';
-import { cv } from '../render/view';
+import { stage, yuzey } from '../render/view';
 // </auto-imports>
 /* ================= SAYFA ÇEVİRME: ekran sağ alt köşesinden kıvrılarak çevrilir (~0,68 sn) ================= */
 export function pageTurn() {
@@ -16,7 +16,7 @@ export function pageTurn() {
   if (vis(ui.comic)) src = ui.comic;
   else if (vis(endEl)) src = endEl;
   else if (vis(startEl)) src = startEl;
-  const host = src || cv,
+  const host = src || stage,
     rect = host.getBoundingClientRect(),
     W = rect.width,
     H = rect.height;
@@ -30,11 +30,11 @@ export function pageTurn() {
   pg.className = 'pg';
   if (!src) {
     const c = document.createElement('canvas');
-    c.width = cv.width;
-    c.height = cv.height;
+    c.width = yuzey.katmanlar[0].width;
+    c.height = yuzey.katmanlar[0].height;
     c.style.cssText = 'position:absolute;inset:0;width:100%;height:100%';
     try {
-      c.getContext('2d').drawImage(cv, 0, 0);
+      for (const k of yuzey.katmanlar) c.getContext('2d').drawImage(k, 0, 0, c.width, c.height);
     } catch (e) {}
     pg.appendChild(c);
   } else {

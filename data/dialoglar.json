@@ -4350,6 +4350,8 @@
   "baslik": "Görünüm",
   "mod25": "2.5D (eğik kamera)",
   "modUst": "Üstten",
+  "mod3d": "3D (Deneme)",
+  "yok3d": "Bu cihazda 3D açılamadı, 2.5D ile devam.",
   "egim": "Eğim",
   "aci": "Açı",
   "yakin": "Yakınlık",

@@ -7,7 +7,7 @@ import { initInput } from './input/input';
 import { COLS, ROWS, initGrid } from './sim/grid';
 import { collectSprites, initPainter } from './map/painter';
 import { render } from './render/render';
-import { TS, cam, resize } from './render/view';
+import { TS, cam, cv, resize, yuzey } from './render/view';
 import { initHud } from './ui/hud';
 import { initMenu } from './ui/menu';
 import { initPathfinding } from './sim/pathfinding';
@@ -24,7 +24,9 @@ import { board } from './sim/game';
 import { renderIso } from './render/iso';
 import { juice, juiceFrame, surusFrame } from './ui/juice';
 import { hudFrame } from './ui/hudplus';
-import { isoCfg } from './render/isoView';
+import { isoCfg, setIso } from './render/isoView';
+import { toast } from './ui/hud';
+import { DLG } from './sim/content';
 import * as mp from './net/mp';
 import { fight } from './fight/fight';
 import { openPanel } from './dialog/comic';
@@ -37,12 +39,47 @@ import dlgUrl from '/data/dialoglar.json?url';
 import manifestUrl from '/assets/manifest.json?url';
 import ecoUrl from '/data/ekonomi.json?url';
 
+/* ---- 3D görünüm: kod yalnız seçilince indirilir; hazır olana kadar ya da WebGL yoksa 2.5D çizilir ---- */
+let uc: typeof import('./render/three') | null = null,
+  ucBekle = false,
+  ucAcik = false;
+function ucHazir(): boolean {
+  if (isoCfg.mod === '3d' && !uc && !ucBekle) {
+    ucBekle = true;
+    import('./render/three')
+      .then((m) => {
+        m.kur();
+        uc = m;
+      })
+      .catch((e) => {
+        console.warn('3D açılamadı:', e && e.message);
+        ucKapat();
+      })
+      .finally(() => (ucBekle = false));
+  }
+  if (isoCfg.mod === '3d' && uc && !uc.calisiyor()) ucKapat();
+  const ac = isoCfg.mod === '3d' && !!uc;
+  if (ac !== ucAcik) {
+    ucAcik = ac;
+    cv.hidden = ac;
+    $('cv3d').hidden = $('cv3dust').hidden = !ac;
+    yuzey.katmanlar = ac ? uc!.katmanlar() : [cv];
+  }
+  return ac;
+}
+function ucKapat() {
+  setIso({ mod: '2.5d' });
+  $('viewMode').value = '2.5d';
+  toast(DLG.gorunum.yok3d, true);
+}
+
 export let lastFrame = performance.now();
 export function loop(now) {
   const dt = Math.min(0.05, (now - lastFrame) / 1000);
   lastFrame = now;
   if (G && !G.over) update(dt);
-  if (isoCfg.on) renderIso(now / 1000, dt);
+  if (ucHazir()) uc!.renderThree(now / 1000, dt);
+  else if (isoCfg.on) renderIso(now / 1000, dt);
   else render(now / 1000, dt);
   juiceFrame(dt);
   surusFrame(dt);
@@ -96,6 +133,8 @@ export async function boot() {
       openPanel,
       LOOK,
       collectSprites,
+      /** 3D görünümün ölçümleri (açıksa) */
+      uc: () => (uc ? uc.olcum() : null),
       /** gün sonu ya da yakalanma (odada: nezaret/otopark) */
       end: (why: string) => bus.end(why as any),
     };

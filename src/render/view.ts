@@ -11,6 +11,8 @@ export let ctx: CanvasRenderingContext2D = cv.getContext('2d');
 export function setCtx(c: CanvasRenderingContext2D) {
   ctx = c;
 }
+/** o an görünen tuvaller, alttan üste (3D görünümde WebGL + yazı katmanı): panel arka planı ve sayfa çevirme bunları yakalar */
+export const yuzey = { katmanlar: [cv] as HTMLCanvasElement[] };
 /* TS: bir karenin piksel boyu; ekran boyuna göre 28–52 arası */
 export let TS = 34,
   VW = 300,

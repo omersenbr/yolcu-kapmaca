@@ -194,14 +194,15 @@ export function initMenu() {
   $('viewYawLbl').textContent = GV.aci;
   $('viewZoomLbl').textContent = GV.yakin;
   $('viewFollowLbl').textContent = GV.takip;
-  $('viewMode').value = isoCfg.on ? '2.5d' : 'ustten';
+  $('viewM3d').textContent = GV.mod3d;
+  $('viewMode').value = isoCfg.mod;
   $('viewTilt').value = Math.round(isoCfg.egim * 100);
   $('viewYaw').value = isoCfg.aci;
   $('viewZoom').value = Math.round(isoCfg.yakin * 100);
   $('viewFollow').checked = isoCfg.takip;
   const viewSync = () => {
     setIso({
-      on: $('viewMode').value !== 'ustten',
+      mod: $('viewMode').value,
       egim: +$('viewTilt').value / 100,
       aci: +$('viewYaw').value,
       yakin: +$('viewZoom').value / 100,

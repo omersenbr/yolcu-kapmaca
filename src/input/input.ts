@@ -1,5 +1,6 @@
 // <auto-imports>
 import { ui } from '../dialog/comic';
+import { $ } from '../core/dom';
 import { cv, resize } from '../render/view';
 import { cmd } from '../sim/room';
 import { relativeSteer, steerDir, swipeDir } from '../render/isoView';
@@ -10,6 +11,11 @@ export let sx = 0,
   down = false,
   fired = false;
 export function initInput() {
+  for (const c of [cv, $('cv3d')]) kaydirma(c);
+  tuslar();
+}
+/** parmak kaydırması: 2D ve 3D tuvalde aynı */
+function kaydirma(cv: HTMLElement) {
   cv.addEventListener('pointerdown', (e) => {
     down = true;
     fired = false;
@@ -39,6 +45,8 @@ export function initInput() {
   };
   cv.addEventListener('pointerup', up);
   cv.addEventListener('pointercancel', up);
+}
+function tuslar() {
   window.addEventListener('keydown', (e) => {
     if (!ui.comic.hidden) {
       const b = ui.answers.querySelectorAll('button');

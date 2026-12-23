@@ -1,5 +1,6 @@
 /* ================= 2.5D GÖRÜNÜM AYARLARI =================
-   Oyuncu Profil sayfasından seçer; cihazda saklanır (yk-gorunum, yk-iso-*).
+   Oyuncu Profil sayfasından seçer; cihazda saklanır (yk-gorunum: 2.5d | ustten | 3d, yk-iso-*).
+   3D görünüm (three.ts) aynı açı, eğim, yakınlık ve takip ayarlarını kullanır.
    (2.5D araç çizimleri 45° açı ve ~0,5–0,6 eğim için çizildi; varsayılanlar buna göre.) egim: zeminin dikey ezilmesi (0,4 yatık – 0,95 tepeden); aci: kameranın aracın yönüne göre yana kaçıklığı (derece);
    yakin: yakınlık çarpanı; takip: kamera aracın yönünü izler (yön verme de araca göre olur). */
 import { load, save } from '../sim/storage';
@@ -9,17 +10,23 @@ const num = (key: string, def: number, lo: number, hi: number) => {
   const v = parseFloat(load(key, String(def)));
   return isFinite(v) ? Math.max(lo, Math.min(hi, v)) : def;
 };
+export type Gorunum = '2.5d' | 'ustten' | '3d';
+const mod0 = load('yk-gorunum', '2.5d');
 export const isoCfg = {
-  on: load('yk-gorunum', '2.5d') !== 'ustten',
+  mod: (mod0 === 'ustten' || mod0 === '3d' ? mod0 : '2.5d') as Gorunum,
+  /** harita ekranda dönük mü (2.5D ve 3D): yön verme ve mini harita kamera açısını izler */
+  get on() {
+    return this.mod !== 'ustten';
+  },
   egim: num('yk-iso-egim3', 0.5, 0.4, 0.95),
   aci: num('yk-iso-aci2', 45, 0, 45),
   yakin: num('yk-iso-yakin', 1.15, 0.7, 2),
   // varsayılan kapalı: sürekli dönen ekran dikkat dağıtıyor ve baş döndürüyor
   takip: load('yk-iso-donus', '0') === '1',
 };
-export function setIso(patch: Partial<typeof isoCfg>) {
+export function setIso(patch: Partial<Omit<typeof isoCfg, 'on'>>) {
   Object.assign(isoCfg, patch);
-  save('yk-gorunum', isoCfg.on ? '2.5d' : 'ustten');
+  save('yk-gorunum', isoCfg.mod);
   save('yk-iso-egim3', isoCfg.egim);
   save('yk-iso-aci2', isoCfg.aci);
   save('yk-iso-yakin', isoCfg.yakin);

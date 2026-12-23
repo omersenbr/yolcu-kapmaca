@@ -1,0 +1,246 @@
+/* ================= 3D MALZEME VE KÜMELER: üç bantlı karikatür gölge, örnekli çizim =================
+   Kodla kurulan küçük parçalar (köprü, radar, vapur) ve .glb modeller MeshToonMaterial kullanır; eklenen küçük gölgelendirici parçası örnek başına
+   (aDurum) saydamlık, gece yanan pencere/far, fren ve siren ışığını verir. Saydamlık tram gibi noktalıdır:
+   sıralama gerekmez, iç yüzler görünmez. */
+import * as T from 'three';
+
+/** üç bant: koyu, orta, açık (keskin geçiş) */
+const BANT = 20;
+const veri = new Uint8Array(BANT);
+for (let i = 0; i < BANT; i++) veri[i] = i < BANT * 0.42 ? 70 : i < BANT * 0.8 ? 190 : 255;
+export const bantlar = new T.DataTexture(veri, BANT, 1, T.RedFormat);
+bantlar.minFilter = bantlar.magFilter = T.NearestFilter;
+bantlar.unpackAlignment = 1;
+bantlar.needsUpdate = true;
+
+/** her karede bir kez yazılan ortak değerler */
+export const U = {
+  gece: { value: 0 },
+  yanan: { value: 0.45 },
+  zaman: { value: 0 },
+  isik: { value: new T.Color('#ffffff') },
+  don: { value: 0 },
+};
+
+const BAYER =
+  'float bay2(vec2 a) { a = floor(a); return fract(a.x / 2.0 + a.y * a.y * 0.75); }\nfloat bay4(vec2 a) { return bay2(0.5 * a) * 0.25 + bay2(a); }';
+
+export function toon(o: { saydam?: boolean; map?: T.Texture | null; color?: T.Color; ornekli?: boolean } = {}) {
+  const m = new T.MeshToonMaterial({ gradientMap: bantlar, vertexColors: !o.map && !o.color, map: o.map || null });
+  if (o.color) m.color.copy(o.color);
+  const saydam = !!o.saydam;
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, { uGece: U.gece, uYanan: U.yanan, uZaman: U.zaman });
+    s.vertexShader = s.vertexShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+attribute float aTip;
+attribute vec4 aDurum; // x: opaklık, y: tohum, z: fren, w: siren
+uniform float uGece, uYanan, uZaman;
+varying float vAlfa;
+varying vec3 vIsik;
+float saç(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }`.replaceAll('saç', 'sac'),
+      )
+      .replace(
+        '#include <color_vertex>',
+        `#if defined( USE_COLOR ) || defined( USE_INSTANCING_COLOR )
+vColor = vec4(1.0);
+#endif
+#ifdef USE_COLOR
+vColor.rgb *= color;
+#endif
+#ifdef USE_INSTANCING_COLOR
+if (aTip > 0.5 && aTip < 1.5) vColor.rgb *= instanceColor.rgb;
+#endif
+vAlfa = aDurum.x;
+vIsik = vec3(0.0);
+if (aTip > 9.5) {
+  float evde = step(sac(vec2(aDurum.y, 3.7)), 0.8), h = sac(vec2(aTip, aDurum.y));
+  vIsik = evde * step(h, uYanan) * uGece * (h < 0.05 ? vec3(0.3, 0.62, 0.95) : vec3(1.0, 0.62, 0.12));
+} else if (aTip > 5.5) vIsik = aDurum.w * step(0.5, fract(uZaman * 3.0 + 0.5)) * vec3(0.05, 0.25, 1.0);
+else if (aTip > 4.5) vIsik = aDurum.w * step(0.5, fract(uZaman * 3.0)) * vec3(1.0, 0.04, 0.04);
+else if (aTip > 3.5) vIsik = max(aDurum.z, uGece * 0.35) * vec3(1.0, 0.05, 0.03);
+else if (aTip > 2.5) vIsik = uGece * vec3(1.0, 0.85, 0.45);`,
+      );
+    s.fragmentShader = s.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying float vAlfa;
+varying vec3 vIsik;
+${saydam ? BAYER : ''}`,
+      )
+      .replace(
+        '#include <clipping_planes_fragment>',
+        `#include <clipping_planes_fragment>\n${saydam ? 'if (vAlfa < bay4(gl_FragCoord.xy) + 0.03) discard;' : ''}`,
+      )
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vIsik;');
+  };
+  m.customProgramCacheKey = () => 'yk-toon' + (saydam ? 's' : '');
+  return m;
+}
+export const DOLU = toon(),
+  SAYDAM = toon({ saydam: true });
+
+/* ---- çizim malzemesi: 2.5D görselin kendisi; gölge ve çizgi çizimden gelir, üstüne yalnız günün ışığı biner ---- */
+const resimler = new Map<HTMLImageElement, { mal: T.Material; malSaydam: T.Material }>();
+export function resimMal(im: HTMLImageElement) {
+  let o = resimler.get(im);
+  if (o) return o;
+  const tx = new T.Texture(im);
+  tx.colorSpace = T.SRGBColorSpace;
+  tx.anisotropy = 4;
+  tx.needsUpdate = true;
+  const yap = (saydam: boolean) => {
+    const m = new T.MeshBasicMaterial({ map: tx, alphaTest: 0.4, toneMapped: false });
+    m.onBeforeCompile = (s) => {
+      Object.assign(s.uniforms, { uGece: U.gece, uYanan: U.yanan, uZaman: U.zaman, uIsik: U.isik, uDon: U.don });
+      // aTip: 0 arsa, 1 kütle, 2 kart, 3 araç, 4 araç kartı, 10+ gece yanan cam
+      s.vertexShader = s.vertexShader
+        .replace(
+          '#include <common>',
+          `#include <common>
+attribute float aTip;
+attribute vec4 aDurum; // x: opaklık, y: tohum, z: fren, w: siren
+uniform float uGece, uYanan, uDon;
+varying float vAlfa, vCam, vArac;
+varying vec2 vLamba;
+float sac(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }`,
+        )
+        .replace(
+          '#include <begin_vertex>',
+          `#include <begin_vertex>
+if (aTip > 1.5 && aTip < 2.5) { // kart kameraya döner
+  float cs = cos(uDon), sn = sin(uDon);
+  transformed.xz = vec2(cs * position.x + sn * position.z, -sn * position.x + cs * position.z);
+}
+vAlfa = aDurum.x;
+vCam = aTip > 9.5 ? step(sac(vec2(aTip, aDurum.y)), uYanan) * uGece : 0.0;
+vArac = aTip > 2.5 && aTip < 4.5 ? position.y : -1.0;
+vLamba = aDurum.zw;`,
+        );
+      s.fragmentShader = s.fragmentShader
+        .replace(
+          '#include <common>',
+          `#include <common>
+uniform vec3 uIsik;
+uniform float uZaman, uGece;
+varying float vAlfa, vCam, vArac;
+varying vec2 vLamba;
+${saydam ? BAYER : ''}`,
+        )
+        .replace(
+          '#include <clipping_planes_fragment>',
+          `#include <clipping_planes_fragment>\n${saydam ? 'if (vAlfa < bay4(gl_FragCoord.xy) + 0.03) discard;' : ''}`,
+        )
+        .replace(
+          '#include <opaque_fragment>',
+          `vec3 ham = diffuseColor.rgb;
+outgoingLight = ham * uIsik;
+if (vCam > 0.0) outgoingLight = mix(outgoingLight, vec3(1.0, 0.66, 0.2) * (0.55 + ham.g), 0.8 * vCam);
+if (vArac > -0.5) {
+  float kir = step(ham.g * 2.2, ham.r) * step(0.3, ham.r), mav = step(ham.r * 2.2, ham.b) * step(0.25, ham.b), f = step(0.5, fract(uZaman * 3.0));
+  // tepe lambası yalnız tavanda; stop lambaları gövdede
+  if (vArac > 0.4) outgoingLight += vLamba.y * (kir * f * vec3(1.0, 0.1, 0.1) + mav * (1.0 - f) * vec3(0.1, 0.4, 1.0));
+  else outgoingLight += kir * max(vLamba.x, uGece * 0.3) * vec3(0.9, 0.05, 0.03);
+}
+#include <opaque_fragment>`,
+        );
+    };
+    m.customProgramCacheKey = () => 'yk-resim' + (saydam ? 's' : '');
+    return m;
+  };
+  resimler.set(im, (o = { mal: yap(false), malSaydam: yap(true) }));
+  return o;
+}
+
+export interface Parca {
+  geo: T.BufferGeometry;
+  mal?: T.Material;
+  /** mal’in noktalı saydam karşılığı */
+  malSaydam?: T.Material;
+}
+/** bir modelin bütün örnekleri: InstancedMesh (model birkaç parçadan oluşabilir, ör. .glb) */
+export class Kume {
+  private mesh: T.InstancedMesh[] = [];
+  private kap = 0;
+  private durum!: T.InstancedBufferAttribute;
+  n = 0;
+  constructor(
+    private sahne: T.Object3D,
+    private parcalar: Parca[],
+    private saydam = false,
+    private sira = 0,
+  ) {}
+  degistir(p: Parca[]) {
+    this.temizle();
+    this.parcalar = p;
+  }
+  private temizle() {
+    for (const m of this.mesh) {
+      this.sahne.remove(m);
+      m.geometry.dispose();
+      m.dispose();
+    }
+    this.mesh = [];
+    this.kap = 0;
+  }
+  private buyut(kap: number) {
+    const eski = this.mesh[0],
+      n = this.n,
+      mt = eski && eski.instanceMatrix.array.slice(0, n * 16),
+      cl = eski && eski.instanceColor!.array.slice(0, n * 3),
+      dr = eski && this.durum.array.slice(0, n * 4);
+    this.temizle();
+    this.kap = kap;
+    this.durum = new T.InstancedBufferAttribute(new Float32Array(kap * 4), 4);
+    this.durum.setUsage(T.DynamicDrawUsage);
+    const matris = new T.InstancedBufferAttribute(new Float32Array(kap * 16), 16),
+      renk = new T.InstancedBufferAttribute(new Float32Array(kap * 3), 3);
+    matris.setUsage(T.DynamicDrawUsage);
+    renk.setUsage(T.DynamicDrawUsage);
+    if (eski) {
+      matris.array.set(mt);
+      renk.array.set(cl);
+      this.durum.array.set(dr);
+    }
+    for (const p of this.parcalar) {
+      const g = new T.BufferGeometry(); // köşe verisi ortak, örnek verisi bu kümenin
+      for (const k in p.geo.attributes) g.setAttribute(k, p.geo.attributes[k]);
+      if (p.geo.index) g.setIndex(p.geo.index);
+      g.setAttribute('aDurum', this.durum);
+      const mal = this.saydam ? p.malSaydam || SAYDAM : p.mal || DOLU,
+        m = new T.InstancedMesh(g, mal, 0);
+      m.instanceMatrix = matris;
+      m.instanceColor = renk;
+      m.frustumCulled = false;
+      m.matrixAutoUpdate = false;
+      m.renderOrder = this.sira;
+      this.mesh.push(m);
+      this.sahne.add(m);
+    }
+  }
+  basla() {
+    this.n = 0;
+  }
+  ekle(m: T.Matrix4, r: T.Color | null, alfa = 1, tohum = 0, fren = 0, siren = 0) {
+    if (this.n >= this.kap) this.buyut(Math.max(8, this.kap * 2));
+    const i = this.n++,
+      M0 = this.mesh[0];
+    m.toArray(M0.instanceMatrix.array, i * 16);
+    if (r) r.toArray(M0.instanceColor!.array, i * 3);
+    else (M0.instanceColor!.array as Float32Array).fill(1, i * 3, i * 3 + 3);
+    this.durum.setXYZW(i, alfa, tohum, fren, siren);
+  }
+  bitir() {
+    for (const m of this.mesh) {
+      m.count = this.n;
+      m.visible = this.n > 0;
+    }
+    if (!this.mesh.length || !this.n) return;
+    this.mesh[0].instanceMatrix.needsUpdate = true;
+    this.mesh[0].instanceColor!.needsUpdate = true;
+    this.durum.needsUpdate = true;
+  }
+}
