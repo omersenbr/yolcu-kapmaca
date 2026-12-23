@@ -57,6 +57,29 @@ const sizinti = await page.evaluate(async () => {
   return { bitti, duyuldu };
 });
 if (sizinti.bitti || !sizinti.duyuldu) errors.push('gün bitince dövüş sürüyor: ' + JSON.stringify(sizinti));
+// süreli soru açıkken gün biter ve yeni oyun başlarsa eski sorgu sürmemeli, yeni oyunun paneline dokunmamalı
+await page.click('#again');
+await page.waitForTimeout(1200);
+await page.evaluate(() => { const y = window.__yk; y.G.busy = y.G.paused = true; y.taxiScenes.taxiVsPolice(false); });
+await page.waitForTimeout(600);
+await page.evaluate(() => window.__yk.end('time'));
+await page.waitForTimeout(900);
+await page.click('#again');
+await page.waitForTimeout(800);
+const eski = await page.evaluate(() => { document.querySelectorAll('#answers .ans').forEach((b) => b.click()); return new Promise((r) => setTimeout(() => r({ panel: !document.getElementById('comic').hidden, para: window.__yk.G.money, no: window.__yk.G.sessionId }), 500)); });
+if (eski.panel || eski.para < -100 || eski.no < 3) errors.push('eski sorgu yeni oyuna karıştı: ' + JSON.stringify(eski));
+// navigasyon yolu: kopuksuz, yolda, uçları doğru
+const kotuYol = await page.evaluate(async () => {
+  const { findPath } = await import('/src/sim/pathfinding.ts'), { ROADS, isRoad } = await import('/src/sim/grid.ts');
+  let k = 0;
+  for (let i = 0; i < 60; i++) {
+    const a = ROADS[(i * 997) % ROADS.length], b = ROADS[(i * 3571 + 13) % ROADS.length], y = findPath(a[0], a[1], b[0], b[1]);
+    if (!y.length || y[0].join() !== a.slice(0, 2).join() || y.at(-1).join() !== b.slice(0, 2).join() ||
+      y.some((q, j) => !isRoad(q[0], q[1]) || (j && Math.abs(q[0] - y[j - 1][0]) + Math.abs(q[1] - y[j - 1][1]) !== 1))) k++;
+  }
+  return k;
+});
+if (kotuYol) errors.push(kotuYol + ' hatalı navigasyon yolu');
 console.log(errors.length ? 'HATALAR:\n' + errors.join('\n') : 'Konsol hatası yok');
 await browser.close();
 process.exit(errors.length ? 1 : 0);

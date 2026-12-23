@@ -19,6 +19,8 @@ await page.waitForTimeout(1200);
 const bubble = () => page.$eval('#bubble', (e) => e.textContent.replace(/\s+/g, ' '));
 const say = async (txt) => { await page.fill('.freeform input', txt); await page.click('.freeform .send'); await page.waitForTimeout(400); };
 async function police() {
+  // itiraf gibi bir cevap oyunu bitirmiş olabilir: yeni oyunla sürdür
+  if (await page.evaluate(() => window.__yk.G.over)) { await page.click('#again'); await page.waitForTimeout(1500); }
   await page.evaluate(() => { const y = window.__yk; y.G.busy = true; y.G.paused = true; y.G.player.carry = null; y.tagScenes.tagVsPolice(false); });
   await page.waitForSelector('.freeform input', { timeout: 5000 });
 }

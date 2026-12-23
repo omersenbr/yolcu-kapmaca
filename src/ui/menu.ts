@@ -195,6 +195,7 @@ export function initMenu() {
   $('viewIso').hidden = !isoCfg.on;
   // öğretme modunda öğretilen cevaplar: dışa aktar (kopyala) ya da sil
   const OG = DLG.sohbet.ogret;
+  ($('learnTitle').parentElement as HTMLElement).hidden = !import.meta.env.DEV; // geliştirici aracı
   $('learnTitle').textContent = OG.profilBaslik;
   $('learnCopy').textContent = OG.profilKopyala;
   $('learnClear').textContent = OG.profilSil;

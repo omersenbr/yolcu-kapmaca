@@ -381,9 +381,16 @@ function match(up: Part, lo: Part, A: V, J: V, B: V): [number, number, number] {
 /* zincir tuvalleri (yeniden kullanılır) */
 let CA: HTMLCanvasElement | null = null,
   CB: HTMLCanvasElement | null = null;
-const STAMP = Array.from({ length: 10 }, (_, i) => [Math.cos((i / 10) * Math.PI * 2), Math.sin((i / 10) * Math.PI * 2)]);
+// kontur baskı sayısı: telefonda daha az (ince konturda fark görünmez)
+const STAMPS = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches ? 6 : 10;
+const STAMP = Array.from({ length: STAMPS }, (_, i) => {
+  const a = (i / STAMPS) * Math.PI * 2;
+  return [Math.cos(a), Math.sin(a)];
+});
+/* bütün gövdenin tek katman olarak çizildiği tuval (vuruş parlaması, soluk arka plan karakteri) */
+let CL: HTMLCanvasElement | null = null;
 /** bir parça zincirini konturu silinmiş parçalarla ekran dışında çiz, birleşik siluete tek kontur çek */
-function chain(ctx: CanvasRenderingContext2D, pts: V[], pad: number, draw: (c: CanvasRenderingContext2D) => void, ink = 1) {
+function chain(ctx: CanvasRenderingContext2D, pts: V[], pad: number, draw: (c: CanvasRenderingContext2D) => void) {
   const M = ctx.getTransform();
   const sc = Math.hypot(M.a, M.b);
   let x0 = Infinity,
@@ -426,21 +433,10 @@ function chain(ctx: CanvasRenderingContext2D, pts: V[], pad: number, draw: (c: C
   a.clearRect(0, 0, CA.width, CA.height);
   a.setTransform(M.a, M.b, M.c, M.d, M.e - bx, M.f - by);
   draw(a);
-  if (!ink) {
-    // vuruş parlaması: koyu kontur ışık katmanında görünmez, çekilmez
-    ctx.save();
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.drawImage(CA, 0, 0, w, h, bx, by, w, h);
-    ctx.restore();
-    return;
-  }
   b.setTransform(1, 0, 0, 1, 0, 0);
   b.globalCompositeOperation = 'source-over';
   b.clearRect(0, 0, CB.width, CB.height);
-  for (let i = 0; i < STAMP.length; i += ink) {
-    const [dx, dy] = STAMP[i];
-    b.drawImage(CA, 0, 0, w, h, dx * ow, dy * ow, w, h);
-  }
+  for (const [dx, dy] of STAMP) b.drawImage(CA, 0, 0, w, h, dx * ow, dy * ow, w, h);
   b.globalCompositeOperation = 'source-in';
   b.fillStyle = INK;
   b.fillRect(0, 0, w, h);
@@ -515,7 +511,10 @@ function drawSkinned(
     ctx.rotate(-p.fall * (Math.PI / 2) * 0.96);
     ctx.translate(0.1, -p.fall * 0.12);
   }
-  if (o.dim) ctx.globalAlpha = 1 - o.dim * 0.35;
+  // arka plandaki karakterde zincir konturu çekilmez: parçalar kendi konturuyla, doğrudan basılır
+  const zincir = !o.dim;
+  const parca = (g: CanvasRenderingContext2D, pts: V[], pad: number, draw: (c: CanvasRenderingContext2D) => void) =>
+    zincir ? chain(g, pts, pad, draw) : draw(g);
   const pelvisAt: V = [k.hip[0], k.hip[1] + 0.03 * s];
   const leg = (c: CanvasRenderingContext2D, hipP: V, kn: V, ft: V, dark: boolean) => {
     const ank: V = [ft[0], ft[1] - 0.06 * s];
@@ -524,10 +523,10 @@ function drawSkinned(
     // ayakkabı tabanı yere basar: bilek, tabanın 0,06 s üstünde
     const SW = 0.34 * s;
     const sa: [number, number] = [K.shoe.uc[0][0], K.shoe.bot - (0.06 * s * K.shoe.w) / SW];
-    pin(c, K.shoe, ank, SW, (shinA - Math.PI / 2) * 0.6, dark, sa, true);
-    seg(c, K.shin, kn, ank, dark, ps, true);
-    cap(c, kn, kw * 0.47, K.shin.jc[0], dark);
-    seg(c, K.thigh, hipP, kn, dark, pt, true);
+    pin(c, K.shoe, ank, SW, (shinA - Math.PI / 2) * 0.6, dark, sa, zincir);
+    seg(c, K.shin, kn, ank, dark, ps, zincir);
+    if (zincir) cap(c, kn, kw * 0.47, K.shin.jc[0], dark);
+    seg(c, K.thigh, hipP, kn, dark, pt, zincir);
   };
   const wg = o.weapon && o.wkind ? wgeo(o.wkind) : null;
   const gloves = !!(wg && o.wkind === 'gloves');
@@ -536,9 +535,9 @@ function drawSkinned(
   const wTip: V = wg ? [k.handF[0] + Math.cos(wA) * wg.len * s, k.handF[1] + Math.sin(wA) * wg.len * s] : k.handF;
   const arm = (c: CanvasRenderingContext2D, sh: V, el: V, hd: V, dark: boolean, fistW: number, front: boolean) => {
     const [pu, pf, ew] = match(K.uarm, K.farm, sh, el, hd);
-    seg(c, K.uarm, sh, el, dark, pu, true);
-    cap(c, el, ew * 0.47, K.farm.jc[0], dark);
-    seg(c, K.farm, el, hd, dark, pf, true);
+    seg(c, K.uarm, sh, el, dark, pu, zincir);
+    if (zincir) cap(c, el, ew * 0.47, K.farm.jc[0], dark);
+    seg(c, K.farm, el, hd, dark, pf, zincir);
     const fa = fistAng(Math.atan2(hd[1] - el[1], hd[0] - el[0]));
     // silah yumruğun arkasında: sap elde, yumruk sapı kavrar (geriye bakan silah başın arkasında ayrıca çizilir)
     if (front && wg && !gloves && !wBack) holdWeapon(c, o.weapon!, wg, hd, wA, s);
@@ -553,38 +552,58 @@ function drawSkinned(
       return;
     }
     const d: V = [Math.cos(fa) * fistW * 0.3, Math.sin(fa) * fistW * 0.3];
-    seg(c, K.fist, [hd[0] - d[0], hd[1] - d[1]], [hd[0] + d[0], hd[1] + d[1]], dark, 1, true);
+    seg(c, K.fist, [hd[0] - d[0], hd[1] - d[1]], [hd[0] + d[0], hd[1] + d[1]], dark, 1, zincir);
   };
   const shB: V = [k.sh[0] - 0.05 * s, k.sh[1]];
-  // ink: kontur adımı (0 konturu atla, 1 tam, 2 arka plandakiler için seyrek)
-  const body = (ink: number) => {
+  const body = (g: CanvasRenderingContext2D) => {
     // arka kol ve bacak (koyu), ön bacak + pelvis, gövde, kafa, ön kol
-    chain(ctx, [shB, k.elB, k.handB], 0.24 * s, (c) => arm(c, shB, k.elB, k.handB, true, 0.24 * s, false), ink);
-    chain(ctx, [k.hip, k.knB, k.footB], 0.3 * s, (c) => leg(c, k.hip, k.knB, k.footB, true), ink);
-    chain(ctx, [k.hip, k.knF, k.footF, pelvisAt], 0.3 * s, (c) => {
+    parca(g, [shB, k.elB, k.handB], 0.24 * s, (c) => arm(c, shB, k.elB, k.handB, true, 0.24 * s, false));
+    parca(g, [k.hip, k.knB, k.footB], 0.3 * s, (c) => leg(c, k.hip, k.knB, k.footB, true));
+    parca(g, [k.hip, k.knF, k.footF, pelvisAt], 0.3 * s, (c) => {
       leg(c, k.hip, k.knF, k.footF, false);
-      pin(c, K.pelvis, pelvisAt, 0.44 * s, p.lean * 0.4, false, [K.pelvis.w / 2, K.pelvis.h * 0.3], true);
-    }, ink);
-    seg(ctx, K.torso, [k.neck[0], k.neck[1] - 0.03 * s], [k.hip[0], k.hip[1] + 0.02 * s]);
-    if (wg && !gloves && wBack) holdWeapon(ctx, o.weapon!, wg, k.handF, wA, s);
+      pin(c, K.pelvis, pelvisAt, 0.44 * s, p.lean * 0.4, false, [K.pelvis.w / 2, K.pelvis.h * 0.3], zincir);
+    });
+    seg(g, K.torso, [k.neck[0], k.neck[1] - 0.03 * s], [k.hip[0], k.hip[1] + 0.02 * s]);
+    if (wg && !gloves && wBack) holdWeapon(g, o.weapon!, wg, k.handF, wA, s);
     const hs = HEAD * s;
     const tilt = p.tilt + p.lean * 0.35;
     if (o.portraitHead && o.head) {
-      ctx.save();
-      ctx.translate(k.neck[0] + Math.sin(p.lean) * 0.04, k.neck[1] - hs * 0.4);
-      ctx.rotate(tilt);
-      ctx.scale(-1, 1);
-      ctx.drawImage(o.head, -hs / 2, -hs / 2, hs, hs);
-      ctx.restore();
-    } else pin(ctx, K.head, [k.neck[0] + 0.02 * s, k.neck[1] + 0.02 * s], (hs * 1.12 * K.head.w) / K.head.h, tilt);
-    chain(ctx, [k.sh, k.elF, k.handF, wTip], 0.26 * s, (c) => arm(c, k.sh, k.elF, k.handF, false, 0.26 * s, true), ink);
+      g.save();
+      g.translate(k.neck[0] + Math.sin(p.lean) * 0.04, k.neck[1] - hs * 0.4);
+      g.rotate(tilt);
+      g.scale(-1, 1);
+      g.drawImage(o.head, -hs / 2, -hs / 2, hs, hs);
+      g.restore();
+    } else pin(g, K.head, [k.neck[0] + 0.02 * s, k.neck[1] + 0.02 * s], (hs * 1.12 * K.head.w) / K.head.h, tilt);
+    parca(g, [k.sh, k.elF, k.handF, wTip], 0.26 * s, (c) => arm(c, k.sh, k.elF, k.handF, false, 0.26 * s, true));
   };
-  body(o.dim ? 2 : 1);
-  // vuruş parlaması: aynı çizim ışık katmanında bir kez daha
-  if (o.flash && o.flash > 0) {
-    ctx.globalCompositeOperation = 'lighter';
-    ctx.globalAlpha = 0.55 * o.flash;
-    body(0);
+  const flash = o.flash && o.flash > 0 ? o.flash : 0;
+  if (!flash && !o.dim) body(ctx);
+  else {
+    // gövde tek katmanda çizilir, sonra parlama ya da solukluk bir kez uygulanır
+    const W = ctx.canvas.width,
+      H = ctx.canvas.height,
+      M = ctx.getTransform();
+    if (!CL) CL = canvasOf(W, H);
+    if (CL.width !== W || CL.height !== H) {
+      CL.width = W;
+      CL.height = H;
+    }
+    const g = CL.getContext('2d')!;
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, W, H);
+    g.setTransform(M);
+    body(g);
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    if (flash) {
+      g.globalCompositeOperation = 'source-atop';
+      g.fillStyle = `rgba(255,255,255,${0.55 * flash})`;
+      g.fillRect(0, 0, W, H);
+      g.globalCompositeOperation = 'source-over';
+    }
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    if (o.dim) ctx.globalAlpha = 1 - o.dim * 0.35;
+    ctx.drawImage(CL, 0, 0);
   }
   ctx.restore();
   const hy = k.neck[1] - HEAD * s * 0.95;

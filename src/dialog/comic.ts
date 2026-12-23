@@ -1,6 +1,6 @@
 // <auto-imports>
 import { $ } from '../core/dom';
-import { G } from '../sim/state';
+import { G, oturum } from '../sim/state';
 import { reduce } from '../core/dom';
 import { esc } from '../sim/util';
 import { cv } from '../render/view';
@@ -86,6 +86,7 @@ export function openPanel(theme: string, caption: string, cast: CastMember[], hi
     updHud();
   }
   ui.panel.className = 'panel ' + theme;
+  klavye();
   void ui.panel.offsetWidth;
   if (!reduce) ui.panel.classList.add('pop');
   ui.cap.textContent = caption;
@@ -118,9 +119,11 @@ export function buttons(list: Choice[], timed?: number, free?: FreeOpts): Promis
   ui.timer.hidden = !timed;
   return new Promise<Choice>((res) => {
     const t0 = performance.now();
+    const canli = oturum();
     let done = false;
     const finish = (o) => {
-      if (done) return;
+      // oyun bitti ya da değişti: bekleyen sahne sürmez, yeni oyunun paneline dokunmaz
+      if (done || !canli()) return;
       done = true;
       clearInterval(timerIv);
       ui.timer.hidden = true;
@@ -140,7 +143,8 @@ export function buttons(list: Choice[], timed?: number, free?: FreeOpts): Promis
       ui.tbar.style.background = '#111';
       let gecen = 0,
         son = t0;
-      timerIv = setInterval(() => {
+      const iv = (timerIv = setInterval(() => {
+        if (!canli()) return clearInterval(iv);
         const now = performance.now(),
           d = now - son;
         son = now;
@@ -150,7 +154,7 @@ export function buttons(list: Choice[], timed?: number, free?: FreeOpts): Promis
         ui.tbar.style.width = Math.max(0, 100 * (1 - k)) + '%';
         ui.tbar.style.background = k > 0.6 ? '#d62828' : '#111';
         if (k >= 1) finish({ timeout: true });
-      }, 100);
+      }, 100));
     }
   });
 }
@@ -183,6 +187,17 @@ export function closePanel() {
 }
 
 /* ---- serbest konuşma satırı: yazı kutusu; her cümle onText’e gider (geri çevrilmez) ---- */
+/** telefon klavyesi açıkken panel yalnızca görünen alana sığar */
+function klavye() {
+  const vv = window.visualViewport,
+    st = ui.comic.style,
+    dar = !!vv && ui.panel.classList.contains('yazi') && vv.height < window.innerHeight - 80;
+  st.height = dar ? vv.height + 'px' : '';
+  st.top = dar ? vv.offsetTop + 'px' : '';
+  st.bottom = dar ? 'auto' : '';
+  ui.panel.classList.toggle('dar', dar);
+}
+if (window.visualViewport) for (const e of ['resize', 'scroll']) window.visualViewport.addEventListener(e, klavye);
 export function freeRow(onText: (text: string) => void, placeholder?: string) {
   const U = DLG.serbestSohbet.ui;
   const row = document.createElement('div');
@@ -193,11 +208,16 @@ export function freeRow(onText: (text: string) => void, placeholder?: string) {
     hint = row.querySelector('small') as HTMLElement;
   // telefon klavyesi açılınca panel sıkışır: portreler küçülür (main.css → .panel.yazi)
   // düğmeye basınca odak kaybolur: panel hemen büyürse düğme parmağın altından kayar, o yüzden beklenir
-  inp.addEventListener('focus', () => ui.panel.classList.add('yazi'));
+  inp.addEventListener('focus', () => {
+    ui.panel.classList.add('yazi');
+    klavye();
+  });
   inp.addEventListener('blur', () =>
     setTimeout(() => {
-      if (!(document.activeElement && document.activeElement.closest('.freeform input')))
+      if (!(document.activeElement && document.activeElement.closest('.freeform input'))) {
         ui.panel.classList.remove('yazi');
+        klavye();
+      }
     }, 400),
   );
   const submit = (text: string) => {

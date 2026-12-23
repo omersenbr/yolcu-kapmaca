@@ -84,6 +84,8 @@ export interface Ent {
 export interface Game {
   /** odada polis de oynanır (sim/room.ts) */
   role: Role | 'police';
+  /** her yeni oyunda artar (state.ts → setG); bekleyen kod oyunun değiştiğini bundan anlar */
+  sessionId?: number;
   time: number;
   money: number;
   ents: Ent[];

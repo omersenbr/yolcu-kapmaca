@@ -5,7 +5,7 @@
    Sayılar ECO.dovus, metinler DLG.dovus. Çizim: rig.ts. Oyunun rastgele üretecini kullanır (prototipte
    bu dövüş oynanmaz, eşitlik testi eski dövüşle koşar). */
 import { DLG, ECO, MANIFEST } from '../sim/content';
-import { DF, G, weapon } from '../sim/state';
+import { DF, oturum, weapon } from '../sim/state';
 import { T, clamp, esc, rnd } from '../sim/util';
 import { setBubble, stopTimer, ui } from '../dialog/comic';
 import { CHARS, CMOOD } from '../dialog/portraits';
@@ -125,7 +125,7 @@ export function sideFight(
   const [cMin, cMax] = C.carpanSinir;
   const youDmg = df * Math.min(cMax, 1 + bonus * 2 + (W.bonus || 0) * 3),
     foeDmg = Math.max(cMin, 1 + (EW ? EW.malus * 4 : 0) - Math.min(0.5, bonus)) / df;
-  const game = G;
+  const canli = oturum();
   return new Promise<FightResult>((res) => {
     ui.panel.className = 'panel fight side';
     ui.meter.hidden = true;
@@ -680,7 +680,7 @@ export function sideFight(
             const OZ = C.ozel.gloves;
             for (let i = 1; i < OZ.seri; i++)
               setTimeout(() => {
-                if (!over && foe().st !== 'down') youHit({ ...k, kind: 'spec' });
+                if (!over && canli() && foe().st !== 'down') youHit({ ...k, kind: 'spec' });
               }, i * 110);
           }
         }
@@ -750,7 +750,7 @@ export function sideFight(
     const step = (t: number) => {
       if (over) return;
       // dövüş sürerken gün bitti ya da menüye dönüldü: döngü ve tuşlar bırakılır, sahne sürmez
-      if (G !== game || (G && G.over)) return cleanup();
+      if (!canli() || ui.comic.hidden) return cleanup();
       if (import.meta.env.DEV) (window as any).__sf = { you, e: foe(), phase, cur, n: foes.length };
       let dt = Math.min(0.05, (t - last) / 1000);
       last = t;
@@ -1294,13 +1294,7 @@ export function sideFight(
       ui.bubble.hidden = false;
       setBubble(X.baslik, T(win ? X.kazandin : X.kaybettin, { vurus: hits, savus: parries, kombo: best }));
       bus.juice(win ? 'kavgaKazandi' : 'kavgaKaybetti');
-      setTimeout(
-        () =>
-          G === game &&
-          !(G && G.over) &&
-          res({ win, hits, rate: hits / Math.max(1, el), ch: chv, parries, combo: best }),
-        900,
-      );
+      setTimeout(() => canli() && res({ win, hits, rate: hits / Math.max(1, el), ch: chv, parries, combo: best }), 900);
     };
     requestAnimationFrame((t) => {
       last = t;
