@@ -93,13 +93,13 @@ async function kariyerTaksi() {
   check(t.salindi === 0 && t.kovalandi > 0 && t.it0 === 0 && t.it1 === -15, `durak çayı salar ya da kovalar; ihlal itibarı ${t.it1}`);
   check(t.sevilen === 0 && t.uzakNormal === 0 && t.uzakKus > 0, 'sevilen semtte salınır, küs semtte daha uzaktan kovalanır');
   // --- 6) itibar: teslim +6, şikayet −15; 5) kir/hasar yıldız ve şikayet
-  const it = await p.evaluate(() => { const G = window.__yk.G, M = window.M, r = {}; const yil = () => [-2, -1.7, -1.4, -1.1, -0.8].reduce((a, e) => a + M.ride.rating(window.yolcu({ puanEk: e }), false), 0);
+  const it = await p.evaluate(async () => { const G = window.__yk.G, M = window.M, r = {}; const yil = () => [-2, -1.7, -1.4, -1.1, -0.8].reduce((a, e) => a + M.ride.rating(window.yolcu({ puanEk: e }), false), 0);
     const y = (s) => { const q = window.yolcu(); window.sabit(0.9, () => M.ride.rideDone(q, 200, s)); return [q.dest, G.stats.puanlar[G.stats.puanlar.length - 1]]; };
     const [d] = y(false); r.teslim = G.itibar[d]; r.sayac = G.stats.itibar[d]; y(true); r.sikayet = G.itibar[d];
     const y1 = window.sabit(0.5, yil); G.bakim.kir = 60; r.carp = M.bakim.sikayetCarpani() / G.mods.complaintMul; r.yildiz = [y1, window.sabit(0.5, yil)]; G.bakim.kir = 0;
-    r.hasar = M.bakim.hasarEkle(); r.h = G.bakim.hasar; return r; });
+    r.hasar = M.bakim.hasarEkle(); r.h = G.bakim.hasar; r.B = M.content?.ECO.bakim || (await import('/src/sim/content.ts')).ECO.bakim; return r; });
   check(it.teslim === 6 && it.sayac === 6 && it.sikayet === -9, `itibar: teslim +6, şikayet −15 (${it.teslim} → ${it.sikayet})`);
-  check(it.carp === 1.4 && it.yildiz[1] < it.yildiz[0] && it.hasar >= 20 && it.hasar <= 35 && it.h === it.hasar, `kirli araç: şikayet ×${it.carp}, yıldız ${it.yildiz.join(' → ')}; hasar +${it.hasar}`);
+  check(it.carp === 1.4 && it.yildiz[1] < it.yildiz[0] && it.hasar >= it.B.hasarMin && it.hasar <= it.B.hasarMax && it.h === it.hasar && it.B.hasarMax * 5 < it.B.hasarEsik, `hasar tek olayda duman çıkarmaz; kirli araç: şikayet ×${it.carp}, yıldız ${it.yildiz.join(' → ')}; hasar +${it.hasar}`);
   // --- görüntü: hasar dumanı, çamur, kilit trafik, itibar noktaları
   await p.evaluate(() => { const G = window.__yk.G, M = window.M; G.bakim.kir = 80; G.bakim.hasar = 70; G.stats.itibar = {}; for (const s of ['Şişli', 'Kadıköy', 'Beşiktaş', 'Üsküdar']) { G.itibar[s] = 70; G.stats.itibar[s] = 70; } for (const s of ['Bakırköy', 'Beyoğlu', 'Esenler', 'Ümraniye']) { G.itibar[s] = -60; G.stats.itibar[s] = -60; }
     const P = G.player, kare = []; let q = [Math.round(P.x), Math.round(P.y)];

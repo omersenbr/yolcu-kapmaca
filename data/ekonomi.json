@@ -767,16 +767,16 @@
       "yagmur",
       "kar"
     ],
-    "hasarMin": 20,
-    "hasarMax": 35,
+    "hasarMin": 6,
+    "hasarMax": 12,
     "kirEsik": 60,
-    "hasarEsik": 50,
+    "hasarEsik": 70,
     "sikayet": 1.4,
     "tagSabir": 0.85,
     "yildizCeza": 0.5,
     "carpisma": {
       "mesafe": 0.35,
-      "bekleSn": 20
+      "bekleSn": 60
     },
     "yikama": 400,
     "sanayiTaban": 1000,
@@ -799,6 +799,19 @@
     "simuleSn": 5,
     "admobOdullu": "",
     "beklemeSn": 12
+  },
+  "yol": {
+    "_not": "Parke taşı yalnız tarihi yerlerde (src/map/yollar.ts): bu semtlerin ve simge yapıların çevresindeki (kare) ara sokaklar; kalan sokaklar asfalt.",
+    "parkeSemtler": ["Sultanahmet", "Eminönü", "Karaköy"],
+    "parkeSimgeler": ["Galata Kulesi", "Taksim Meydanı", "Dolmabahçe Sarayı", "Rumeli Hisarı"],
+    "parkeCevre": 4
+  },
+  "yolcuCizim": {
+    "_not": "Bekleyen yolcunun haritadaki boyu (3D ve 2.5D): boy: çarpan, turistBoy: turist için; kontur, murek: 3D’de çizimin çevresindeki beyaz ve siyah çizginin kalınlığı (128 piksellik hücrede)",
+    "boy": 1.3,
+    "turistBoy": 1.15,
+    "kontur": 4.5,
+    "murek": 2
   },
   "uc": {
     "_not": "3D görünüm (src/render/three.ts). boy, boySimge, boyArac: çizimden kurulan evlerin, simge yapıların ve araçların yükseklik çarpanı (1: çizimdeki gibi), saydam: önü kapatan binanın opaklığı, enCokOlcek/enAzOlcek: WebGL piksel oranı sınırları (yavaş cihazda kendiliğinden düşer; düşürmek hızlandırmıyorsa geri alınır)",

@@ -1,6 +1,6 @@
 // <auto-imports>
 import { img, ready } from '../core/assets';
-import { DLG, MANIFEST } from '../sim/content';
+import { DLG, ECO, MANIFEST } from '../sim/content';
 import { T } from '../sim/util';
 import { G } from '../sim/state';
 import { TS, ctx, px, rr, star } from './view';
@@ -119,11 +119,50 @@ export function drawPerson(L, x, y, s, t, ph, waving) {
 }
 /** 2.5D görünüm yolcunun yerdeki halkasını ve figürünü ayrı çizer (figüre neon hat çekmek için) */
 /** çizilecek parça: hepsi, yalnız yerdeki halka, yalnız figür (neon için), yalnız etiketler (balon, müdavim, turist) */
+/** bekleyen yolcunun boy çarpanı (yeni sürüm: uzak kamerada seçilsin) */
+export const yolcuBoy = (p) => (G.proto ? 1 : p.look.tourist ? ECO.yolcuCizim.turistBoy : ECO.yolcuCizim.boy);
+export const NEON = '#ff2fd0';
+/** bina arkasındaki yolcunun yerini gösteren pin; ucu (X, Y), S: kare boyu */
+export function drawPin(X: number, Y: number, S: number) {
+  const r = S * 0.24,
+    cy = Y - S * 0.64;
+  ctx.beginPath();
+  ctx.moveTo(X, Y);
+  ctx.lineTo(X - r * 0.88, cy + r * 0.48);
+  ctx.arc(X, cy, r, Math.PI - 0.5, Math.PI * 2 + 0.5);
+  ctx.closePath();
+  ctx.fillStyle = NEON;
+  ctx.fill();
+  ctx.lineWidth = Math.max(1.5, S * 0.045);
+  ctx.strokeStyle = '#141414';
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(X, cy, r * 0.4, 0, Math.PI * 2);
+  ctx.fillStyle = '#fff';
+  ctx.fill();
+}
+/** pinin yerdeki halkası (px, TS koordinatında) */
+export function drawPinHalka(x: number, y: number, t: number) {
+  const pulse = 0.5 + 0.5 * Math.sin(t * 6);
+  ctx.beginPath();
+  ctx.arc(x, y, TS * (0.36 + 0.06 * pulse), 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(255,47,208,0.35)';
+  ctx.fill();
+  ctx.lineWidth = TS * 0.09;
+  ctx.strokeStyle = '#141414';
+  ctx.stroke();
+  ctx.lineWidth = TS * 0.05;
+  ctx.strokeStyle = NEON;
+  ctx.stroke();
+}
 export const paxOpts = { part: 'all' as 'all' | 'halo' | 'figure' | 'labels' };
 export function drawPax(p, t) {
-  const boss = p.look.tourist;
+  const boss = p.look.tourist,
+    boy = yolcuBoy(p);
   const x = px(p.x) - TS * 0.18,
-    y = px(p.y) - TS * (boss ? 0.3 : 0.12),
+    // etiketler uzayan figürün başının üstünde kalır
+    y =
+      px(p.y) - TS * (boss ? 0.3 : 0.12) - (paxOpts.part === 'labels' ? TS * (boss ? 1.6 : 1.3) * (boy - 1) * 0.8 : 0),
     s = TS * (boss ? 1.45 : 1.05);
   const pulse = 0.5 + 0.5 * Math.sin(t * 4 + p.ph);
   if (paxOpts.part === 'figure' || paxOpts.part === 'labels') {
@@ -152,7 +191,7 @@ export function drawPax(p, t) {
       star(cx0 + Math.cos(a) * TS * 0.9, y - s * 0.15 + Math.sin(a) * TS * 0.25, TS * 0.1, '#ffd43b');
     }
   } else {
-    ctx.fillStyle = `rgba(255,194,14,${0.25 + pulse * 0.25})`;
+    ctx.fillStyle = `rgba(255,194,14,${G.proto ? 0.25 + pulse * 0.25 : 0.6 + pulse * 0.3})`;
     ctx.beginPath();
     ctx.ellipse(x + TS * 0.18, y + s * 0.4, TS * 0.5, TS * 0.22, 0, 0, Math.PI * 2);
     ctx.fill();
@@ -165,7 +204,7 @@ export function drawPax(p, t) {
     if (ready(im)) {
       const i = p.look.pidx || 0,
         S = 128,
-        sz = TS * (boss ? 1.6 : 1.3),
+        sz = TS * (boss ? 1.6 : 1.3) * boy,
         bob = Math.sin(t * 3 + p.ph) * TS * 0.03,
         cx = px(p.x),
         cy = px(p.y) + TS * 0.35;
