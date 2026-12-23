@@ -32,13 +32,13 @@ import { drawBadge, drawRoom } from './remotes';
 import { drawAracAlti, drawDuman, drawJams, drawTarama, gizliAlfa } from './yolfx';
 import { drawSkids, drawSpeedLines, drawTurnArrow, izSayisi, nitroZoom, turnHint } from './surusfx';
 import { LED, drawAmbiyans, geceMi, isikNoktalari, ledAdim } from './gece';
-import { BRIDGES, cableZ, routeTo } from './iso';
+import { BRIDGES, INSET, cableZ, routeTo } from './iso';
 import { drawCloud, drawFx, drawHomeStand, drawMarks, drawWaves, drawWeather, light } from './render';
 import { heading, isoCfg, lmState } from './isoView';
 import { DPR, TS, VH, VW, cam, ctx, playerScr, px, setCtx } from './view';
-import { Kume, type Parca, U, keskin } from './uc/malzeme';
-import { duba, kopru, ok, radar, vapur } from './uc/modeller';
-import { aracModel, aracVar, cesit, evModel, evPlan, simgeModel, simgePlan, simgeVar } from './uc/resim';
+import { Kume, type Parca, U, keskin, resimBirak } from './uc/malzeme';
+import { duba, kopru, ok, radar, tunel, vapur, yssBacak } from './uc/modeller';
+import { type Model, aracModel, aracVar, cesit, evModel, evPlan, simgeModel, simgePlan, simgeVar } from './uc/resim';
 import { modelVar, modelYukle } from './uc/glb';
 
 const C = () => ECO.uc;
@@ -113,15 +113,35 @@ function modelKur(ad: string): Parca[] | null {
     return simgeModel(no, y.w, y.h);
   }
   if (tur === 'kopru') return [{ geo: kopru(BRIDGES[+no], (len, t) => cableZ(BRIDGES[+no], len, t)).bitir() }];
-  return [{ geo: { vapur, radar, duba, ok }[tur as 'vapur' | 'radar' | 'duba' | 'ok']().bitir() }];
+  return [{ geo: { vapur, radar, duba, ok, tunel }[tur as 'vapur' | 'radar' | 'duba' | 'ok' | 'tunel']().bitir() }];
 }
 let eksik = false; // görseli beklenen model var
+/** küçük çizimle kurulmuş, büyüğü inmekte olan modeller */
+const buyukBekle = new Map<string, HTMLImageElement[]>();
+function buyukleriTak() {
+  for (const [ad, b] of buyukBekle) {
+    if (!b.every((im) => im.complete)) continue;
+    buyukBekle.delete(ad);
+    const k = kumeler.get(ad),
+      p = modelKur(ad);
+    if (!k || !p) continue;
+    const eski = parcalar.get(ad) as Model | undefined;
+    if (eski?.kucuk) resimBirak(eski.kucuk);
+    parcalar.set(ad, p);
+    k.dolu.degistir(p);
+    k.saydam.degistir(p);
+    eksik = true; // yerleşim yeniden dizilsin
+  }
+}
 function kumeOf(ad: string) {
   let k = kumeler.get(ad);
   if (!k || k.bos) {
     let p = parcalar.get(ad) || modelKur(ad);
-    if (p) parcalar.set(ad, p);
-    else eksik = true;
+    if (p) {
+      parcalar.set(ad, p);
+      const b = (p as Model).bekle;
+      if (b) buyukBekle.set(ad, b);
+    } else eksik = true;
     if (!k) {
       k = { dolu: new Kume(sahne, p || []), saydam: new Kume(sahne, p || [], true), bos: !p };
       kumeler.set(ad, k);
@@ -383,9 +403,22 @@ function yapilar(k: number): Yapi[] {
       my = sl.y + sl.s / 2,
       n = cesit(sl.cat);
     if (mx < c0 || mx >= c0 + CHT || my < r0 || my >= r0 + CHT || !n) continue; // komşu parçanın işi
-    // 2.5D’deki seçimin aynısı; bahçe sırası üstten görünümle aynı
-    const h1 = hsh(Math.round(sl.x * 3) + 11, Math.round(sl.y * 5) + 7),
-      no = sl.cat === 'bahce' ? sl.i % n : (sl.i + Math.floor(h1 * n)) % n,
+    // 2.5D’deki seçimin aynısı (iso.ts → cellPlan); bahçe sırası üstten görünümle aynı
+    const SI = MANIFEST.sprites_iso[sl.cat],
+      ic = sl.cat === 'agac' ? 0 : sl.s * INSET - 0.5,
+      bx = sl.x + ic,
+      by = sl.y + ic,
+      h1 = hsh(Math.round(bx * 3) + 11, Math.round(by * 5) + 7),
+      h2 = hsh(Math.round(by * 7) + 3, Math.round(bx * 3) + 19),
+      yn = SI.yeni || 0,
+      no =
+        sl.cat === 'bahce'
+          ? sl.i % n
+          : !yn
+            ? (sl.i + Math.floor(h1 * n)) % n
+            : h2 < (SI.yeniPay ?? 0.75)
+              ? (sl.i + Math.floor(h1 * yn)) % yn
+              : yn + ((sl.i + Math.floor(h1 * (n - yn))) % (n - yn)),
       agac = sl.cat === 'agac',
       dolu = MANIFEST.sprites_iso[sl.cat].dolu;
     o.push(
@@ -455,6 +488,7 @@ function orter([x0, z0, x1, z1, h]: number[], kx: number, ky: number, kz: number
 let yerlesimSig = '',
   gorunenYapi: Yapi[] = [];
 function yapilariCiz(dt: number, t: number) {
+  if (buyukBekle.size) buyukleriTak();
   const sig = gorunenler.join() + '|' + isoCfg.aci;
   let kur = eksik; // görseli beklenen model varsa yeniden dene
   eksik = false;
@@ -526,6 +560,8 @@ function yapilariCiz(dt: number, t: number) {
       if (Math.abs((b.a[0] + b.b[0]) / 2 - CX) < 45 && Math.abs((b.a[1] + b.b[1]) / 2 - CZ) < 45)
         kumeOf('kopru:' + i).dolu.ekle(m4.identity(), null);
     });
+    for (const [x, z] of TUNEL_AGZI)
+      if (Math.abs(x - CX) < 45 && Math.abs(z - CZ) < 45) kumeOf('tunel').dolu.ekle(m4.makeTranslation(x, 0, z), null);
     for (const [x, z] of RADARS)
       if (Math.abs(x - CX) < 45 && Math.abs(z - CZ) < 45)
         kumeOf('radar').dolu.ekle(m4.makeTranslation(x + 0.52, 0, z - 0.52), null);
@@ -536,6 +572,11 @@ function yapilariCiz(dt: number, t: number) {
   for (const y of gorunenYapi) if (y.saydam) kumeOf(y.model).saydam.ekle(y.m, null, y.alfa, y.tohum);
   for (const [ad, k] of kumeler) if (!ad.startsWith('arac')) k.saydam.bitir();
 }
+/** Avrasya Tüneli’nin iki ağzı (üstten görünümdeki yerleri) */
+const TUNEL_AGZI = [
+  [92, 184.1],
+  [152, 182.1],
+];
 /** her karede yeniden dizilen kümeler */
 const OYNAK = new Set(['vapur', 'duba', 'ok']);
 
@@ -1006,6 +1047,18 @@ function kopruIsiklari(t: number, night: number) {
       proj(br.a[0] + ux * u - uy * s * 0.58, br.a[1] + uy * u + ux * s * 0.58, y);
     for (const s of [-1, 1]) {
       if (br.tip === 'duz') for (let u = 0.7; u < len; u += 1.6) n[0].push(at(u, s, 0.92));
+      else if (br.tip === 'yss')
+        // yelpazenin dış halatları ve kule bacakları boyunca
+        for (let i = 1; i < 14; i++) {
+          const f = i / 14,
+            y = br.kule * 0.92,
+            su = yssBacak(y, br.kule);
+          for (const yon of [-1, 1])
+            n[(i + ad) % 3].push(
+              at(len / 2 + yon * (len / 2 - 0.35) * (1 - f), s * (1 + (su - 1) * f), 0.1 + (y - 0.1) * f),
+            );
+          n[(i + ad) % 3].push(at(len / 2, s * yssBacak(br.kule * f, br.kule), br.kule * f));
+        }
       else for (let i = 1; i < 26; i++) n[(i + ad) % 3].push(at((len * i) / 26, s, cableZ(br, len, (len * i) / 26)));
     }
   }

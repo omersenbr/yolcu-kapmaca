@@ -128,7 +128,7 @@ const WALL: Record<string, string[]> = {
   mahalle: ['#ead7bd', '#e3cfae', '#efe2cb'],
   yali: ['#f6f1e6', '#e9dcc4'],
 };
-const INSET = 0.07;
+export const INSET = 0.07;
 /** yere serili atlaslar: 2.5D çizimleri sprites_iso.bahce / sprites_iso.sokak */
 export const FLAT = ['bahce', 'sokak']; // atlas hücresinde çatının çevresindeki boşluk (gölge payı)
 const chunkCells = new Map<number, { cells: Cell[]; trees: Tree[] }>();
@@ -292,13 +292,14 @@ function cellPlan(b: Cell): CellPlan | null {
   const h1 = hsh(Math.round(b.x * 3) + 11, Math.round(b.y * 5) + 7),
     h2 = hsh(Math.round(b.y * 7) + 3, Math.round(b.x * 3) + 19),
     nNew = SI.yeni || 0,
-    ix = b.cat === 'bahce'
-      ? b.i % SI.count // üstten görünümdeki bahçenin aynısı (sıra aynı)
-      : nNew
-      ? h2 < (SI.yeniPay ?? 0.75)
-        ? (b.i + Math.floor(h1 * nNew)) % nNew
-        : nNew + ((b.i + Math.floor(h1 * (SI.count - nNew))) % (SI.count - nNew))
-      : (b.i + Math.floor(h1 * SI.count)) % SI.count,
+    ix =
+      b.cat === 'bahce'
+        ? b.i % SI.count // üstten görünümdeki bahçenin aynısı (sıra aynı)
+        : nNew
+          ? h2 < (SI.yeniPay ?? 0.75)
+            ? (b.i + Math.floor(h1 * nNew)) % nNew
+            : nNew + ((b.i + Math.floor(h1 * (SI.count - nNew))) % (SI.count - nNew))
+          : (b.i + Math.floor(h1 * SI.count)) % SI.count,
     per = (v: any, d: number) => (Array.isArray(v) ? v[ix] : (v ?? d)),
     slot = b.w / (1 - 2 * INSET), // binanın haritadaki yeri (kare)
     plot = slot * Math.SQRT2 * S * per(SI.dolu, 0.96), // yerin ekrandaki genişliği
@@ -918,7 +919,8 @@ function bridgeSide(br: BridgeDef, side: number) {
         const d = i * 0.42;
         for (const sgn of [-1, 1]) {
           const t = tk + sgn * d;
-          if (t > 0 && t < len) line([at(tk, side, H * (0.55 + i * 0.07)), at(t, side, 0.16)], Math.max(0.8, S * 0.022), INK);
+          if (t > 0 && t < len)
+            line([at(tk, side, H * (0.55 + i * 0.07)), at(t, side, 0.16)], Math.max(0.8, S * 0.022), INK);
         }
       }
   ctx.globalAlpha = 1;
@@ -934,14 +936,18 @@ function bridgeBeams(br: BridgeDef) {
   const { len, at } = bridgeGeom(br),
     H = br.kule;
   for (const tk of [len * 0.2, len * 0.8])
-    for (const z of [H - 0.25, H * 0.55]) poly([at(tk, -1, z), at(tk, 1, z), at(tk, 1, z - 0.22), at(tk, -1, z - 0.22)], pal.pillar);
+    for (const z of [H - 0.25, H * 0.55])
+      poly([at(tk, -1, z), at(tk, 1, z), at(tk, 1, z - 0.22), at(tk, -1, z - 0.22)], pal.pillar);
 }
 /** tabliye: yolun üstünde, zemin katmanında */
 function bridgeDeck(br: BridgeDef) {
   const { len, at, near } = bridgeGeom(br);
   screen();
   // yan yüz (kirişin kalınlığı) yakın kenarda
-  poly([at(0, near, 0), at(len, near, 0), at(len, near, -0.3), at(0, near, -0.3)], br.tip === 'duz' ? '#b9b2a2' : '#c8ccd0');
+  poly(
+    [at(0, near, 0), at(len, near, 0), at(len, near, -0.3), at(0, near, -0.3)],
+    br.tip === 'duz' ? '#b9b2a2' : '#c8ccd0',
+  );
   poly([at(0, -1, 0), at(len, -1, 0), at(len, 1, 0), at(0, 1, 0)], pal.road);
   // şerit çizgisi
   ctx.setLineDash([S * 0.3, S * 0.3]);
@@ -1388,7 +1394,8 @@ export function renderIso(t: number, dt: number) {
     if (sig !== lmState.sig) {
       lmState.sig = sig;
       painterOpts.skipCat = sig >= 0 ? (c: string) => FLAT.includes(c) && !!isoSheet(c) : null;
-      painterOpts.skipLm = sig >= 0 ? (n: string) => n !== 'Avrasya Tüneli girişi' && !!(lmReady(n) || bridgeReady(n)) : null;
+      painterOpts.skipLm =
+        sig >= 0 ? (n: string) => n !== 'Avrasya Tüneli girişi' && !!(lmReady(n) || bridgeReady(n)) : null;
       buildMap();
     }
   }
@@ -1482,7 +1489,15 @@ export function renderIso(t: number, dt: number) {
       if (p.state === 'wait' || p.state === 'talk') key(p.x, p.y, NEON, undefined, 0.25, p, near(p.x, p.y));
     for (const e of G.ents)
       if (!e.isPlayer)
-        key(e.x, e.y, e.kind === 'police' ? '#1c7ed6' : e.kind === 'tag' ? '#ff922b' : '#ffc20e', e.dir || [1, 0], 0.25, undefined, false);
+        key(
+          e.x,
+          e.y,
+          e.kind === 'police' ? '#1c7ed6' : e.kind === 'tag' ? '#ff922b' : '#ffc20e',
+          e.dir || [1, 0],
+          0.25,
+          undefined,
+          false,
+        );
   }
   /** binanın ekran kutusu bir önemli noktayı kapatıyor mu (bina noktadan önde ve kutusu üstünde) */
   const covered: Set<Key> = new Set();
@@ -1526,8 +1541,8 @@ export function renderIso(t: number, dt: number) {
           const hide = b.flat
             ? false
             : box
-            ? occludes(d, box)
-            : G && d - pd > 0.3 && d - pd < 1.2 + b.h * 2.2 && Math.abs(proj(mx, my, 0)[0] - psx) < S * 0.9;
+              ? occludes(d, box)
+              : G && d - pd > 0.3 && d - pd < 1.2 + b.h * 2.2 && Math.abs(proj(mx, my, 0)[0] - psx) < S * 0.9;
           objs.push([
             d,
             () => {
@@ -1538,7 +1553,13 @@ export function renderIso(t: number, dt: number) {
               ctx.globalAlpha = 1;
               if (gece && box) {
                 onde.push(box);
-                if (al >= 1 && isikli.length < ECO.gece.enFazlaBina && plan.SI.pencere && plan.SI.pencere[plan.ix] && binaYanar(b.x, b.y))
+                if (
+                  al >= 1 &&
+                  isikli.length < ECO.gece.enFazlaBina &&
+                  plan.SI.pencere &&
+                  plan.SI.pencere[plan.ix] &&
+                  binaYanar(b.x, b.y)
+                )
                   isikli.push({ b, plan, sira: onde.length - 1 });
               }
             },
@@ -1572,7 +1593,8 @@ export function renderIso(t: number, dt: number) {
     const C = G.player.carry,
       route = C ? routeTo(Math.round(G.player.x), Math.round(G.player.y), C.dx, C.dy) : [];
     if (C) drawRoute(route, t);
-    else if (nav.mark) drawRoute(routeTo(Math.round(G.player.x), Math.round(G.player.y), nav.mark[0], nav.mark[1]), t, MARK, MARK_INK);
+    else if (nav.mark)
+      drawRoute(routeTo(Math.round(G.player.x), Math.round(G.player.y), nav.mark[0], nav.mark[1]), t, MARK, MARK_INK);
     drawWaves(t);
     // köprüler: tabliye ve uzak kenar zeminde; yakın kenar araçların önünde
     for (const br of BRIDGES) {

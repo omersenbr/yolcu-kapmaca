@@ -4,6 +4,8 @@ import { MANIFEST } from '../sim/content';
 import { hsh } from '../sim/util';
 import { COLS, LABELS, LMK, MAP, ROWS, isBog, styleOf, tch } from '../sim/grid';
 import { DPR, TS, mini } from '../render/view';
+import { load } from '../sim/storage';
+import { yollariCiz } from './yollar';
 // </auto-imports>
 export const PAL_WALK = { light: ['#ddd5c4', 'rgba(120,105,85,.18)'], dark: ['#4a4640', 'rgba(0,0,0,.22)'] };
 export const PAL = {
@@ -81,6 +83,71 @@ export let CHX = 0,
   chMS = 1,
   mapChunks = null,
   chunkOrder = [];
+const PROTO = load('yk-prototip', '0') === '1';
+function duzYollar(m, c0, r0, c1, r1) {
+  // yol kenarları (mürekkep)
+  m.fillStyle = pal.edge;
+  for (let r = r0; r <= r1; r++)
+    for (let c = c0; c <= c1; c++) {
+      const ch = tch(c, r);
+      if (!(ch === 'A' || ch === 'K' || ch === 'c' || ch === 'e' || ch === 'q')) continue;
+      if ((ch === 'K' || ch === 'q') && (isBog(c) || (c >= 115 && c <= 117 && r >= 146 && r <= 152))) continue;
+      const x = c * TS,
+        y = r * TS,
+        w = ch === 'c' ? Math.max(1, TS * 0.05) : Math.max(1.5, TS * 0.08),
+        vr = (a, b) => {
+          const t = tch(a, b);
+          return t === 'A' || t === 'K' || t === 'c' || t === 's' || t === 'e' || t === 'q';
+        };
+      if (!vr(c + 1, r)) m.fillRect(x + TS - w, y, w, TS);
+      if (!vr(c - 1, r)) m.fillRect(x, y, w, TS);
+      if (!vr(c, r + 1)) m.fillRect(x, y + TS - w, TS, w);
+      if (!vr(c, r - 1)) m.fillRect(x, y, TS, w);
+    }
+  // cadde orta çizgileri
+  m.strokeStyle = pal.line;
+  m.lineWidth = Math.max(1, TS * 0.05);
+  m.setLineDash([TS * 0.28, TS * 0.24]);
+  m.beginPath();
+  for (let r = r0; r <= r1; r++)
+    for (let c = c0; c <= c1; c++) {
+      if (tch(c, r) !== 'c') continue;
+      if (c % 20 === 0 && tch(c, r - 1) === 'c' && tch(c, r + 1) === 'c') {
+        m.moveTo((c + 0.5) * TS, r * TS);
+        m.lineTo((c + 0.5) * TS, (r + 1) * TS);
+      }
+      if (r % 20 === 0 && tch(c - 1, r) === 'c' && tch(c + 1, r) === 'c') {
+        m.moveTo(c * TS, (r + 0.5) * TS);
+        m.lineTo((c + 1) * TS, (r + 0.5) * TS);
+      }
+    }
+  m.stroke();
+  // otoyol şerit çizgileri
+  m.lineWidth = Math.max(1.5, TS * 0.07);
+  m.beginPath();
+  // kesik çizgi deseni 16 karelik sınırlardan başlar (prototiptekiyle aynı desen, parça boyundan bağımsız)
+  const dc0 = c0 - (c0 % 16),
+    dr0 = r0 - (r0 % 16);
+  for (const s of MAP.otoyollar) {
+    if (s[0] === 'h') {
+      const r = s[1];
+      if (r + 1 < r0 || r - 1 > r1) continue;
+      for (const k of [0, 1]) {
+        m.moveTo(Math.max(s[2], dc0 - 1) * TS, (r + k) * TS);
+        m.lineTo((Math.min(s[3], c1 + 1) + 1) * TS, (r + k) * TS);
+      }
+    } else {
+      const c = s[1];
+      if (c + 1 < c0 || c - 1 > c1) continue;
+      for (const k of [0, 1]) {
+        m.moveTo((c + k) * TS, Math.max(s[2], dr0 - 1) * TS);
+        m.lineTo((c + k) * TS, (Math.min(s[3], r1 + 1) + 1) * TS);
+      }
+    }
+  }
+  m.stroke();
+  m.setLineDash([]);
+}
 export function paintRegion(m, c0, r0, c1, r1) {
   for (let r = r0; r <= r1; r++)
     for (let c = c0; c <= c1; c++) {
@@ -137,6 +204,7 @@ export function paintRegion(m, c0, r0, c1, r1) {
         m.fillRect(x, y, TS + 0.5, TS + 0.5);
       }
     }
+  if (!PROTO) yollariCiz(m, c0, r0, c1, r1, TS, dark());
   paintSprites(m, c0, r0, c1, r1);
   // Avrasya Tüneli: kesik kenar çizgileri ve giriş ağızları
   m.strokeStyle = pal.edge;
@@ -205,68 +273,8 @@ export function paintRegion(m, c0, r0, c1, r1) {
       m.fillText('Avrasya Tüneli', mx * TS, (my + 1.2) * TS);
     }
   }
-  // yol kenarları (mürekkep)
-  m.fillStyle = pal.edge;
-  for (let r = r0; r <= r1; r++)
-    for (let c = c0; c <= c1; c++) {
-      const ch = tch(c, r);
-      if (!(ch === 'A' || ch === 'K' || ch === 'c' || ch === 'e' || ch === 'q')) continue;
-      if ((ch === 'K' || ch === 'q') && (isBog(c) || (c >= 115 && c <= 117 && r >= 146 && r <= 152))) continue;
-      const x = c * TS,
-        y = r * TS,
-        w = ch === 'c' ? Math.max(1, TS * 0.05) : Math.max(1.5, TS * 0.08),
-        vr = (a, b) => {
-          const t = tch(a, b);
-          return t === 'A' || t === 'K' || t === 'c' || t === 's' || t === 'e' || t === 'q';
-        };
-      if (!vr(c + 1, r)) m.fillRect(x + TS - w, y, w, TS);
-      if (!vr(c - 1, r)) m.fillRect(x, y, w, TS);
-      if (!vr(c, r + 1)) m.fillRect(x, y + TS - w, TS, w);
-      if (!vr(c, r - 1)) m.fillRect(x, y, TS, w);
-    }
-  // cadde orta çizgileri
-  m.strokeStyle = pal.line;
-  m.lineWidth = Math.max(1, TS * 0.05);
-  m.setLineDash([TS * 0.28, TS * 0.24]);
-  m.beginPath();
-  for (let r = r0; r <= r1; r++)
-    for (let c = c0; c <= c1; c++) {
-      if (tch(c, r) !== 'c') continue;
-      if (c % 20 === 0 && tch(c, r - 1) === 'c' && tch(c, r + 1) === 'c') {
-        m.moveTo((c + 0.5) * TS, r * TS);
-        m.lineTo((c + 0.5) * TS, (r + 1) * TS);
-      }
-      if (r % 20 === 0 && tch(c - 1, r) === 'c' && tch(c + 1, r) === 'c') {
-        m.moveTo(c * TS, (r + 0.5) * TS);
-        m.lineTo((c + 1) * TS, (r + 0.5) * TS);
-      }
-    }
-  m.stroke();
-  // otoyol şerit çizgileri
-  m.lineWidth = Math.max(1.5, TS * 0.07);
-  m.beginPath();
-  // kesik çizgi deseni 16 karelik sınırlardan başlar (prototiptekiyle aynı desen, parça boyundan bağımsız)
-  const dc0 = c0 - (c0 % 16),
-    dr0 = r0 - (r0 % 16);
-  for (const s of MAP.otoyollar) {
-    if (s[0] === 'h') {
-      const r = s[1];
-      if (r + 1 < r0 || r - 1 > r1) continue;
-      for (const k of [0, 1]) {
-        m.moveTo(Math.max(s[2], dc0 - 1) * TS, (r + k) * TS);
-        m.lineTo((Math.min(s[3], c1 + 1) + 1) * TS, (r + k) * TS);
-      }
-    } else {
-      const c = s[1];
-      if (c + 1 < c0 || c - 1 > c1) continue;
-      for (const k of [0, 1]) {
-        m.moveTo((c + k) * TS, Math.max(s[2], dr0 - 1) * TS);
-        m.lineTo((c + k) * TS, (Math.min(s[3], r1 + 1) + 1) * TS);
-      }
-    }
-  }
-  m.stroke();
-  m.setLineDash([]);
+  // prototipin düz yolları (yeni tasarım: yollar.ts)
+  if (PROTO) duzYollar(m, c0, r0, c1, r1);
   // köprüler: çizilmiş görseller
   {
     const BRS = {

@@ -10,7 +10,9 @@
 | Polis mavisi | #2A6FDB |
 | Uyarı kırmızısı | #D6402B |
 | Park yeşili | #5C9E3F |
-| Asfalt | #46474C |
+| Asfalt | #46474C (cadde #4A4B51, otoyol #3F4147) |
+| Parke taşı sokak | #8A857B, derz yarı saydam kahve |
+| Bordür | #CFC8B8, mürekkep kenarlı |
 
 ## Kurallar
 - Oyun nesneleri (araç, yolcu, polis) mürekkep konturlu; çevre (bina, yol, park) kontursuz ve düz.

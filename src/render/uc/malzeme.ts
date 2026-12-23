@@ -92,6 +92,11 @@ export function keskin<M extends T.Material>(m: M): M {
 }
 /* ---- çizim malzemesi: 2.5D görselin kendisi; gölge ve çizgi çizimden gelir, üstüne yalnız günün ışığı biner ---- */
 const resimler = new Map<HTMLImageElement, { mal: T.Material; malSaydam: T.Material }>();
+/** artık kullanılmayan küçük görselin dokusunu ekran kartından siler */
+export function resimBirak(im: HTMLImageElement) {
+  const o = resimler.get(im);
+  if (o) (o.mal as T.MeshBasicMaterial).map!.dispose();
+}
 export function resimMal(im: HTMLImageElement) {
   let o = resimler.get(im);
   if (o) return o;
@@ -109,6 +114,7 @@ export function resimMal(im: HTMLImageElement) {
           '#include <common>',
           `#include <common>
 attribute float aTip;
+attribute vec2 aMil;
 attribute vec4 aDurum; // x: opaklık, y: tohum, z: fren, w: siren
 uniform float uGece, uYanan, uDon;
 varying float vAlfa, vCam, vArac;
@@ -120,7 +126,8 @@ float sac(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453
           `#include <begin_vertex>
 if (aTip > 1.5 && aTip < 2.5) { // kart kameraya döner
   float cs = cos(uDon), sn = sin(uDon);
-  transformed.xz = vec2(cs * position.x + sn * position.z, -sn * position.x + cs * position.z);
+  vec2 kr = position.xz - aMil;
+  transformed.xz = aMil + vec2(cs * kr.x + sn * kr.y, -sn * kr.x + cs * kr.y);
 }
 vAlfa = aDurum.x;
 vCam = aTip > 9.5 ? step(sac(vec2(aTip, aDurum.y)), uYanan) * uGece : 0.0;
@@ -233,6 +240,7 @@ export class Kume {
     this.n = 0;
   }
   ekle(m: T.Matrix4, r: T.Color | null, alfa = 1, tohum = 0, fren = 0, siren = 0) {
+    if (!this.parcalar.length) return; // görseli bekleniyor
     if (this.n >= this.kap) this.buyut(Math.max(8, this.kap * 2));
     const i = this.n++,
       M0 = this.mesh[0];

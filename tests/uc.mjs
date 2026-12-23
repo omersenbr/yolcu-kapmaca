@@ -126,7 +126,8 @@ async function surus(ad, x, y) {
   }
   const kare = ((await p.evaluate(() => window.kare())) - n0) / ((Date.now() - t0) / 1000);
   check(yol > 5, `${ad}: araç 3D’de sürüldü (${yol.toFixed(0)} kare, ${panel} panel adımı)`);
-  check(enDoku < 110 && enUcgen < 400000, `${ad}: en çok ${enUcgen} üçgen, ${enDoku} doku, ${o.cagri} çizim çağrısı`);
+  // görsel sayfaları (küçük + büyütülmüş, bahçe katmanları) ve ~50 zemin karosu; dolaşınca ~111’de sabitlenir
+  check(enDoku < 140 && enUcgen < 400000, `${ad}: en çok ${enUcgen} üçgen, ${enDoku} doku, ${o.cagri} çizim çağrısı`);
   console.log(`  ${ad}: sahne hazırlığı ${o.js} ms, WebGL gönderimi ${o.gl} ms; yazılımla çizimde ${kare.toFixed(1)} kare/sn`);
   await p.close();
 }
