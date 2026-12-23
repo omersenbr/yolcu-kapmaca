@@ -2,14 +2,15 @@
    Kareler harita.json’daki türünden kendiliğinden giyinir (üç görünümün de zemini):
    - otoyol (A, kenarı e; karada kalan köprü K/q): koyu asfalt, çelik bariyer, emniyet çizgisi, kesik şerit, yön okları
    - cadde (c): asfalt, taş bordür, orta çizgi, kavşakta dur çizgisi ve yaya geçidi
-   - sokak (s): parke taşı, bordür, rögar, asfalt yama
+   - sokak (s): açık asfalt, çatlak, yama, bordür, rögar; tarihi yerlerde parke taşı (ekonomi.json → yol)
    Rastgelelik yere bağlıdır (hsh); oyunun üretecine dokunmaz. Ölçüler kare oranı. */
-import { isBog, tch } from '../sim/grid';
+import { ECO } from '../sim/content';
+import { MAP, district, isBog, tch } from '../sim/grid';
 import { hsh } from '../sim/util';
 
 const RENK = {
-  light: { otoyol: '#3f4147', cadde: '#4a4b51', sokak: '#8a857b', derz: 'rgba(52,44,36,.34)', bordur: '#cfc8b8', boya: '#f4efe2', sari: '#f2b632', celik: '#c3c9ce', murek: '#1c1c22', tram: 'rgba(18,18,24,.2)', yama: '#55565c' }, // prettier-ignore
-  dark: { otoyol: '#33363d', cadde: '#3a3d45', sokak: '#4c4a48', derz: 'rgba(0,0,0,.35)', bordur: '#6d6a64', boya: '#8d9099', sari: '#a27d2b', celik: '#7c848c', murek: '#0e0e12', tram: 'rgba(0,0,0,.28)', yama: '#444750' }, // prettier-ignore
+  light: { otoyol: '#3f4147', cadde: '#4a4b51', sokak: '#8a857b', ara: '#62646b', catlak: 'rgba(24,24,30,.42)', derz: 'rgba(52,44,36,.34)', bordur: '#cfc8b8', boya: '#f4efe2', sari: '#f2b632', celik: '#c3c9ce', murek: '#1c1c22', tram: 'rgba(18,18,24,.2)', yama: '#55565c' }, // prettier-ignore
+  dark: { otoyol: '#33363d', cadde: '#3a3d45', sokak: '#4c4a48', ara: '#454850', catlak: 'rgba(0,0,0,.4)', derz: 'rgba(0,0,0,.35)', bordur: '#6d6a64', boya: '#8d9099', sari: '#a27d2b', celik: '#7c848c', murek: '#0e0e12', tram: 'rgba(0,0,0,.28)', yama: '#444750' }, // prettier-ignore
 };
 const YON = [
   [0, -1],
@@ -28,6 +29,15 @@ const agiz = (t: string, c: number, r: number) =>
   (t === 's' || t === 'c') &&
   (('eq'.includes(yolT(c - 1, r)) && 'eq'.includes(yolT(c + 1, r))) ||
     ('eq'.includes(yolT(c, r - 1)) && 'eq'.includes(yolT(c, r + 1))));
+
+/** tarihi yerin sokağı mı: parke taşı yalnız burada */
+const tarihi = (c: number, r: number) =>
+  ECO.yol.parkeSemtler.includes(district(c, r)) ||
+  ECO.yol.parkeSimgeler.some((ad: string) => {
+    const [x, y, w, h] = MAP.simge_alanlari[ad],
+      k = ECO.yol.parkeCevre;
+    return c >= x - k && c < x + w + k && r >= y - k && r < y + h + k;
+  });
 
 export function yollariCiz(
   m: CanvasRenderingContext2D,
@@ -58,7 +68,7 @@ export function yollariCiz(
     kom = (c: number, r: number) => YON.map(([a, b]) => yolT(c + a, r + b));
   // 1. zemin
   for (const [tur, renk] of [
-    ['s', R.sokak],
+    ['s', R.ara],
     ['c', R.cadde],
     ['AKeqx', R.otoyol],
   ]) {
@@ -67,12 +77,32 @@ export function yollariCiz(
       if (tur.includes(t)) m.fillRect(c * T, r * T, T + 0.5, T + 0.5);
     });
   }
-  // 2. sokakta şaşırtmalı parke taşı; caddeye bağlanan ağızda da sürer
+  // 2. tarihi sokakta şaşırtmalı parke taşı; öbür sokaklarda asfalt çatlağı
+  m.fillStyle = R.sokak;
+  tara((t, c, r) => {
+    if (t === 's' && tarihi(c, r)) m.fillRect(c * T, r * T, T + 0.5, T + 0.5);
+  });
+  m.strokeStyle = R.catlak;
+  m.lineWidth = Math.max(0.6, T * 0.018);
+  m.beginPath();
+  tara((t, c, r) => {
+    const h = hsh(c * 17 + 5, r * 7 + 13);
+    if (t !== 's' || h > 0.14 || tarihi(c, r)) return;
+    let x = c + 0.25 + h * 2,
+      y = r + 0.22;
+    m.moveTo(x * T, y * T);
+    for (let i = 1; i < 5; i++) {
+      x += (hsh(c * 3 + i, r * 5 + i) - 0.4) * 0.22;
+      y += 0.13;
+      m.lineTo(x * T, y * T);
+    }
+  });
+  m.stroke();
   m.strokeStyle = R.derz;
   m.lineWidth = Math.max(0.6, T * 0.022);
   m.beginPath();
   tara((t, c, r) => {
-    if (t !== 's') return;
+    if (t !== 's' || !tarihi(c, r)) return;
     const K = kom(c, r),
       dik = yolMu(K[0]) || yolMu(K[2]), // taş sırası yola dik gider
       x = c * T,

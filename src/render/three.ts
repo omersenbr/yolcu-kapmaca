@@ -27,7 +27,7 @@ import {
 } from '../map/painter';
 import { MARK, MARK_INK, drawMiniNav, nav, setViewAngle } from '../ui/navmap';
 import { drawAlarm, drawCarryBadge, drawOrn, pickCarSpr } from './cars';
-import { drawPax, paxOpts } from './people';
+import { drawPax, drawPin, drawPinHalka, paxOpts, yolcuBoy } from './people';
 import { drawBadge, drawRoom } from './remotes';
 import { kirli } from '../sim/bakim';
 import { drawAracAlti, drawDuman, drawJams, drawTarama, gizliAlfa } from './yolfx';
@@ -154,7 +154,7 @@ function buyukleriTak() {
     if (!b.every(hazirMi)) continue;
     buyukBekle.delete(ad);
     const k = kumeler.get(ad),
-      p = modelKur(ad);
+      p = sureli(() => modelKur(ad));
     if (!k || !p) continue;
     for (const q of p) q.geo = dizinle(q.geo);
     const eski = parcalar.get(ad) as Model | undefined;
@@ -172,7 +172,7 @@ function buyukleriTak() {
 /* ---- kare bütçesi: model kurma ve doku yükleme karelere yayılır, yeni semte girince oyun takılmaz ---- */
 let harcanan = 0; // bu karede model kurmaya giden ms; yavaş cihazda da her karede en az bir model kurulur
 const BUTCE = 4;
-const butce = () => harcanan < BUTCE;
+const butce = () => harcanan < (kareNo < 150 ? BUTCE * 4 : BUTCE); // oyun açılırken şehir çabuk dolsun
 function sureli<X>(f: () => X): X {
   const b = performance.now(),
     r = f();
@@ -560,7 +560,13 @@ const simgeYapilar = (): Yapi[] =>
   ));
 /** a noktasından kameraya giden doğru, yapının kutusunu kesiyor mu */
 function orter([x0, z0, x1, z1, h]: number[], kx: number, ky: number, kz: number) {
-  const o = kam.position;
+  // paralel kamera: her noktadan aynı yöne bakılır
+  const u = 40,
+    o = {
+      x: kx + kamYon.x * Math.cos(egim) * u,
+      y: ky + Math.sin(egim) * u,
+      z: kz + kamYon.z * Math.cos(egim) * u,
+    };
   let t0 = 0.002,
     t1 = 1;
   for (const [p, d, lo, hi] of [
@@ -583,7 +589,8 @@ function orter([x0, z0, x1, z1, h]: number[], kx: number, ky: number, kz: number
 let yerlesimSig = '',
   gorunenYapi: Yapi[] = [];
 function yapilariCiz(dt: number, t: number) {
-  if (buyukBekle.size) buyukleriTak();
+  // önce eksik modeller kurulur, büyük çizime geçiş boş karelere kalır
+  if (buyukBekle.size && (!eksik || kareNo % 4 === 0)) buyukleriTak();
   const sig = gorunenler.join();
   let kur = eksik; // görseli beklenen model varsa yeniden dene
   eksik = false;
@@ -592,7 +599,7 @@ function yapilariCiz(dt: number, t: number) {
     kur = true;
     gorunenYapi = gorunenler.flatMap(yapilar);
     for (const y of simgeYapilar()) {
-      if (Math.abs(y.x - CX) < 60 && Math.abs(y.z - CZ) < 60) gorunenYapi.push(y);
+      if (Math.abs(y.x - CX) < 60 && Math.abs(y.z - CZ) < 60) gorunenYapi.unshift(y); // simge yapı evlerden önce kurulur
     }
     if (parcaYapi.size > 220) {
       const g = new Set(gorunenler);
@@ -817,7 +824,7 @@ let alev: T.Mesh[] = [];
 interface Figur {
   im: HTMLImageElement;
   govde: Kume;
-  hayalet: Kume;
+  kontur: Kume;
   golge: Kume;
   son: number;
 }
@@ -834,24 +841,44 @@ function figurOf(prof: string, i: number): Figur | null {
     // büyütülmüş çizim indi
     f.im = im;
     f.govde.degistir(m.govde);
-    f.hayalet.degistir(m.hayalet);
+    f.kontur.degistir(m.kontur);
     f.golge.degistir(m.golge);
     return f;
   }
   f = {
     im,
-    govde: new Kume(sahne, m.govde),
-    hayalet: new Kume(sahne, m.hayalet, false, 8),
+    govde: new Kume(sahne, m.govde, false, 4),
+    kontur: new Kume(sahne, m.kontur, false, 3),
     golge: new Kume(sahne, m.golge, false, 2),
     son: 0,
   };
   figurler.set(k, f);
   return f;
 }
+/** yolcunun önündeki yapılar: yolcu da kamera açısı da sabit, yerleşim değişince yeniden bulunur */
+let onundeki = new WeakMap<object, Yapi[]>(),
+  onundeSig = '';
+/** yolcu bir yapının arkasında mı (önündeki solmuşsa görünür sayılır) */
+function gizliMi(p: any) {
+  if (onundeSig !== yerlesimSig) {
+    onundeSig = yerlesimSig;
+    onundeki = new WeakMap();
+  }
+  let o = onundeki.get(p);
+  if (!o) {
+    const bx = p.x + kamYon.x * 0.3,
+      bz = p.y + kamYon.z * 0.3;
+    o = gorunenYapi.filter(
+      (y) => Math.abs(y.x - bx) < 14 && Math.abs(y.z - bz) < 14 && y.kutular.some((k) => orter(k, bx, 0.8, bz)),
+    );
+    onundeki.set(p, o);
+  }
+  return o.some((y) => y.alfa > 0.6);
+}
 function yolculariCiz(t: number): any[] {
   const gor: any[] = [];
   kurulanFigur = 0;
-  for (const f of figurler.values()) (f.govde.basla(), f.hayalet.basla(), f.golge.basla());
+  for (const f of figurler.values()) (f.govde.basla(), f.kontur.basla(), f.golge.basla());
   if (G)
     for (const p of G.pax) {
       if ((p.state !== 'wait' && p.state !== 'talk') || !inView(p.x, p.y)) continue;
@@ -874,7 +901,7 @@ function yolculariCiz(t: number): any[] {
       f.son = kareNo;
       // el sallarken zıplar (yükselirken uzar, inince basılır) ve sağa sola döner
       const zip = Math.max(0, Math.sin(t * 5 + p.ph)),
-        sz = boss ? 1.6 : 1.3,
+        sz = (boss ? 1.6 : 1.3) * yolcuBoy(p),
         don = Math.atan2(kamYon.x, kamYon.z) + Math.sin(t * 1.7 + p.ph) * 0.42;
       m4.compose(
         v3.set(bx, zip * 0.07 + 0.02, bz),
@@ -883,16 +910,15 @@ function yolculariCiz(t: number): any[] {
       );
       f.govde.ekle(m4, null);
       f.golge.ekle(golgeIz(m4, Y.rota), null);
-      // siluet kendi gövdesine takılmasın: biraz öne alınır
-      f.hayalet.ekle(m5.makeTranslation(kamYon.x * 0.3, 0.17, kamYon.z * 0.3).multiply(m4), null);
+      f.kontur.ekle(m4, null);
     }
   for (const [k, f] of figurler) {
     f.govde.bitir();
-    f.hayalet.bitir();
+    f.kontur.bitir();
     f.golge.bitir();
     if (figurler.size > 60 && kareNo - f.son > 1200) {
       f.govde.degistir([]);
-      f.hayalet.degistir([]);
+      f.kontur.degistir([]);
       f.golge.degistir([]);
       figurler.delete(k);
     }
@@ -1106,6 +1132,16 @@ function ustCiz(t: number, L: { night: number }, pax: any[], hedef: ReturnType<t
     ctx.clearRect(0, 0, VW, VH);
     if (!G) return;
     if (geceMi(L.night)) kopruIsiklari(t, L.night);
+    for (const p of pax) {
+      if (!gizliMi(p)) continue;
+      // bina arkasında: yerine halka ve pin
+      const [a, b] = proj(p.x, p.y, 0),
+        k = (DPR * S) / TS;
+      ctx.setTransform(k, 0, 0, k * BAK_S, DPR * a, DPR * b);
+      drawPinHalka(0, 0, t);
+      ekran();
+      drawPin(a, b, S);
+    }
     paxOpts.part = 'labels';
     for (const p of pax) dik(p.x + kamYon.x * 0.3, p.y + kamYon.z * 0.3, 0.3, () => drawPax(p, t));
     paxOpts.part = 'all';

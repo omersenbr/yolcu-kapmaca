@@ -25,7 +25,7 @@ import {
   sprCell,
 } from '../map/painter';
 import { carOpts, drawAlarm, drawCar, drawCarryBadge, pickCarSpr } from './cars';
-import { drawPax, paxOpts } from './people';
+import { NEON, drawPax, drawPin, drawPinHalka, paxOpts } from './people';
 import { drawRemotes, drawRoom } from './remotes';
 import { smoothRemotes } from '../net/mp';
 import {
@@ -228,7 +228,6 @@ function cellActive(b: Cell) {
 /* ---- yolu görünür tutmak: binalar basık, kapatan binalar saydam, arkada kalanlar siluetle ---- */
 /** dikey basıklık: bina, simge yapı, ağaç (yalnızca yerden yukarı kalan kısım basılır) */
 /** yolcuların neon rengi (şehirde, taksilerde ve parklarda olmayan bir renk) */
-const NEON = '#ff2fd0';
 const SQ_BINA = 0.6,
   SQ_SIMGE = 0.7,
   SQ_AGAC = 0.8;
@@ -1052,7 +1051,7 @@ function neonKey(p): string | null {
   return f && ready(img(f)) ? p.look.prof + '_' + (p.look.pidx || 0) + (p.look.tourist ? 't' : '') : null;
 }
 // yalnızca figür (etiketler neona girmez, ayrıca çizilir): kutu dar, kopyalama ucuz
-const neonBox = () => ({ w: S * 1.9, h: S * 1.95, up: S * 0.5 });
+const neonBox = () => ({ w: S * 2.2, h: S * 2.3, up: S * 0.5 });
 const sized = (c: HTMLCanvasElement, W: number, H: number) => {
   if (c.width !== W || c.height !== H) {
     c.width = W;
@@ -1152,37 +1151,11 @@ function drawPaxNeon(p, t) {
 /** bina arkasında kalan yolcu: figür çizilmez (çatıda duruyor gibi görünüyordu), durduğu yere neon halka ve küçük pin */
 function drawPaxGhost(p, t, pin: boolean) {
   ground(0);
-  const pulse = 0.5 + 0.5 * Math.sin(t * 6);
-  ctx.beginPath();
-  ctx.arc(px(p.x), px(p.y), TS * (0.36 + 0.06 * pulse), 0, Math.PI * 2);
-  ctx.fillStyle = 'rgba(255,47,208,0.35)';
-  ctx.fill();
-  ctx.lineWidth = TS * 0.09;
-  ctx.strokeStyle = '#141414';
-  ctx.stroke();
-  ctx.lineWidth = TS * 0.05;
-  ctx.strokeStyle = NEON;
-  ctx.stroke();
+  drawPinHalka(px(p.x), px(p.y), t);
   if (!pin) return; // öndeki bina zaten saydamlaştı, yolcunun kendisi görünüyor
-  // pin: ucu yolcunun durduğu noktada
-  const [X, Y] = proj(p.x, p.y, 0),
-    r = S * 0.17,
-    cy = Y - S * 0.46;
+  const [X, Y] = proj(p.x, p.y, 0);
   screen();
-  ctx.beginPath();
-  ctx.moveTo(X, Y);
-  ctx.lineTo(X - r * 0.88, cy + r * 0.48);
-  ctx.arc(X, cy, r, Math.PI - 0.5, Math.PI * 2 + 0.5);
-  ctx.closePath();
-  ctx.fillStyle = NEON;
-  ctx.fill();
-  ctx.lineWidth = Math.max(1.5, S * 0.035);
-  ctx.strokeStyle = '#141414';
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(X, cy, r * 0.4, 0, Math.PI * 2);
-  ctx.fillStyle = '#fff';
-  ctx.fill();
+  drawPin(X, Y, S);
 }
 function drawSilhouette(k: Key, t: number) {
   if (k.pax) return drawPaxGhost(k.pax, t, !k.fade);
