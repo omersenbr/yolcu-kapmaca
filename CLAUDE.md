@@ -66,6 +66,11 @@ Vite + TypeScript + düz canvas. Kod `src/` altında modüllere bölündü; ayr�
 7. **Çok oyunculu** (ilk adım yapıldı: ortak oturum, ekip, yardım; altyapı yapıldı: 30 kişilik oda, rol kotaları, polis rolü, botlar, komut kuyruğu, durmayan dünya; sırada `room.ts`’nin sunucuda koşması ve botların yerine uzak oyuncular): Açık dünya (semt kontrolü: her semtte durak ve mahalle; taksiciler durakları para, savaş ya da diplomasiyle alır; Tag ekipleri aynı mahalleden en fazla 3 kişi, komşu mahallelere yayılır; bölge bakım maliyeti; kalıcı dünya için Firebase benzeri sunucu; haftalık sezon) ve hızlı maç modu Plaka Ağası (agar.io benzeri filo). Önce botlarla tek oyunculu denenecek.
 8. **Para kazanma:** Ödüllü reklamlar (telsiz istihbaratı, benzin, avukat/torpil son şans), kozmetik satış (süsler, boya, durak tabelası, mahalle bayrağı). Önce Türkiye, sonra şehir paketleriyle yurt dışı.
 
+## Faz 4’e saklananlar (kullanıcı onayladı, Faz 4 başlayınca yapılacak)
+
+- **Yetenek düğmesi yalnız işe yarayacağı zaman yansın:** taksicide yakında uygun Tag yoksa SIKIŞTIR gri dursun, çıkınca parlasın.
+- **İlk kullanım ipucu:** rol yeteneği için bir kez gösterilen kısa açıklama (taksici: “Tag gördün! SIKIŞTIR’a bas, meslektaşlar önünü kessin.”; Tag’ci ve polis için de birer cümle).
+
 ## Bekleyen kararlar (kullanıcı “sonra hatırlat” dedi)
 
 - **Kayıtlı hesap:** kariyer şu an yalnızca telefonun tarayıcısında (localStorage) tutuluyor; telefon/tarayıcı değişince, site verisi silinince ya da iPhone Safari uzun süre girilmeyince kaybolur. Plan: Firebase ile Google girişi (ya da e-posta kodu), kariyer verisinin bulutta kaydı ve eşitleme, ortak sıralama (hile önlemeyle). Kullanıcının bir Firebase projesi açması gerekecek; adımlar anlatılacak.
