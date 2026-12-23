@@ -801,11 +801,9 @@
     "beklemeSn": 12
   },
   "uc": {
-    "_not": "3D görünüm (src/render/three.ts). boy, boySimge, boyArac: çizimden kurulan evlerin, simge yapıların ve araçların yükseklik çarpanı (1: çizimdeki gibi; ev ve simge yapı 2.5D’deki gibi biraz basık ki yol görünsün); fov: bakış açısı (derece), egimEk: 2.5D eğimine eklenen derece, saydam: önü kapatan binanın opaklığı, enCokOlcek/enAzOlcek: WebGL piksel oranı sınırları (yavaş cihazda kendiliğinden düşer; düşürmek hızlandırmıyorsa geri alınır)",
-    "fov": 24,
-    "egimEk": 5,
-    "boy": 0.78,
-    "boySimge": 0.82,
+    "_not": "3D görünüm (src/render/three.ts). boy, boySimge, boyArac: çizimden kurulan evlerin, simge yapıların ve araçların yükseklik çarpanı (1: çizimdeki gibi), saydam: önü kapatan binanın opaklığı, enCokOlcek/enAzOlcek: WebGL piksel oranı sınırları (yavaş cihazda kendiliğinden düşer; düşürmek hızlandırmıyorsa geri alınır)",
+    "boy": 1,
+    "boySimge": 1,
     "boyArac": 1,
     "saydam": 0.3,
     "enCokOlcek": 2.5,

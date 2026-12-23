@@ -4,8 +4,8 @@
 import * as T from 'three';
 import { img, ready } from '../../core/assets';
 import { MANIFEST } from '../../sim/content';
-import { dizinle, kabart } from './hacim';
-import { type Parca, golgeMal, resimMal } from './malzeme';
+import { BAK_C, BAK_S, dizinle, kabart } from './hacim';
+import { type Parca, cozuldu, golgeMal, okunur, resimMal } from './malzeme';
 import { hd } from './resim';
 
 export interface Insan {
@@ -23,7 +23,7 @@ export function insanResim(prof: string): HTMLImageElement | null {
   const f = MANIFEST.passengers.map[prof];
   if (!f) return null;
   const k = img(f);
-  return hd(f.replace('assets/', 'assets/hd/'), []) || (ready(k) ? k : null);
+  return hd(f.replace('assets/', 'assets/hd/'), []) || (ready(k) && cozuldu(k) ? k : null);
 }
 function hayaletMal(im: HTMLImageElement) {
   let m = hayaletler.get(im);
@@ -54,15 +54,10 @@ export function insanModel(im: HTMLImageElement, i: number): Insan {
   const B = HUCRE * 4;
   let d = okunan.get(im);
   if (!d) {
-    const c = document.createElement('canvas');
-    c.width = c.height = B;
-    const g = c.getContext('2d', { willReadFrequently: true })!;
-    g.drawImage(im, 0, 0, B, B);
-    okunan.set(im, (d = g.getImageData(0, 0, B, B).data));
+    okunan.set(im, (d = okunur(im, B, B).getImageData(0, 0, B, B).data));
   }
   const sx = (i % 4) * HUCRE,
     sy = Math.floor(i / 4) * HUCRE,
-    cs = Math.sqrt(3) / 2,
     yap = (arka: 'yok' | 'kenar') => {
       const p: number[] = [],
         uv: number[] = [],
@@ -70,11 +65,11 @@ export function insanModel(im: HTMLImageElement, i: number): Insan {
       kabart(
         (u, v) => (u < 0 || v < 0 || u >= HUCRE || v >= HUCRE ? 0 : d![((sy + v) * B + sx + u) * 4 + 3]),
         {
-          // ayaklar y = 0’da; boy, kamera 30° yukarıdan bakınca çizimdeki kadar görünsün diye uzar
-          yer: (u, v) => [(u - HUCRE / 2) / HUCRE, (HUCRE - 3 - v) / HUCRE / cs, 0],
+          // ayaklar y = 0’da; boy, kamera yukarıdan bakınca çizimdeki kadar görünsün diye uzar
+          yer: (u, v) => [(u - HUCRE / 2) / HUCRE, (HUCRE - 3 - v) / HUCRE / BAK_C, 0],
           sag: [1, 0, 0],
-          yukari: [0, cs, -0.5],
-          bak: [0, 0.5, cs],
+          yukari: [0, BAK_C, -BAK_S],
+          bak: [0, BAK_S, BAK_C],
           olcek: HUCRE,
         },
         { kutu: [0, 0, HUCRE - 1, HUCRE - 1], ad: 5, kalin: 15, arka },

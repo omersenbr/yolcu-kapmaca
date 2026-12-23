@@ -3,13 +3,12 @@ import { ui } from '../dialog/comic';
 import { $ } from '../core/dom';
 import { cv, resize } from '../render/view';
 import { cmd } from '../sim/room';
-import { relativeSteer, steerDir, swipeDir } from '../render/isoView';
+import { swipeDir } from '../render/isoView';
 // </auto-imports>
 /* ================= GİRDİ: parmak kaydırma, ok tuşları/WASD, sorularda 1–4, nitro Shift/N, yetenek E ================= */
 export let sx = 0,
   sy = 0,
-  down = false,
-  fired = false;
+  down = false;
 export function initInput() {
   for (const c of [cv, $('cv3d')]) kaydirma(c);
   tuslar();
@@ -18,7 +17,6 @@ export function initInput() {
 function kaydirma(cv: HTMLElement) {
   cv.addEventListener('pointerdown', (e) => {
     down = true;
-    fired = false;
     sx = e.clientX;
     sy = e.clientY;
     try {
@@ -30,12 +28,6 @@ function kaydirma(cv: HTMLElement) {
     const dx = e.clientX - sx,
       dy = e.clientY - sy;
     if (Math.max(Math.abs(dx), Math.abs(dy)) < 16) return;
-    // araca göre yön verirken bir kaydırma tek komuttur: araç dönünce aynı hareket yeniden yorumlanıp
-    // kendi kendine sağ sol yapmasın
-    if (relativeSteer()) {
-      if (fired) return;
-      fired = true;
-    }
     cmd({ t: 'yon', d: swipeDir(dx, dy) });
     sx = e.clientX;
     sy = e.clientY;
@@ -92,7 +84,7 @@ function tuslar() {
     }[e.key.toLowerCase()];
     if (m) {
       e.preventDefault();
-      cmd({ t: 'yon', d: steerDir(m) });
+      cmd({ t: 'yon', d: m });
     }
   });
   window.addEventListener('resize', resize);

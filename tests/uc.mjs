@@ -102,8 +102,7 @@ async function surus(ad, x, y) {
   await p.waitForFunction(() => !document.getElementById('cv3d').hidden, null, { timeout: 30000 });
   await isinla(p, x, y);
   await p.evaluate(() => { let n = 0; window.kare = () => n; const f = () => (n++, requestAnimationFrame(f)); f(); });
-  const son = Date.now() + SURE * 1000;
-  let yol = 0, once = null, panel = 0, i = 0, enUcgen = 0, enDoku = 0, n0 = await p.evaluate(() => window.kare()), t0 = Date.now(), o;
+  let son = Date.now() + SURE * 1000, yol = 0, once = null, panel = 0, i = 0, enUcgen = 0, enDoku = 0, n0 = await p.evaluate(() => window.kare()), t0 = Date.now(), o;
   while (Date.now() < son) {
     // parmak: dört çapraz yön sırayla (45° kamerada dört ana yön)
     const [dx, dy] = [[60, -60], [60, 60], [-60, 60], [-60, -60]][(i++ * 7 + (i >> 2)) % 4];
@@ -115,7 +114,8 @@ async function surus(ad, x, y) {
       G.brake = false; G.money = Math.max(G.money, 5000);
       return { x: G.player.x, y: G.player.y, o: window.__yk.uc() };
     });
-    if (r.panel) panel++;
+    // sorgu sürüş süresinden yemesin; birkaç panelden sonra yenisi açılmaz
+    if (r.panel) { son += 450; if (++panel === 6) await p.evaluate(() => { window.__yk.G.invuln = 999; }); }
     if (r.o) {
       o = r.o; enUcgen = Math.max(enUcgen, o.ucgen); enDoku = Math.max(enDoku, o.doku);
       if (once) { const d = Math.hypot(r.x - once.x, r.y - once.y); if (d < 6) yol += d; }

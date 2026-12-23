@@ -184,11 +184,13 @@ async function reklam() {
     await p.waitForTimeout(300);
     return s;
   };
-  const a = await sahne('tag', 0, [false, true]);
-  check(a.n === 0 || (!a.over && a.ceza < 0 && a.n === 2), `avukat yetişemedi: araç bağlanmadı, yalnız ceza (${JSON.stringify(a)})`);
-  const b = await sahne('taxi', 0, [true]);
-  check(b.n === 0 || (!b.over && b.ceza < 0 && !b.borc), `torpil tutmadı: nezaret yok, yalnız ceza (${JSON.stringify(b)})`);
-  check(a.n + b.n > 0, 'en az bir sorgu reklam teklifine vardı');
+  // sorgunun gidişi rastgele: teklif çıkana kadar yinelenir
+  const teklif = async (...q) => { let s; for (let i = 0; i < 8; i++) if ((s = await sahne(...q)).n) break; return s; };
+  const a = await teklif('tag', 0, [false, true]);
+  check((!a.over && a.ceza < 0 && a.n === 2), `avukat yetişemedi: araç bağlanmadı, yalnız ceza (${JSON.stringify(a)})`);
+  const b = await teklif('taxi', 0, [true]);
+  check((!b.over && b.ceza < 0 && !b.borc), `torpil tutmadı: nezaret yok, yalnız ceza (${JSON.stringify(b)})`);
+  check(a.n > 0 && b.n > 0, 'iki rolde de sorgu reklam teklifine vardı');
   // AdMob uyarlayıcısı: sahte Capacitor
   const m = await p.evaluate(async () => {
     const M = window.M, dinle = {}; let mod = 'odul', kalkan = 0;

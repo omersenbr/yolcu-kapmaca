@@ -19,7 +19,6 @@ export const U = {
   yanan: { value: 0.45 },
   zaman: { value: 0 },
   isik: { value: new T.Color('#ffffff') },
-  don: { value: 0 },
   /** ışığın geldiği yön (dünya) */
   gunes: { value: new T.Vector3(-0.43, 0.79, -0.43) },
 };
@@ -93,39 +92,89 @@ export function keskin<M extends T.Material>(m: M): M {
   return m;
 }
 /* ---- çizim malzemesi: 2.5D görselin kendisi; gölge ve çizgi çizimden gelir, üstüne yalnız günün ışığı biner ---- */
-const resimler = new Map<HTMLImageElement, { mal: T.Material; malSaydam: T.Material }>();
+const resimler = new Map<HTMLImageElement, { mal: T.Material; malSaydam: T.Material; malArac: T.Material }>();
+/* Görseller ana iş parçacığı dışında açılır: yeni bir semte girince çizim açma yüzünden oyun donmasın. */
+const cozulen = new Map<HTMLImageElement, ImageBitmap | null>();
+/** görsel açıldı mı; değilse arka planda açmaya başlar */
+export function cozuldu(im: HTMLImageElement): boolean {
+  if (cozulen.has(im)) return cozulen.get(im) !== undefined;
+  cozulen.set(im, undefined as any);
+  fetch(im.src)
+    .then((r) => r.blob())
+    .then((b) => createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }))
+    .catch(() => null) // desteklenmiyorsa görselin kendisi kullanılır
+    .then((b) => cozulen.set(im, b));
+  return false;
+}
+/** çizimin saydamlığını okumak için küçültülmüş tuval (sayfa başına bir kez) */
+const okunan = new Map<HTMLImageElement, CanvasRenderingContext2D>();
+export function okunur(im: HTMLImageElement, w: number, h: number) {
+  let g = okunan.get(im);
+  if (!g) {
+    const c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    g = c.getContext('2d', { willReadFrequently: true })!;
+    g.drawImage(cozulen.get(im) || im, 0, 0, w, h);
+    okunan.set(im, g);
+  }
+  return g;
+}
+export const okunanSil = () => okunan.clear();
+/** malzemenin dokusu (ekran kartına önceden yüklemek için) */
+export const dokusu = (m?: T.Material) => (m as T.MeshBasicMaterial | undefined)?.map || null;
 /** artık kullanılmayan küçük görselin dokusunu ekran kartından siler */
 export function resimBirak(im: HTMLImageElement) {
   const o = resimler.get(im);
-  if (o) (o.mal as T.MeshBasicMaterial).map!.dispose();
+  if (o) dokusu(o.mal)!.dispose();
+  resimler.delete(im);
+  golgeler.delete(im);
+  cozulen.delete(im);
 }
 export function resimMal(im: HTMLImageElement) {
   let o = resimler.get(im);
   if (o) return o;
-  const tx = new T.Texture(im);
-  tx.colorSpace = T.SRGBColorSpace;
+  const bm = cozulen.get(im),
+    tx = new T.Texture(bm || im);
+  if (bm) {
+    // açılmış görsel çevrilemez: doku koordinatı çevrilir; ekran kartına geçince ana bellekten silinir
+    tx.flipY = false;
+    tx.repeat.y = -1;
+    tx.offset.y = 1;
+    tx.onUpdate = () => {
+      tx.onUpdate = null;
+      bm.close();
+      cozulen.set(im, null);
+      tx.source.data = null;
+    };
+  }
+  // renk gölgelendiricide açılır: kart küçük boyları ışık uzayında ortalayınca ince mürekkep çizgileri soluyordu
+  tx.colorSpace = T.NoColorSpace;
   tx.anisotropy = 8;
   tx.needsUpdate = true;
-  const yap = (saydam: boolean) => {
-    const m = new T.MeshBasicMaterial({ map: tx, alphaTest: 0.4, alphaToCoverage: true, toneMapped: false });
+  const yap = (saydam: boolean, derin = false) => {
+    // saydam: araçlar ve önü kapattığı için solan yapılar (tek katman olduğundan gerçek saydamlık temiz durur)
+    const m = new T.MeshBasicMaterial(
+      saydam
+        ? { map: tx, alphaTest: 0.05, transparent: true, depthWrite: derin, toneMapped: false }
+        : { map: tx, alphaTest: 0.3, transparent: true, toneMapped: false }, // saydamlık yalnız kenarı yumuşatır,
+    );
     m.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, {
         uGece: U.gece,
         uYanan: U.yanan,
         uZaman: U.zaman,
         uIsik: U.isik,
-        uDon: U.don,
         uGunes: U.gunes,
       });
-      // aTip: 0 arsa, 1 kütle, 2 kart, 3 araç, 4 araç kartı, 5 rüzgârda sallanan ağaç, 10+ gece yanan cam
+      // aTip: 1 çizim, 3 araç, 5 rüzgârda sallanan ağaç, 10+ gece yanan cam
       s.vertexShader = s.vertexShader
         .replace(
           '#include <common>',
           `#include <common>
 attribute float aTip;
-attribute vec2 aMil;
 attribute vec4 aDurum; // x: opaklık, y: tohum, z: fren, w: siren
-uniform float uGece, uYanan, uDon, uZaman;
+uniform float uGece, uYanan, uZaman;
 uniform vec3 uGunes;
 varying float vAlfa, vCam, vArac, vYon;
 varying vec2 vLamba;
@@ -134,14 +183,9 @@ float sac(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453
         .replace(
           '#include <begin_vertex>',
           `#include <begin_vertex>
-if (aTip > 1.5 && aTip < 2.5) { // kart kameraya döner
-  float cs = cos(uDon), sn = sin(uDon);
-  vec2 kr = position.xz - aMil;
-  transformed.xz = aMil + vec2(cs * kr.x + sn * kr.y, -sn * kr.x + cs * kr.y);
-}
 if (aTip > 4.5 && aTip < 5.5) {
   float yk = max(0.0, position.y - 0.25), ev = aDurum.y;
-  transformed.xz += yk * yk * 0.045 * vec2(sin(uZaman * 1.3 + ev), cos(uZaman * 1.05 + ev * 1.7));
+  transformed.xz += yk * yk * 0.045 * vec2(sin(uZaman * 1.3 + ev), sin(uZaman * 1.05 + ev * 1.7));
 }
 // kabartılmış parçalarda ışığa dönüklük; ötekilerde yön yok, gölge çizimin kendisinde
 vYon = 1.0;
@@ -154,19 +198,17 @@ vArac = aTip > 2.5 && aTip < 4.5 ? position.y : -1.0;
 vLamba = aDurum.zw;`,
         );
       s.fragmentShader = s.fragmentShader
-        .replace('#include <map_fragment>', KESKIN)
+        .replace(
+          '#include <map_fragment>',
+          KESKIN + '\ndiffuseColor.rgb = sRGBTransferEOTF(vec4(diffuseColor.rgb, 1.0)).rgb;',
+        )
         .replace(
           '#include <common>',
           `#include <common>
 uniform vec3 uIsik;
 uniform float uZaman, uGece;
 varying float vAlfa, vCam, vArac, vYon;
-varying vec2 vLamba;
-${saydam ? BAYER : ''}`,
-        )
-        .replace(
-          '#include <clipping_planes_fragment>',
-          `#include <clipping_planes_fragment>\n${saydam ? 'if (vAlfa < bay4(gl_FragCoord.xy) + 0.03) discard;' : ''}`,
+varying vec2 vLamba;`,
         )
         .replace(
           '#include <opaque_fragment>',
@@ -180,13 +222,14 @@ if (vArac > -0.5) {
   if (vArac > 0.4) outgoingLight += vLamba.y * (kir * f * vec3(1.0, 0.1, 0.1) + mav * (1.0 - f) * vec3(0.1, 0.4, 1.0));
   else outgoingLight += kir * max(vLamba.x, uGece * 0.3) * vec3(0.9, 0.05, 0.03);
 }
+${saydam ? 'diffuseColor.a *= vAlfa;' : ''}
 #include <opaque_fragment>`,
         );
     };
     m.customProgramCacheKey = () => 'yk-resim' + (saydam ? 's' : '');
     return m;
   };
-  resimler.set(im, (o = { mal: yap(false), malSaydam: yap(true) }));
+  resimler.set(im, (o = { mal: yap(false), malSaydam: yap(true), malArac: yap(true, true) }));
   return o;
 }
 
@@ -243,12 +286,17 @@ export class Kume {
     private sira = 0,
   ) {}
   degistir(p: Parca[]) {
-    this.temizle();
+    this.temizle(true);
     this.parcalar = p;
   }
-  private temizle() {
+  /** birak: model artık kullanılmıyor. Yoksa köşe verisi kardeş kümelerde de çizildiğinden ekran kartında kalır */
+  private temizle(birak = false) {
     for (const m of this.mesh) {
       this.sahne.remove(m);
+      if (!birak) {
+        for (const k in m.geometry.attributes) if (k !== 'aDurum') m.geometry.deleteAttribute(k);
+        m.geometry.setIndex(null);
+      }
       m.geometry.dispose();
       m.dispose();
     }

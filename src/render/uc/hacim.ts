@@ -4,6 +4,9 @@ import * as T from 'three';
    Çizimin dış hattından içeri doğru kalınlık verilir (kenarda 0, ortada en çok). Kalınlık çizimin çekildiği bakış
    doğrultusunda eklenir: oyunun açısından bakınca model çizimin aynısıdır, ama gövdesi, ışığı ve gölgesi gerçektir. */
 export type V = number[];
+/** 3D kameranın eğimi: çizimlerin gerçek izometrik açısı (35,26°; yerdeki kenarlar ekranda 30° yatık) */
+export const BAK_S = Math.sqrt(1 / 3),
+  BAK_C = Math.sqrt(2 / 3);
 export type Alfa = (u: number, v: number) => number;
 export interface Cerceve {
   /** çizim noktası → orta düzlemdeki yeri (dünya) */
