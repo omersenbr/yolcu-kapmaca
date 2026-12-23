@@ -1,7 +1,7 @@
 // <auto-imports>
-import { DLG } from '../sim/content';
+import { DLG, ECO } from '../sim/content';
 import { ST, tutar } from './sahne';
-import { G, hourNow, mods, oturum } from '../sim/state';
+import { G, hourNow, mods, oturum, sans } from '../sim/state';
 import { T, clamp, dist, esc, rnd, shuffle } from '../sim/util';
 import { rescue } from './ads';
 import { ask, closePanel, openPanel, say, setCast, ui } from './comic';
@@ -19,6 +19,8 @@ import { rideDone } from '../sim/ridelife';
 import { juice } from '../ui/juice';
 import { seatBeaten } from '../sim/room';
 import { kasa, ozet } from '../sim/fis';
+import { itibarDegis, kustu, sevilen } from '../sim/itibar';
+import { sikayetCarpani } from '../sim/bakim';
 // </auto-imports>
 /* ================= TAKSİCİ SAHNELERİ ================= */
 /* ---- Taksici: turist ---- */
@@ -92,6 +94,7 @@ export async function touristDialog(p) {
     const fine = tutar('turistSikayeti');
     kasa('ceza', -fine);
     ozet('sikayet');
+    itibarDegis(district(p.x, p.y), 'ihlal');
     ui.cast.innerHTML = `<div class="stamp">${esc(T(ST().damga, { ceza: fine }))}</div>`;
     await sayL(S.police, v);
     closePanel();
@@ -167,7 +170,9 @@ export async function pickupDialog(p) {
   }
   if (foreign) opts.splice(1, 0, { t: T(S.notMine, v), kind: 'notmine' });
   const g = p.refused ? S.greetAgain : S.greet; // çeşitlemeyle liste olabilir
-  const o = await ask(L.name, T(Array.isArray(g) ? rnd(g) : g, v), opts, info);
+  // semt sana küsse yolcu daha binerken şüphelenir
+  const supheci = kustu(district(p.x, p.y)) ? rnd(DLG.itibar.supheci) + ' ' : '';
+  const o = await ask(L.name, supheci + T(Array.isArray(g) ? rnd(g) : g, v), opts, info);
   if (o.kind === 'take') {
     setCast([
       { svg: face(LOOK.taxi1, 'smile'), name: DLG.sahne.ad.sen },
@@ -226,7 +231,7 @@ export async function refuse(p, chance, line) {
   p.refused = (p.refused || 0) + 1;
   if (p.short) ozet('kisaRed');
   // eski araçta yolcular homurdanır: şikayet ihtimali artar (kariyer)
-  if (Math.random() < Math.min(0.95, chance * mods().complaintMul)) {
+  if (Math.random() < Math.min(0.95, chance * sikayetCarpani())) {
     setCast([
       { svg: face(LOOK.taxi1, 'nervous'), name: DLG.sahne.ad.sen },
       { svg: face({ ...L, rec: true }, 'angry'), name: L.name },
@@ -236,6 +241,7 @@ export async function refuse(p, chance, line) {
     if (G.career) G.combo = 0; // şikayet komboyu bozar
     kasa('ceza', -fine);
     ozet('sikayet');
+    itibarDegis(district(p.x, p.y), 'ihlal');
     ui.cast.innerHTML = `<div class="stamp">${esc(T(ST().damga, { ceza: fine }))}</div>`;
     await sayL(S.zabita, {});
     closePanel();
@@ -251,10 +257,26 @@ export async function refuse(p, chance, line) {
 }
 export function turfCheck(p) {
   const P = G.player,
-    z = ZONES.find((z) => p.x >= z.x0 - 2 && p.x <= z.x1 + 2 && p.y >= z.y0 - 2 && p.y <= z.y1 + 2);
+    semt = district(p.x, p.y),
+    // itibarın düşükse durakçı daha uzaktan görür
+    m = kustu(semt) ? ECO.itibar.genisMenzil : ECO.itibar.menzil,
+    z = ZONES.find((z) => p.x >= z.x0 - m && p.x <= z.x1 + m && p.y >= z.y0 - m && p.y <= z.y1 + m);
   if (!z || z === G.stand) return;
   const ds = G.ents.filter((e) => e.zone === z && !e.chase);
   if (!ds.length) return;
+  // seni tanıyan durakçı salar; durak çayı içildiyse bu seferlik görmezden gelinir
+  const saldi =
+      sevilen(semt) && sans() < ECO.itibar.salSans
+        ? DLG.itibar.saldi
+        : mods().durakciMul < 1 && sans() >= mods().durakciMul
+          ? DLG.gununKarari.caySaldi
+          : '';
+  if (saldi) {
+    const acik = oturum();
+    setTimeout(() => acik() && toast(T(saldi, { durak: z.name })), 300);
+    return;
+  }
+  itibarDegis(semt, 'ihlal');
   for (const e of ds) {
     startChase(e, P);
     e.turf = true;
@@ -365,7 +387,7 @@ export async function routeDialog(p, meter, normal) {
     { svg: face(L, 'angry'), name: L.name },
   ]);
   ozet('yolUzat');
-  const start = clamp((p.driven / Math.max(1, p.m) - 1) * 0.5, 0.2, 0.7) + (L.rec ? 0.1 : 0);
+  const start = clamp((p.driven / Math.max(1, p.m) - 1) * 0.5, 0.2, 0.7) + (L.rec ? 0.1 : 0) + mods().supheEk; // kurcalanmış taksimetre: günün kararı
   const res = await interrogate({ speaker: '{yolcu}', react: S.react, start, nodes: S.nodes, v, ctx: {} });
   if (res === 'discount') {
     kasa('yolculuk', normal);
@@ -575,7 +597,7 @@ export async function taxiCatchTag(t) {
 /* ---- Taksici polise yakalandı + torpil ---- */
 export async function taxiVsPolice(sivil) {
   const S = DLG.taxiPolice,
-    O = S.outcomes,
+    O = G.suc === 'esya' ? S.esya.outcomes : S.outcomes,
     v = baseVars(null);
   v.polis = sivil ? S.speakerSivil : S.speaker;
   v.torpil = rnd(S.torpil.patrons);
@@ -584,8 +606,18 @@ export async function taxiVsPolice(sivil) {
     { svg: face(LOOK.police, 'neutral'), name: v.polis },
     { svg: face(LOOK.taxi1, m), name: DLG.sahne.ad.sen },
   ];
-  openPanel('police', T(sivil ? S.captionSivil : S.caption, v), castBase('nervous'));
-  const res = await interrogate({ speaker: '{polis}', react: S.react, start: S.start, nodes: S.nodes, v, ctx: {} });
+  // okutulan eşya yüzünden takip (sim/mikro.ts): sorular kavga değil kayıp eşya üstüne
+  const E = G.suc === 'esya' ? S.esya : null;
+  G.suc = null;
+  openPanel('police', T(E ? E.caption : sivil ? S.captionSivil : S.caption, v), castBase('nervous'));
+  const res = await interrogate({
+    speaker: '{polis}',
+    react: S.react,
+    start: S.start + mods().supheEk,
+    nodes: (E || S).nodes,
+    v,
+    ctx: {},
+  });
   if (res === 'pass') {
     juice('siyrildin');
     ozet('polisAtlat');

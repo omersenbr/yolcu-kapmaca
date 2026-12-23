@@ -1,6 +1,6 @@
 // <auto-imports>
 import { DLG, ECO } from './content';
-import { DAY, DF, G, TL, addTagXP, mods, setDay, setG, tagLevel } from './state';
+import { DAY, DF, G, NO_MODS, TL, addTagXP, mods, setDay, setG, tagLevel } from './state';
 import { T, dist, rnd } from './util';
 import { load } from './storage';
 import { DAT, RADARS, STREETS, TAXI_START, ZONES, district, isBog, isBridge, isTunnel, zoneAt } from './grid';
@@ -17,6 +17,10 @@ import type { SceneName } from './bus';
 import { buildRoom, radarShare, seatDeliver } from './room';
 import type { RoomOpts } from './room';
 import { kasa, ozet, yeniFis, yeniOzet } from './fis';
+import { gizli } from './yetenek';
+import { posKrizi } from './mikro';
+import { hasarEkle, sikayetCarpani } from './bakim';
+import type { Bakim } from './bakim';
 // </auto-imports>
 /* ================= OYUN: yeni gün, yolcu alma/indirme, ücretler, kontrol noktaları ================= */
 /** yeni gün: dünyayı kurar. Ekran tarafı (kamera, katmanlar, açılış bildirimleri) ui/menu.ts’de. */
@@ -25,14 +29,13 @@ export interface ShiftOpts {
   startH: number;
   /** süre (saat); gün uzunluğu buna göre kısalır */
   span: number;
-  mods: {
-    fareMul: number;
-    demandMul: number;
-    complaintMul: number;
-    fuelMul: number;
-    speedMul: number;
-    oldCar: boolean;
-  };
+  mods: Partial<typeof NO_MODS>;
+  /** kariyer: günün kararı (karar.ts) */
+  karar?: string | null;
+  /** kariyer: sürülen aracın kiri ve hasarı (bakim.ts) */
+  bakim?: Bakim;
+  /** kariyer: semt itibarı (itibar.ts) */
+  itibar?: Record<string, number>;
   /** kariyer: günün havası (çizim için) */
   hava?: string;
   /** kariyer: müdavimlerle ilişki (kimlik → puan) */
@@ -55,7 +58,10 @@ export function newGame(role, shift?: ShiftOpts, room?: RoomOpts) {
           career: true,
           startH: shift.startH,
           span: shift.span,
-          mods: shift.mods,
+          mods: { ...NO_MODS, ...shift.mods },
+          karar: shift.karar || null,
+          bakim: { kir: 0, hasar: 0, ...shift.bakim },
+          itibar: { ...shift.itibar },
           tagLevel: shift.tagLevel,
           kur: shift.kur,
           hava: shift.hava,
@@ -107,6 +113,17 @@ export function newGame(role, shift?: ShiftOpts, room?: RoomOpts) {
     checks: [],
     fuel: 0,
     home: null,
+    /** kilit trafik (trafik.ts) */
+    jams: [],
+    jamT: 0,
+    /** rol yeteneği (yetenek.ts): bekleme, gizli mod, plaka tarama */
+    yetenekCD: 0,
+    gizliT: 0,
+    taramaT: 0,
+    /** mikro olaylar (mikro.ts) */
+    sonraOlay: null,
+    iade: null,
+    suc: null,
   });
   clearWant();
   let st = TAXI_START;
@@ -198,6 +215,7 @@ export function arrive(e) {
         radarShare(fine);
         fx(e.x, e.y, 'Radar −₺' + fine, '#d6402b');
         bus.toast(`Radar! Nitroyla hız sınırını aştın. Hız cezası −₺${fine}`, true);
+        hasarEkle(); // kariyer: ani fren, kaldırım, tampon
         bus.juice('radar');
         bus.flash();
         bus.hud();
@@ -213,7 +231,7 @@ export function arrive(e) {
     return;
   }
   if (e.chase) return;
-  if (e.isPlayer && G.lastRide) return; // son yolcu: yeni yolcu alınmaz
+  if (e.isPlayer && (G.lastRide || G.iade || gizli())) return; // son yolcu, eşya iadesi, gizli mod: yeni yolcu alınmaz
   const p = G.pax.find((p) => p.state === 'wait' && p.x === cx && p.y === cy && !(e.isPlayer && p.cool > G.clock));
   if (!p) return;
   if (e.isPlayer && G.role === 'taxi') {
@@ -270,6 +288,7 @@ export function board(e, p) {
 }
 export function deliver(e) {
   const p = e.carry;
+  if (e.isPlayer && posKrizi(p)) return; // ödeme krizi: teslim sahnenin sonunda (dialog/rideEvents.ts)
   e.carry = null;
   G.pax = G.pax.filter((q) => q !== p);
   if (!e.isPlayer) {
@@ -287,7 +306,7 @@ export function deliver(e) {
     fx(e.x, e.y, '+₺' + f, '#2f9e44');
     G.lastAct = 'indirdin';
     rideDone(p, f, !!p.complained);
-    if (!p.complained && Math.random() < L.tip) {
+    if (!p.complained && Math.random() < L.tip * mods().bahsisMul) {
       const tp = 20 + Math.floor(Math.random() * 4) * 10;
       kasa('bahsis', tp);
       setTimeout(
@@ -358,7 +377,7 @@ export function deliver(e) {
         dr > p.m + 4 &&
         ratio > 1.35 &&
         Math.random() <
-          Math.min(0.95, ((ratio - 1.2) * 0.9 + (p.look.rec ? 0.2 : 0)) * mods().complaintMul) *
+          Math.min(0.95, ((ratio - 1.2) * 0.9 + (p.look.rec ? 0.2 : 0)) * sikayetCarpani()) *
             (p.look.tourist ? (p.look.vlog ? 0.8 : 0.35) : 1)
       ) {
         cinematic(e.x, e.y, 0.5, 'routeDialog', p, meter, normal);
@@ -393,6 +412,11 @@ export function deliver(e) {
   bus.hud();
 }
 export function checkpoint(ck) {
+  if (gizli()) {
+    ck.life = 0; // çevirme yerini değiştirir
+    if (G.player.carry) bus.toast(DLG.yetenek.tag.cevirme);
+    return false;
+  }
   ck.shown = 6;
   const P = G.player;
   if (G.role === 'tag') {

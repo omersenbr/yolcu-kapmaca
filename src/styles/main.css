@@ -5554,7 +5554,7 @@ body.rol-police .hud {
 
 /* ================= OKUNABİLİRLİK ================= */
 /* sorgu ve dövüşte sürüş düğmeleri panelin arkasından sarkmaz */
-body:has(#comic:not([hidden])) :is(.nitroBtn, .driveBtn, .talkBtn, .adbtns) {
+body:has(#comic:not([hidden])) :is(.nitroBtn, .driveBtn, .yetBtn, .talkBtn, .adbtns) {
   visibility: hidden;
 }
 /* şüphe ve süre etiketleri: her zeminde okunan koyu hap */
@@ -5855,4 +5855,219 @@ body.rol-tag .telsiz {
 }
 .telsizli .toast {
   top: 106px;
+}
+
+/* ================= ROL YETENEĞİ düğmesi: nitro ve DUR ile aynı yay üstünde, küçük yuvarlak ================= */
+.yetBtn {
+  position: absolute;
+  right: 22px;
+  bottom: 102px;
+  z-index: 3;
+  width: 60px;
+  height: 60px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 3.5px solid #141414;
+  border-radius: 50%;
+  box-shadow: var(--b3d);
+  background: var(--gloss), linear-gradient(180deg, #ffd9a0, #ff922b 45%, #d9540b);
+  color: #fff;
+  font-family: var(--fh);
+  font-size: 14px;
+  line-height: 1;
+  letter-spacing: 0.5px;
+  -webkit-text-stroke: 1px #141414;
+  paint-order: stroke fill;
+  text-shadow: 0 2px 0 #141414;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.yetBtn[hidden] {
+  display: none;
+}
+.yetBtn img {
+  width: 30px;
+  height: 30px;
+  margin-top: -4px;
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.35));
+}
+.yetBtn:active:not(:disabled) {
+  box-shadow: var(--b3d-on);
+}
+.yetBtn:disabled {
+  background: var(--gloss), var(--c-gry);
+  opacity: 1;
+}
+body.rol-tag .yetBtn:not(:disabled) {
+  background: var(--gloss), linear-gradient(180deg, #b9c0d8, #5a6483 45%, #2b3350);
+}
+body.rol-police .yetBtn:not(:disabled) {
+  background: var(--gloss), var(--c-blu);
+}
+.yetBtn.acik::after {
+  content: '';
+  position: absolute;
+  inset: -9px;
+  border: 4px dashed #ffd21f;
+  border-radius: 50%;
+  animation: yetdon 6s linear infinite;
+  pointer-events: none;
+}
+@keyframes yetdon {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ================= GÜNÜN KARARI: vardiya başı kartları ================= */
+.kararov {
+  z-index: 50;
+  background: rgba(20, 18, 14, 0.72);
+}
+.kararov .card {
+  width: min(100%, 430px);
+  max-height: 100%;
+  overflow: auto;
+  padding: 14px 14px 18px;
+  text-align: center;
+  background: repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.14) 0 16px, transparent 16px 32px),
+    linear-gradient(180deg, #ffe45c, #ffb01f);
+}
+.kararov.tag .card {
+  background: repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.14) 0 16px, transparent 16px 32px),
+    linear-gradient(180deg, #a8ec7c, #3fb04a);
+}
+.kararov h2 {
+  margin: 2px 0 2px;
+  font: 400 38px/1 var(--fh);
+  letter-spacing: 1px;
+  color: #fff;
+  -webkit-text-stroke: 5px #141414;
+  paint-order: stroke fill;
+  text-shadow: 0 4px 0 #141414;
+}
+.kararov p {
+  margin: 6px 0 10px;
+  font: 700 14px/1.25 'Grandstander', system-ui, sans-serif;
+  color: #1b1a17;
+}
+.kartlar {
+  display: grid;
+  gap: 11px;
+  margin-bottom: 14px;
+}
+.kkart {
+  position: relative;
+  display: grid;
+  grid-template-columns: 62px 1fr;
+  gap: 10px;
+  align-items: center;
+  padding: 9px 10px 12px;
+  text-align: left;
+  color: #1b1a17;
+  background: var(--gloss-c), var(--c-crm);
+  border: 3px solid #141414;
+  border-radius: 16px;
+  box-shadow: var(--b3d);
+  font: 600 13px/1.25 'Grandstander', system-ui, sans-serif;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.kkart:active:not(:disabled) {
+  box-shadow: var(--b3d-on);
+}
+.kkart:disabled {
+  filter: grayscale(0.85);
+  opacity: 0.75;
+}
+.kkart img {
+  width: 62px;
+  height: 62px;
+  object-fit: contain;
+}
+.kkart b {
+  display: block;
+  padding-right: 96px;
+  font: 400 20px/1.05 var(--fh);
+  letter-spacing: 0.6px;
+}
+.kkart q {
+  display: block;
+  margin: 3px 0 5px;
+  quotes: none;
+  opacity: 0.8;
+}
+.kkart em {
+  display: block;
+  font-style: normal;
+  font-weight: 800;
+}
+.kkart .arti {
+  color: #1c7a2c;
+}
+.kkart .eksi {
+  color: #b3261e;
+}
+.kkart i {
+  position: absolute;
+  right: 9px;
+  top: 8px;
+  padding: 3px 8px 4px;
+  font: 400 14px/1 var(--fh);
+  letter-spacing: 0.5px;
+  background: #ffd21f;
+  border: 2px solid #141414;
+  border-radius: 9px;
+}
+.kararov .btn:not(.alt) {
+  color: #1b1a17;
+  -webkit-text-stroke: 0;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+/* ---- garaj: aracın hali ---- */
+.bakbar {
+  display: grid;
+  grid-template-columns: 52px 1fr 56px;
+  gap: 8px;
+  align-items: center;
+  margin: 6px 0;
+  font: 800 13px/1 'Grandstander', system-ui, sans-serif;
+}
+.bakbar i {
+  position: relative;
+  height: 16px;
+  background: #fff;
+  border: 2.5px solid #141414;
+  border-radius: 9px;
+  overflow: hidden;
+}
+.bakbar i b {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: linear-gradient(180deg, #a8e06a, #4fae3a);
+}
+.bakbar.kotu i b {
+  background: linear-gradient(180deg, #ff9d7a, #d93a26);
+}
+.bakbar.kir.kotu i b {
+  background: linear-gradient(180deg, #c69a63, #7a4f22);
+}
+/* eşik çizgisi: buradan sonra yolcu şikayet eder */
+.bakbar i s {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: #141414;
+}
+.bakbar em {
+  font-style: normal;
+  text-align: right;
+}
+.csec .baknot {
+  margin: 6px 0 8px;
 }

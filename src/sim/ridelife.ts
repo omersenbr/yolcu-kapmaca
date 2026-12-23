@@ -3,11 +3,14 @@
    böylece prototiple eşitlik bozulmaz. Sayılar ECO (data/ekonomi.json), metinler DLG (data/dialoglar.json). */
 import { DLG, ECO } from './content';
 import { bus } from './bus';
-import { DAY, DF, G, TL } from './state';
+import { DAY, DF, G, TL, mods } from './state';
 import { T, rnd } from './util';
 import { STREETS, district, zoneAt } from './grid';
 import type { Pax } from './types';
 import { kasa, ozet } from './fis';
+import { yipranmis } from './bakim';
+import { itibarDegis, kustu, sevilen } from './itibar';
+import { mikroTeslim } from './mikro';
 
 /** vardiya boyunca toplanan sayaçlar (günlük görevler ve gün sonu dökümü için) */
 export interface ShiftStats {
@@ -22,6 +25,10 @@ export interface ShiftStats {
   /** bu vardiyada yolcuların bıraktığı yorumlar (vardiya sonunda kariyere eklenir) */
   yorumlar?: Yorum[];
   mudavim: Record<string, number>;
+  /** semt itibarındaki değişim (itibar.ts) */
+  itibar?: Record<string, number>;
+  /** vardiya sonunda aracın hasarı (bakim.ts) */
+  hasar?: number;
 }
 /** yolcu yorumu: yıldız, yolcunun adı ve profili, metin */
 export interface Yorum {
@@ -51,6 +58,9 @@ export function rideStart(p: Pax) {
   if (!G.career) return;
   const z = zoneAt(p.x, p.y);
   p.fromHub = !!(z && z.w >= 2);
+  // semt sana küsse Tag yolcusu binerken laf atar (takside konuşma panelinde söylenir)
+  if (G.role === 'tag' && !p.mudavim && kustu(district(p.x, p.y)))
+    bus.toast(p.look.name + ': “' + rnd(DLG.itibar.supheci) + '”', true);
   if (p.mudavim) {
     const rel = relation(p.mudavim),
       m = mudavimDef(p.mudavim);
@@ -63,6 +73,7 @@ export function rideStart(p: Pax) {
 export function rideDone(p: Pax, earned: number, sikayet: boolean) {
   bus.stat('teslim');
   if (sikayet) ozet('sikayet');
+  mikroTeslim(p, sikayet);
   if (!G.career || !G.stats) return;
   const S = G.stats as ShiftStats,
     D = DLG.kariyer;
@@ -98,6 +109,14 @@ export function rideDone(p: Pax, earned: number, sikayet: boolean) {
     }
   }
   G.lastDel = G.clock;
+  // semt itibarı: indirilen semtte iz kalır; sevildiğin yerde bahşiş artar
+  const semt = district(p.dx, p.dy);
+  if (!sikayet && earned > 0 && sevilen(semt)) {
+    const b = Math.max(10, Math.round((earned * ECO.itibar.bahsisOran) / 10) * 10);
+    kasa('bahsis', b);
+    setTimeout(() => bus.toast(T(DLG.itibar.bahsis, { semt, bahsis: b })), 2300);
+  }
+  itibarDegis(semt, sikayet ? 'ihlal' : 'teslim');
   // müdavim
   if (p.mudavim) {
     const M = ECO.mudavim,
@@ -127,8 +146,20 @@ function review(p: Pax, y: number, sikayet: boolean): Yorum {
   return { y, ad: p.look.name || '', prof: p.look.prof, pidx: p.look.pidx, fem: !!p.look.fem, metin };
 }
 
+/** verilmiş yıldızı sonradan değiştirir (unutulan eşya): y yeni yıldız, yoksa eksi kadar düşer; yorum da değişir */
+export function yildizDegis(no: number, y: number | null, yorum: string, eksi = 0) {
+  const S = G.stats as ShiftStats;
+  if (!S || no < 0 || S.puanlar[no] === undefined) return;
+  const eski = S.puanlar[no],
+    yeni = y ?? Math.max(1, eski - eksi);
+  S.puanlar[no] = yeni;
+  S.besYildiz += (yeni >= 5 ? 1 : 0) - (eski >= 5 ? 1 : 0);
+  const r = S.yorumlar && S.yorumlar[no];
+  if (r) Object.assign(r, { y: yeni, metin: rnd(DLG.yorumlar.ozel[yorum]) });
+}
+
 /** 1–5 yıldız: Tag’de süre/sabır, takside yol uzatma; şikayet 1; olay kartı etkisi; eski araç cezası */
-function rating(p: Pax, sikayet: boolean) {
+export function rating(p: Pax, sikayet: boolean) {
   if (sikayet) return 1;
   let y: number;
   if (G.role === 'tag') {
@@ -141,7 +172,9 @@ function rating(p: Pax, sikayet: boolean) {
     y = r <= 1.15 ? 5 : r <= 1.35 ? 4 : r <= 1.7 ? 3 : 2;
   }
   y += p.puanEk || 0;
-  if (G.mods && G.mods.oldCar) y -= ECO.puan.eskiAracCeza;
+  y += mods().yildizEk; // günün kararı
+  if (mods().oldCar) y -= ECO.puan.eskiAracCeza;
+  if (yipranmis()) y -= ECO.bakim.yildizCeza;
   return Math.max(1, Math.min(5, Math.round(y)));
 }
 

@@ -38,6 +38,8 @@ await page.evaluate(() => window.__fake.start(5));
 await page.waitForTimeout(150);
 await page.evaluate(() => window.__fake.step(1, 1000));
 await page.click('#careerBody button[data-act="taxi:gunduz"]');
+check(await page.$eval('#kararOv', (e) => !e.hidden), 'vardiyadan önce günün kararı sorulur');
+await page.click('#kararDuz');
 const hud = await page.evaluate(() => document.getElementById('time').textContent);
 check(hud === '05:00', `vardiya 05:00’te başladı (${hud})`);
 const playShift = () => page.evaluate(async () => {
@@ -97,6 +99,7 @@ await page.click('#start .role[data-role="tag"]');
 await page.evaluate(() => window.__fake.step(10, 1000 / 30));
 check(!(await page.$('#careerBody .crolecard.taxi')) && !(await page.$('#careerBody .ctab[data-tab="plaka"]')), 'Tag’ci sayfasında taksi bölümü ve plaka sekmesi yok');
 await page.click('#careerBody button[data-act="tag:gece"]');
+await page.click('#kararDuz');
 check(await page.evaluate(() => document.getElementById('time').textContent) === '17:00', 'Tag gece vardiyası 17:00’de başladı');
 const tagFrames = await playShift();
 check(tagFrames > 0, `Tag vardiyası bitti (${tagFrames} kare)`);

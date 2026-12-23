@@ -6,7 +6,7 @@ import { T, dist, esc, rnd } from '../sim/util';
 import { rescue } from './ads';
 import { ask, closePanel, openPanel, setCast, ui } from './comic';
 import { baseVars, interrogate, rollEnemyWeapon, sayL } from './engine';
-import { burstSVG, face } from './portraits';
+import { burstSVG, charImg, face } from './portraits';
 import { fight } from '../fight/fight';
 import { endGame } from '../ui/endscreen';
 import { toast, updHud } from '../ui/hud';
@@ -17,6 +17,7 @@ import type { Vars } from '../sim/types';
 import { juice } from '../ui/juice';
 import { creditChasers } from '../sim/room';
 import { kasa, ozet } from '../sim/fis';
+import { sigorta } from '../sim/karar';
 // </auto-imports>
 /* ================= TAG’Cİ SAHNELERİ ================= */
 /* ---- Tag sürücüsü taksicilere yakalandı ---- */
@@ -132,8 +133,11 @@ export async function tagVsPolice(sivil) {
     if (p) c.push({ svg: face(p.look, 'nervous'), name: DLG.sahne.ad.yolcu });
     return c;
   };
-  openPanel('police', T(sivil ? S.captionSivil : S.caption, v), castBase('nervous'), true);
-  const B = p ? S.withPax : S.noPax;
+  // okutulan eşya yüzünden takip (sim/mikro.ts): sorular kayıp eşya üstüne
+  const E = G.suc === 'esya' ? DLG.taxiPolice.esya : null;
+  G.suc = null;
+  openPanel('police', T(E ? E.caption : sivil ? S.captionSivil : S.caption, v), castBase('nervous'), true);
+  const B = E ? { nodes: E.nodes, relLines: undefined } : p ? S.withPax : S.noPax;
   const res = await interrogate({
     speaker: '{polis}',
     react: S.react,
@@ -149,7 +153,7 @@ export async function tagVsPolice(sivil) {
       { svg: face(LOOK.police, 'neutral'), name: v.polis },
       { svg: face(LOOK.tag, 'smile'), name: DLG.sahne.ad.sen },
     ]);
-    await sayL(O.pass, v);
+    await sayL(E ? E.outcomes.pass : O.pass, v);
     clearChases();
     G.invuln = 3;
     closePanel();
@@ -159,8 +163,29 @@ export async function tagVsPolice(sivil) {
   ui.meter.hidden = true;
   if (res === 'pretext') {
     setCast(castBase('shock'));
-    await sayL(O.pretext, { ...v, bahane: rnd(DLG.pretexts) });
-    await sayL(O.pretextReply, v);
+    if (E) await sayL(E.outcomes.pretext, v);
+    else {
+      await sayL(O.pretext, { ...v, bahane: rnd(DLG.pretexts) });
+      await sayL(O.pretextReply, v);
+    }
+  }
+  // günün kararı: avukat sigortası ilk bağlanmayı küçük cezayla kapatır
+  const ceza = sigorta();
+  if (ceza) {
+    const K = DLG.gununKarari;
+    setCast([
+      { svg: charImg('avukat', 'smile'), name: K.sigorta[0] },
+      { svg: face(LOOK.police, 'neutral'), name: v.polis },
+      { svg: face(LOOK.tag, 'smile'), name: DLG.sahne.ad.sen },
+    ]);
+    await sayL(K.sigorta, v);
+    kasa('ceza', -ceza);
+    clearChases();
+    G.invuln = 3;
+    closePanel();
+    toast(T(K.sigortaToast, { ceza }));
+    updHud();
+    return;
   }
   const L = S.lawyer;
   if (await rescue('lawyer', L, v, () => castBase('nervous'))) {

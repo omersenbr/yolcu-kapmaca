@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import { setContent } from '../src/sim/content';
 import * as K from '../src/sim/career';
+import { kararOde } from '../src/sim/karar';
 
 const json = (p: string) => JSON.parse(fs.readFileSync(new URL('../' + p, import.meta.url), 'utf8'));
 const ECO = json('data/ekonomi.json');
@@ -174,6 +175,37 @@ eq(
   Math.round(ECO.vardiya.ucretCarpani * 1.2 * (1 + ECO.puan.ucretEtkisi) * 1000),
   'kar ücreti ve puan çarpanı',
 );
+
+// bakım, itibar ve günün kararı
+const eskiKayit = K.newCareer(t0) as any;
+delete eskiKayit.itibar;
+delete eskiKayit.emanet;
+c = K.migrate(eskiKayit);
+eq(Object.keys(c.itibar).length + c.emanet.taxi.kir, 0, 'eski kayda itibar ve bakım alanları eklenir');
+const bos = (ek: object) => ({ ...st, tamam: undefined, puanlar: [], yorumlar: [], mudavim: {}, ...ek }) as any;
+c.hava = 'yagmur';
+K.endShift(c, 5000, 'time', 'taxi', t0, 0, bos({ itibar: { Şişli: 12, Kadıköy: -15 }, hasar: 30 }));
+eq(c.emanet.taxi.kir, ECO.bakim.kirHava, 'yağmurda kir +35');
+eq(c.emanet.taxi.hasar, 30, 'vardiyanın hasarı araca yazıldı');
+eq(c.itibar['Şişli'], 12, 'semt itibarı arttı');
+eq(c.itibar['Kadıköy'], -15, 'semt itibarı düştü');
+c.hava = 'acik';
+K.endShift(c, 5000, 'time', 'tag', t0, 0, bos({ itibar: { Şişli: 95 } }));
+eq(c.emanet.tag.kir, 20, 'açık havada kir 15–25');
+eq(c.itibar['Şişli'], 100, 'itibar en fazla 100');
+c.araclar.push({ tip: 'eski' });
+eq(K.aktifArac(c, 'taxi', t0).kir, 0, 'kendi aracının kiri ayrı tutulur');
+c.araclar.pop();
+const kasa1 = c.kasa;
+eq(K.yika(c, 'taxi', t0), ECO.bakim.yikama, 'oto yıkama ücreti');
+eq(K.sanayi(c, 'taxi', t0), ECO.bakim.sanayiTaban + 30 * ECO.bakim.sanayiPuan, 'sanayi ücreti hasara göre');
+eq(kasa1 - c.kasa, ECO.bakim.yikama + ECO.bakim.sanayiTaban + 30 * ECO.bakim.sanayiPuan, 'bakım parası kasadan çıktı');
+eq(c.emanet.taxi.kir + c.emanet.taxi.hasar, 0, 'araç tertemiz');
+eq(K.yika(c, 'taxi', t0), 0, 'temiz araçtan para alınmaz');
+const kasa2 = c.kasa;
+eq(kararOde(c, 'tag', 'avukat') ? kasa2 - c.kasa : -1, 2500, 'avukat sigortası peşin');
+c.kasa = 100;
+eq(kararOde(c, 'taxi', 'cay') ? 1 : 0, 0, 'kasa yetmezse karar alınmaz');
 
 console.log(fail ? `\n${fail} test başarısız` : '\nKariyer hesapları doğru');
 process.exit(fail ? 1 : 0);

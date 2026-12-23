@@ -13,6 +13,7 @@ import { onPlayer } from '../sim/ai';
 import { drawRemotes, drawRoom } from './remotes';
 import { resetIsoLm } from './isoView';
 import { smoothRemotes } from '../net/mp';
+import { drawAracAlti, drawDuman, drawJams, drawTarama } from './yolfx';
 import { drawBrakeLights, drawSkids, drawSpeedLines, drawTurnArrow, nitroZoom } from './surusfx';
 // </auto-imports>
 /* ================= ÇİZİM: kamera, harita parçaları, nesneler, ışık, ekran kenarı işaretleri, mini harita ================= */
@@ -150,12 +151,20 @@ export function render(t, dt) {
           t,
         );
       }
+    drawJams(t);
     drawSkids();
     for (const e of G.ents) if (!e.isPlayer && inView(e.x, e.y)) drawCar(e, t);
     smoothRemotes(dt);
     drawRemotes(t, inView);
+    drawTarama(t, inView);
     drawRoom(t, inView);
+    drawAracAlti(t);
     drawCar(G.player, t);
+    {
+      const P = G.player,
+        d = P.dir || [0, -1];
+      drawDuman(t, P.x + d[0] * 0.4, P.y + d[1] * 0.4);
+    }
     drawBrakeLights();
     drawNitro();
     for (const c of G.clouds) {

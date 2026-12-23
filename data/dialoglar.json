@@ -2211,6 +2211,7 @@
   ]
  },
  "taxiPolice": {
+  "esya": {"caption": "{semt}, ekip otosu yolu kesti: kayıp eşya sinyali bu arabadan geliyor.", "nodes": {"start": {"q": "Bir yolcu eşyasını bu araçta unutmuş. Sinyali az önce buradaydı. Haberiniz var mı?", "opts": [{"t": "Eşya mı? Ben daha yeni devraldım aracı.", "d": 0.1, "next": "arka"}, {"t": "Gördüm, karakola götürüyordum memur bey.", "d": -0.05, "next": "yon"}, {"t": "Bulan benim, artık benim.", "end": "fail", "react": ["{polis}", "Buna biz başka bir isim veriyoruz. İnin araçtan."]}]}, "arka": {"q": "Yeni devraldıysanız arka koltuktaki yolcu fişi neden sizin adınıza?", "opts": [{"t": "Adaşım çok benim.", "d": 0.2, "next": "cep"}, {"t": "Yazıcı bozuk, herkese beni basıyor.", "rnd": {"p": 0.45, "g": {"d": -0.15, "next": "cep", "r": ["{polis}", "Bizimki de öyle, anladım."]}, "b": {"d": 0.25, "next": "cep", "r": ["{polis}", "Yazıcı bizde çalışıyor ama."]}}}]}, "yon": {"q": "Karakol öbür tarafta. Bu yolda telefoncular var.", "opts": [{"t": "Navigasyon şaşırttı memur bey.", "d": 0.05, "next": "cep"}, {"t": "Trafik kilitti, dolanıyordum.", "d": -0.1, "next": "cep"}]}, "cep": {"q": "Cebinizdeki taze paralar ne?", "opts": [{"t": "Bugünün hasılatı, bereketli gün.", "d": -0.1}, {"t": "Çeyiz parası.", "d": 0.1}, {"t": "Eşyanın parası... yani, eşimin parası.", "end": "fail", "react": ["{polis}", "İlk söylediğiniz daha inandırıcıydı."]}]}}, "outcomes": {"pass": ["{polis}", "Sinyal kesildi, elimizde bir şey yok. Bulursanız karakola bırakın."], "pretext": ["{polis}", "Anlattıklarınız güzel ama telefoncu sizi tarif etti. Buyurun karakola."], "stamp": "HAPİS", "final": ["{polis}", "Emanete ihanetten nezarete. Eşya sahibine, siz bize emanet."]}},
   "speaker": "Polis",
   "speakerSivil": "Sivil polis",
   "react": "taxiPolice",
@@ -4322,6 +4323,8 @@
   "takip": "Kamera aracın yönünü izlesin (ekran döner; kaydırma araca göre: yukarı düz, sol/sağ dön)"
  },
  "juice": {
+  "iade": {"iyi": true, "metin": ["DÜRÜST ŞOFÖR!", "HELAL SÜT!", "BEŞ YILDIZ!"]},
+  "hasar": {"iyi": false, "metin": ["KÜT!", "KAPORTA GİTTİ!"]},
   "_not": "Ödül/ceza damgaları (src/ui/juice.ts). iyi: sarı patlama, kotu: kırmızı damga. {n}: kombo sayısı. Taksici ve Tag’ci aynı olaya farklı bakar.",
   "teslim": {
    "iyi": true,
@@ -4562,6 +4565,7 @@
   "ozelMansetler": {
    "_not": "Kişiye özel gün sonu manşeti (src/ui/ceremony.ts → ozelManset). Sıra önceliktir: koşulu tutan ilk satır basılır. sayac: sim/fis.ts → yeniOzet, en: en az kaç kez, rol: yalnız o rolde, neden: hangi sonda (yoksa yalnız gün tamamlanınca). {ad}: oyuncu (büyük harf), {n}: sayı.",
    "liste": [
+    {"sayac": "esyaIade", "en": 1, "metin": ["{ad} UNUTULAN EŞYAYI GERİ GÖTÜRDÜ, ŞEHİR ŞAŞKIN!", "DÜRÜST ŞOFÖR {ad}: “BEN ONU OKUTACAK ADAM MIYIM?”"]},
     {
      "sayac": "kavgaKazan",
      "en": 3,
@@ -4799,6 +4803,11 @@
   "Dikiz aynasındaki tespihler görüşü kapatıyor, otuz üç tane saydım."
  ],
  "yolculukOlaylari+": [
+  {"id": "unutTelefon", "etiket": "unutulan", "rol": "any", "soru": "Yolcu arka koltukta telefonunu unuttu! Ekranda 14 cevapsız çağrı: “Annem”.", "secenekler": [{"t": "Geri dönüp ver", "k": "iade"}, {"t": "Görmezden gel, telefoncuya okut", "k": "okut"}]},
+  {"id": "unutLaptop", "etiket": "unutulan", "rol": "any", "soru": "Arka koltukta bir bilgisayar çantası kalmış. Üstünde “Bitirme tezi, yedeği yok” yazıyor.", "secenekler": [{"t": "Geri dönüp ver", "k": "iade"}, {"t": "Görmezden gel, spotçuya okut", "k": "okut"}]},
+  {"id": "unutPoset", "etiket": "unutulan", "rol": "any", "soru": "Yolcu kuyumcu poşetini unuttu! İçinden bir kutu ve düğün davetiyesi çıktı.", "secenekler": [{"t": "Geri dönüp ver", "k": "iade"}, {"t": "Görmezden gel, bozdur", "k": "okut"}]},
+  {"id": "posKart", "etiket": "pos", "rol": "any", "soru": "{Sabi} nakdim yok, kart geçiyor değil mi? Geçmiyor mu?!", "secenekler": [{"t": "IBAN’la çözelim", "k": "iban", "cevap": "Attım {sabi}, dekontu da yolladım.", "cevapKotu": "Attım {sabi}! Hafta sonu ya, pazartesi düşer..."}, {"t": "Cebindekini ver, üstü kalsın", "k": "ustu", "cevap": "Al bakalım, bozukluklar da dahil hepsi bu. Kalsın."}, {"t": "Tartış: Binerken söyleyecektin!", "k": "tartis", "cevap": "Tamam tamam bağırma, bankamatikten çekip geldim.", "cevapKotu": "Bağırma bana! Bu kadar veriyorum, plakanı da aldım."}], "sure": "Sen düşünene kadar yarısını bırakıp indim, hakkını helal et."},
+  {"id": "posButun", "etiket": "pos", "rol": "any", "soru": "{Sabi} bende ₺200 bütün var, bozuğun yok mu?", "secenekler": [{"t": "IBAN’la çözelim", "k": "iban", "cevap": "Olur, numaranı söyle... Geldi mi? Geldi!", "cevapKotu": "Gönderdim ama açıklamaya “borç” yazmışım, banka durdurdu."}, {"t": "Üstü kalsın de", "k": "ustu", "cevap": "Kalsın mı? Peki... Kalsın bari."}, {"t": "Tartış: Ben banka mıyım?", "k": "tartis", "cevap": "Haklısın {sabi}, bakkaldan bozdurdum.", "cevapKotu": "Banka değilsen taksit de istemem. Şu kadar var, iyi günler!"}], "sure": "Bakkala bozdurmaya gidiyorum dedim, dönerken azıcık eksildi."},
   {
    "id": "kartPos",
    "rol": "taxi",
@@ -6050,6 +6059,8 @@
    ]
   },
   "ozel": {
+   "esyaIade": ["Eşyamı arabada unutmuşum, geri getirdi. Bu devirde! Altıncı yıldız yok mu?", "Unuttuğumu ben fark etmeden kapımdaydı."],
+   "esyaOkut": ["Arabada bir şey unuttum, “görmedim” dedi. Konumu hâlâ onun yanında.", "Eşyam uçtu, yıldızı da uçtu."],
    "taxiUzatma": [
     "{semt}’e Kadıköy’den mi gidilir? Meğer gidilirmiş, ben de öğrendim.",
     "Haritayı açtım, araba başka yöne gidiyordu. Bir daha açık tutacağım.",
@@ -6491,6 +6502,7 @@
  "telsizMuhabbet": {
   "_not": "Oyunu durdurmayan telsiz bandı (src/ui/telsiz.ts): tek satır, en çok ~50 harf. taktik: simülasyonun anonsları; taxi/tag/police: role göre muhabbet. Karşı rolün ağzından söz yazılmaz.",
   "taktik": {
+   "kilit": ["{yer} kilit, ara sokaktan kaçın!", "{yer} durdu, korna serbest. Dolanın.", "{yer} otopark oldu, girmeyin."],
    "dalga": [
     "{etkinlik}: {semt}. Kaldırım yolcu dolu!",
     "{semt} hareketlendi, sebep: {etkinlik}."
@@ -6565,5 +6577,157 @@
    "Emniyet kemeri dekor değildir, hatırlatalım.",
    "Merkez, siren takıldı. Düğün konvoyu sandılar."
   ]
+ },
+ "gununKarari": {
+  "_not": "Vardiya başı karar kartları (src/ui/karar.ts). Sayılar ekonomi.json → gununKarari. arti: iyi yanı, eksi: bedeli.",
+  "baslik": "GÜNÜN KARARI",
+  "altbaslik": "Bugün nasıl çalışacaksın? Bir kart seç ya da düz devam et.",
+  "duz": "Düz devam",
+  "vazgec": "Vazgeç",
+  "bedava": "Bedava",
+  "pesin": "Peşin ₺{tutar}",
+  "pahali": "Kasa yetmiyor",
+  "odendi": "{ad}: kasadan peşin −₺{tutar}",
+  "secildi": "Günün kararı: {ad}",
+  "taxi": {
+   "klima": {
+    "ad": "Klimayı Aç",
+    "soz": "“Kliması çalışan taksi” diye bir efsane var, bugün o sensin.",
+    "arti": "Yolcu yıldızı +0,5",
+    "eksi": "Benzin %15 fazla yanar"
+   },
+   "taksimetre": {
+    "ad": "Taksimetreyi Kurcalat",
+    "soz": "Sanayideki Hayri usta iki dakikada halletti. “Kimse anlamaz” dedi, gülerek.",
+    "arti": "Ücretler %20 fazla",
+    "eksi": "Polis ve yolcu sorguya 20 puan şüpheyle başlar"
+   },
+   "cay": {
+    "ad": "Durak Çayı Ismarla",
+    "soz": "Bütün duraklara birer tepsi çay. Hatırı kırk yıl, etkisi bir vardiya.",
+    "arti": "Durakçılar yarı yarıya görmezden gelir",
+    "eksi": "Çay parası peşin"
+   }
+  },
+  "tag": {
+   "avukat": {
+    "ad": "Avukat Sigortası",
+    "soz": "Kuzenin kuzeni hukuk okuyor. Bitirmemiş ama kartviziti hazır.",
+    "arti": "İlk yakalanmada araç bağlanmaz, küçük ceza",
+    "eksi": "Vekalet ücreti peşin"
+   },
+   "koku": {
+    "ad": "Temiz Kokulu Araç",
+    "soz": "Çam ağacı, vanilya ve biraz da özgüven. Arka koltuk otel lobisi gibi.",
+    "arti": "Bahşiş ihtimali %40 fazla, yıldız +0,4",
+    "eksi": "Koku parası peşin"
+   },
+   "boost": {
+    "ad": "Uygulama Boost",
+    "soz": "Uygulamada en üstte sen varsın. Yanında küçük bir roket, altında küçük bir fatura.",
+    "arti": "Yakınında daha çok yolcu çıkar",
+    "eksi": "Reklam parası peşin"
+   }
+  },
+  "caySaldi": "{durak}: “Çayını içtik, bu seferlik görmedik.”",
+  "sigorta": [
+   "Avukat",
+   "Memur bey, müvekkilim kuzenini bırakıyordu, vekaletim burada. Cezasını ödeyelim, aracı bağlamayalım."
+  ],
+  "sigortaToast": "Avukat sigortası devreye girdi: araç bağlanmadı, ceza −₺{ceza}. Sigorta bu vardiyalık bitti."
+ },
+ "trafik": {
+  "_not": "Kilit trafik (src/sim/trafik.ts). kopru: harita satırı → köprü adı.",
+  "kopru": {
+   "40": "Yavuz Selim Köprüsü",
+   "76": "FSM Köprüsü",
+   "116": "15 Temmuz Köprüsü"
+  },
+  "yer": {
+   "kopru": "{ad} girişi",
+   "A": "{ad} otoyolu",
+   "c": "{ad} caddesi"
+  },
+  "girdin": [
+   "KİLİT!",
+   "KORNA KONSERİ!",
+   "DÖRTLÜLERİ YAK!"
+  ],
+  "yardin": "YARDIN GEÇTİN!"
+ },
+ "yetenek": {
+  "_not": "Rol yeteneği (src/sim/yetenek.ts, düğme src/ui/bindings.ts).",
+  "taxi": {
+   "dugme": "SIKIŞTIR",
+   "aria": "Telsizle sıkıştır",
+   "fx": "TELSİZ!",
+   "oldu": "“Meslektaşlar, {semt} tarafında Tag var!” {n} taksi peşine düştü.",
+   "hedefYok": "Yakında açığa çıkmış Tag yok, telsizi boşuna meşgul etme.",
+   "taksiYok": "Telsizden ses yok: yakında boş meslektaş kalmamış."
+  },
+  "tag": {
+   "dugme": "GİZLEN",
+   "aria": "Uygulamayı kapat, gizlen",
+   "fx": "UYGULAMA KAPALI",
+   "oldu": "Uygulama kapalı: {sn} saniye sıradan bir araçsın. Yolcu da alamazsın.",
+   "koptu": "Uygulama kapalı: {n} araç izini kaybetti!",
+   "bitti": "Uygulama yeniden açık. Gözler üstünde.",
+   "cevirme": "Sivil çevirme sana bakmadı bile: gizli mod işe yaradı."
+  },
+  "police": {
+   "dugme": "TARA",
+   "aria": "Plaka tara",
+   "fx": "TARAMA",
+   "oldu": "Plaka tarandı: çevrede {n} şüpheli araç işaretlendi.",
+   "bos": "Plaka tarandı: çevre temiz. Tarama {sn} sn açık."
+  }
+ },
+ "mikro": {
+  "_not": "Teslim sonrası mikro olayların ortak metinleri (src/dialog/rideEvents.ts). Kartlar yolculukOlaylari → etiket: unutulan / pos.",
+  "unutulanBaslik": "Arka koltukta bir şey var",
+  "posBaslik": "Ödeme anı",
+  "sen": "Sen",
+  "iadeBasla": "Pembe yolu izle: {sn} saniyede {yolcu} bekliyor.",
+  "iadeEtiket": "İADE",
+  "iadeOldu": [
+   "{yolcu}: “Dünyada iyi insanlar varmış!” Bahşiş +₺{bahsis}, 5 yıldız.",
+   "{yolcu} sana sarılıp ağladı. +₺{bahsis} ve 5 yıldız."
+  ],
+  "iadeGec": "{yolcu} beklemekten vazgeçti. Eşya kayıp eşya bürosuna gitti.",
+  "okutTemiz": "Eşyayı okuttun: +₺{nakit}. Kimse görmedi. Vicdan hariç.",
+  "okutPolis": "Eşyayı okuttun: +₺{nakit}. Ama konumu açıkmış, polis peşinde!",
+  "ek": " (+₺{n})",
+  "kayip": " (−₺{n})"
+ },
+ "bakim": {
+  "_not": "Araç yıpranması (src/ui/career.ts → garaj).",
+  "baslik": "Aracın hali",
+  "kendi": "Şu an sürdüğün araç: {arac}",
+  "emanet": "Sürdüğün araç emanet ama masrafı senden.",
+  "kir": "Kir",
+  "hasar": "Hasar",
+  "yika": "Oto Yıkama · ₺{fiyat}",
+  "sanayi": "Sanayiye Sok · ₺{fiyat}",
+  "yikandi": "Araç yıkandı: köpük, cila, bir de çay. −₺{fiyat}",
+  "onarildi": "Sanayi halletti: “Orijinalinden iyi oldu abi.” −₺{fiyat}",
+  "kirUyari": "Araç pis: yolcu burnunu tutuyor, yıldızın düşüyor.",
+  "hasarUyari": "Araç hasarlı: kaputtan duman çıkıyor, yolcu tedirgin.",
+  "iyi": "Aracın bakımlı, yolcu memnun.",
+  "carpisma": "KÜT! Karşıdan gelene sürttün, hasar {hasar}/100.",
+  "duman": "Kaputtan duman çıkıyor! Vardiyadan sonra sanayiye uğra."
+ },
+ "itibar": {
+  "_not": "Semt itibarı (src/sim/itibar.ts).",
+  "iyi": "{semt} seni sevdi: durakçılar selam veriyor, bahşişler arttı.",
+  "kotu": "{semt} sana küstü: yolcu şüpheli, durakçı tetikte.",
+  "saldi": "{durak}: “Bu bizim çocuk, bırakın gitsin.”",
+  "bahsis": "{semt} seni tanıyor: bahşiş +₺{bahsis}",
+  "supheci": [
+   "Seni bu semtte anlatıyorlar, iyi şeyler değil.",
+   "Plakanı not aldım, haberin olsun.",
+   "Mahalle grubunda resmin var, o sen misin?",
+   "Umarım duyduklarım doğru değildir."
+  ],
+  "haritaNot": " · Renkli nokta: semtteki itibarın"
  }
 }

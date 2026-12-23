@@ -609,5 +609,179 @@
     "araMax": 60,
     "bekleSn": 8,
     "anonsSonrasiSn": 15
+  },
+  "gununKarari": {
+    "_not": "Kariyerde vardiya başında seçilen karar kartı (src/sim/karar.ts). maliyet: kariyer kasasından peşin ₺. benzin, ucret, bahsis: çarpan; yildiz, suphe: ek; durakci: durakçının kovalama ihtimali; ceza: sigortalı bağlanmada ödenen ₺; yakinYolcuSn: yakında kaç saniyede bir ek yolcu çıkar.",
+    "taxi": [
+      {
+        "id": "klima",
+        "maliyet": 0,
+        "benzin": 1.15,
+        "yildiz": 0.5
+      },
+      {
+        "id": "taksimetre",
+        "maliyet": 0,
+        "ucret": 1.2,
+        "suphe": 0.2
+      },
+      {
+        "id": "cay",
+        "maliyet": 1000,
+        "durakci": 0.5
+      }
+    ],
+    "tag": [
+      {
+        "id": "avukat",
+        "maliyet": 2500,
+        "ceza": 750
+      },
+      {
+        "id": "koku",
+        "maliyet": 800,
+        "bahsis": 1.4,
+        "yildiz": 0.4
+      },
+      {
+        "id": "boost",
+        "maliyet": 1500,
+        "yakinYolcuSn": 3
+      }
+    ],
+    "yakinYolcu": {
+      "_not": "Uygulama Boost: oyuncuya min–max kare uzakta doğar; çevrede bu kadar bekleyen varsa yenisi çıkmaz.",
+      "min": 5,
+      "max": 13,
+      "enFazla": 14
+    }
+  },
+  "trafik": {
+    "_not": "Kilit trafik (src/sim/trafik.ts): yalnız yoğun saatte. hiz: içinden geçen aracın hız çarpanı (nitro açıkken etkisiz). Biri köprü girişinde, ötekiler oyuncuya yakinMin–yakinMax kare uzaktaki cadde ve otoyollarda.",
+    "adetMin": 2,
+    "adetMax": 3,
+    "kareMin": 5,
+    "kareMax": 8,
+    "sureMin": 60,
+    "sureMax": 90,
+    "hiz": 0.55,
+    "ilkSn": 4,
+    "yakinMin": 7,
+    "yakinMax": 34,
+    "araKare": 6
+  },
+  "yetenek": {
+    "_not": "Rol yeteneği (src/sim/yetenek.ts), saniye ve kare. taxi: menzil içindeki en yakın adet boş taksi hedefe yönlendirilir, takipSn boyunca izi kaybetmez. tag: sure boyunca görünmez; kopma kareden uzaktaki kovalayan izi kaybeder. police: tarama.",
+    "taxi": {
+      "bekleme": 35,
+      "menzil": 18,
+      "adet": 2,
+      "gorus": 6,
+      "takipSn": 7
+    },
+    "tag": {
+      "bekleme": 30,
+      "sure": 6,
+      "kopma": 2.5
+    },
+    "police": {
+      "bekleme": 25,
+      "sure": 8,
+      "menzil": 20
+    }
+  },
+  "mikro": {
+    "_not": "Teslim sonrası mikro olaylar (src/sim/mikro.ts). Tutarlar yolcu ücreti çarpanıyla büyür. unutulan: indikten min–max sn sonra kart; iadeSn içinde geri dönülürse bahşiş ve 5 yıldız; okutulursa nakit, polisSans ihtimalle takip ve yıldız düşer. pos: ödeme krizi, sure sn içinde karar; oran: yolculuk ücretine göre ek (+) ya da kayıp (−).",
+    "unutulan": {
+      "ihtimal": 0.12,
+      "min": 3,
+      "max": 5,
+      "bekle": 20,
+      "iadeSn": 15,
+      "iadeBahsis": 450,
+      "okutNakit": 900,
+      "polisSans": 0.35,
+      "polisUzaklik": 11,
+      "takipSn": 6,
+      "yildizCeza": 2
+    },
+    "pos": {
+      "ihtimal": 0.1,
+      "sure": 5,
+      "secenek": {
+        "iban": {
+          "sans": 0.8,
+          "iyi": {
+            "oran": 0,
+            "puan": 0.3
+          },
+          "kotu": {
+            "oran": -0.9,
+            "puan": 0
+          }
+        },
+        "ustu": {
+          "sans": 1,
+          "iyi": {
+            "oran": 0.25,
+            "puan": -0.6
+          }
+        },
+        "tartis": {
+          "sans": 0.5,
+          "iyi": {
+            "oran": 0.1,
+            "puan": -0.5
+          },
+          "kotu": {
+            "oran": -0.3,
+            "puan": -1.5
+          }
+        },
+        "sure": {
+          "sans": 1,
+          "iyi": {
+            "oran": -0.3,
+            "puan": -0.3
+          }
+        }
+      }
+    }
+  },
+  "bakim": {
+    "_not": "Araç yıpranması (kariyer; src/sim/bakim.ts). kir vardiya sonunda, hasar olay anında artar (0–100). Eşik aşılınca şikayet ihtimali × sikayet, Tag yolcusunun sabrı × tagSabir, her yolculukta −yildizCeza. carpisma: nitroyla karşıdan gelen araca bu kadar yaklaşınca. sanayi ücreti: taban + hasar puanı başına.",
+    "kirMin": 15,
+    "kirMax": 25,
+    "kirHava": 35,
+    "islakHava": [
+      "yagmur",
+      "kar"
+    ],
+    "hasarMin": 20,
+    "hasarMax": 35,
+    "kirEsik": 60,
+    "hasarEsik": 50,
+    "sikayet": 1.4,
+    "tagSabir": 0.85,
+    "yildizCeza": 0.5,
+    "carpisma": {
+      "mesafe": 0.35,
+      "bekleSn": 20
+    },
+    "yikama": 400,
+    "sanayiTaban": 1000,
+    "sanayiPuan": 35
+  },
+  "itibar": {
+    "_not": "Semt itibarı −100..+100 (kariyer; src/sim/itibar.ts). teslim: şikayetsiz teslim; ihlal: kavga, şikayet ya da başka durağın önünden yolcu alma. iyiEsik üstünde durakçı salSans ihtimalle salar, teslimde kazancın bahsisOran’ı kadar bahşiş; kotuEsik altında durakçı menzili genisMenzil kare büyür.",
+    "teslim": 6,
+    "ihlal": -15,
+    "ihlalAraSn": 30,
+    "iyiEsik": 40,
+    "kotuEsik": -40,
+    "salSans": 0.5,
+    "bahsisOran": 0.1,
+    "menzil": 2,
+    "genisMenzil": 4
   }
 }

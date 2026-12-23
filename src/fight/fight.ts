@@ -10,6 +10,9 @@ import type { Look } from '../sim/types';
 import { bus } from '../sim/bus';
 import { sideFight } from './side';
 import { ozet } from '../sim/fis';
+import { hasarEkle } from '../sim/bakim';
+import { itibarDegis } from '../sim/itibar';
+import { district } from '../sim/grid';
 // </auto-imports>
 export interface FightOpts {
   bonus?: number;
@@ -55,6 +58,9 @@ export function fight(
   if (!G || !G.proto)
     return sideFight(n, enemyLooks, youLook, enemyName, opt).then((r) => {
       ozet(r.win ? 'kavgaKazan' : 'kavgaKaybet');
+      // kariyer: kavga araca hasar, semte kötü nam bırakır
+      hasarEkle();
+      itibarDegis(district(Math.round(G.player.x), Math.round(G.player.y)), 'ihlal');
       if (r.win) bus.stat('kavgaKazan');
       bus.stat('savus', r.parries || 0);
       return r;

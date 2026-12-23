@@ -11,6 +11,7 @@ import { cinematic, fx, nitro, toggleDrive } from './game';
 import { setWant } from './movement';
 import type { Ent, Pax } from './types';
 import { kasa } from './fis';
+import { gizli, yetenek } from './yetenek';
 // </auto-imports>
 /* ================= ODA: çok oyunculu altyapı (sunucusuz, botlarla) =================
    Bir oda 30 koltuktur; her koltuğun rolü (taksici, Tag’ci, polis), aracı, kasası ve durumu vardır.
@@ -22,7 +23,7 @@ import { kasa } from './fis';
 export type RRole = 'taxi' | 'tag' | 'police';
 export type Ctrl = 'human' | 'bot' | 'remote';
 export type Durum = 'surus' | 'sorgu' | 'kavga' | 'hapis' | 'bagli';
-export type Cmd = { t: 'yon'; d: number[] } | { t: 'nitro' } | { t: 'dur' } | { t: 'cevirme' };
+export type Cmd = { t: 'yon'; d: number[] } | { t: 'nitro' } | { t: 'dur' } | { t: 'cevirme' } | { t: 'yetenek' };
 
 export interface Seat {
   id: number;
@@ -162,6 +163,7 @@ function applyHuman(c: Cmd) {
   else if (c.t === 'nitro') nitro();
   else if (c.t === 'dur') toggleDrive();
   else if (c.t === 'cevirme') placeCevirme(G.room && G.room.me);
+  else if (c.t === 'yetenek') yetenek();
 }
 function apply(s: Seat, c: Cmd) {
   if (s.ctrl === 'human') return applyHuman(c);
@@ -301,7 +303,7 @@ function think(s: Seat) {
       // Tag’ci yolcu taşırken görülür; NPC Tag açığa çıkmışsa (yolcu alırken görüldü) de kovalanır
       const seen = t.revealed > 0 || (carrying(t) && dist(t, e) < B.gorusMenzil);
       if (!seen) continue;
-      if (t === P && (G.busy || G.invuln > 0)) continue;
+      if (t === P && (G.busy || G.invuln > 0 || gizli())) continue;
       const d = dist(t, e);
       if (d < bd) {
         bd = d;
@@ -314,7 +316,7 @@ function think(s: Seat) {
       bd = B.avMenzil;
     for (const t of G.ents) {
       if (t === e || !free(t) || t.kind === 'police') continue;
-      if (t === P && (G.busy || G.invuln > 0)) continue;
+      if (t === P && (G.busy || G.invuln > 0 || gizli())) continue;
       const d = dist(t, e);
       if (d >= bd) continue;
       const kavgaci = t.kind === 'taxi' && (t === P ? G.fightT > 0 : t.kavgaT > G.clock);
@@ -470,6 +472,11 @@ export function roomOut(why: 'hapis' | 'baglandi' | 'ruhsat') {
       e.target = null;
     }
   G.fightT = 0;
+  G.gizliT = 0;
+  G.taramaT = 0;
+  G.sonraOlay = null;
+  G.iade = null;
+  G.suc = null;
   G.cine = null;
   G.paused = false;
   G.focus = null;
@@ -632,7 +639,7 @@ export function roomTick(w: number) {
       if (t.kind !== 'tag' || !t.carry || !free(t)) continue;
       if (Math.abs(t.x - c.x) > 0.5 || Math.abs(t.y - c.y) > 0.5) continue;
       if (t === P) {
-        if (G.busy || G.invuln > 0) continue;
+        if (G.busy || G.invuln > 0 || gizli()) continue;
         c.t = 0;
         cinematic(P.x, P.y, 0.6, 'tagVsPolice', true);
         break;
