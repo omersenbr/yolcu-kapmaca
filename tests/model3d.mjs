@@ -113,11 +113,18 @@ const son = await page.evaluate(
         kx.drawImage(im, 0, 0);
       }
       const tx = new T.Texture(kaynak);
-      tx.colorSpace = T.SRGBColorSpace;
+      tx.colorSpace = T.NoColorSpace;
       tx.needsUpdate = true;
       const duz = new T.Mesh(
           g,
-          new T.MeshBasicMaterial({ map: tx, alphaTest: 0.4, side: T.DoubleSide, toneMapped: false }),
+          Object.assign(new T.MeshBasicMaterial({ map: tx, alphaTest: 0.4, side: T.DoubleSide, toneMapped: false }), {
+            // oyundaki gibi: küçük boylar sRGB sayılarıyla ortalanır
+            onBeforeCompile: (s) =>
+              (s.fragmentShader = s.fragmentShader.replace(
+                '#include <map_fragment>',
+                '#include <map_fragment>\ndiffuseColor.rgb = sRGBTransferEOTF(vec4(diffuseColor.rgb, 1.0)).rgb;',
+              )),
+          }),
         ),
         s0 = new T.Scene(),
         s1 = new T.Scene(),

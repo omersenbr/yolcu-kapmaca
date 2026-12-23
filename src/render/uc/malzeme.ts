@@ -148,7 +148,8 @@ export function resimMal(im: HTMLImageElement) {
       tx.source.data = null;
     };
   }
-  tx.colorSpace = T.SRGBColorSpace;
+  // renk gölgelendiricide açılır: kart küçük boyları ışık uzayında ortalayınca ince mürekkep çizgileri soluyordu
+  tx.colorSpace = T.NoColorSpace;
   tx.anisotropy = 8;
   tx.needsUpdate = true;
   const yap = (saydam: boolean, derin = false) => {
@@ -156,7 +157,7 @@ export function resimMal(im: HTMLImageElement) {
     const m = new T.MeshBasicMaterial(
       saydam
         ? { map: tx, alphaTest: 0.05, transparent: true, depthWrite: derin, toneMapped: false }
-        : { map: tx, alphaTest: 0.45, alphaToCoverage: true, toneMapped: false },
+        : { map: tx, alphaTest: 0.3, transparent: true, toneMapped: false }, // saydamlık yalnız kenarı yumuşatır,
     );
     m.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, {
@@ -197,7 +198,10 @@ vArac = aTip > 2.5 && aTip < 4.5 ? position.y : -1.0;
 vLamba = aDurum.zw;`,
         );
       s.fragmentShader = s.fragmentShader
-        .replace('#include <map_fragment>', KESKIN)
+        .replace(
+          '#include <map_fragment>',
+          KESKIN + '\ndiffuseColor.rgb = sRGBTransferEOTF(vec4(diffuseColor.rgb, 1.0)).rgb;',
+        )
         .replace(
           '#include <common>',
           `#include <common>
@@ -282,12 +286,17 @@ export class Kume {
     private sira = 0,
   ) {}
   degistir(p: Parca[]) {
-    this.temizle();
+    this.temizle(true);
     this.parcalar = p;
   }
-  private temizle() {
+  /** birak: model artık kullanılmıyor. Yoksa köşe verisi kardeş kümelerde de çizildiğinden ekran kartında kalır */
+  private temizle(birak = false) {
     for (const m of this.mesh) {
       this.sahne.remove(m);
+      if (!birak) {
+        for (const k in m.geometry.attributes) if (k !== 'aDurum') m.geometry.deleteAttribute(k);
+        m.geometry.setIndex(null);
+      }
       m.geometry.dispose();
       m.dispose();
     }
