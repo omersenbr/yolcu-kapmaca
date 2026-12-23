@@ -36,7 +36,7 @@ import { BRIDGES, cableZ, routeTo } from './iso';
 import { drawCloud, drawFx, drawHomeStand, drawMarks, drawWaves, drawWeather, light } from './render';
 import { heading, isoCfg, lmState } from './isoView';
 import { DPR, TS, VH, VW, cam, ctx, playerScr, px, setCtx } from './view';
-import { Kume, type Parca, U } from './uc/malzeme';
+import { Kume, type Parca, U, keskin } from './uc/malzeme';
 import { duba, kopru, ok, radar, vapur } from './uc/modeller';
 import { aracModel, aracVar, cesit, evModel, evPlan, simgeModel, simgePlan, simgeVar } from './uc/resim';
 import { modelVar, modelYukle } from './uc/glb';
@@ -302,14 +302,14 @@ function zeminCiz(tint: T.Color) {
       yapilan++;
       const tx = new T.CanvasTexture(mapChunk(i, j));
       tx.colorSpace = T.SRGBColorSpace;
-      tx.anisotropy = 4;
+      tx.anisotropy = 8;
       tx.minFilter = T.LinearMipmapLinearFilter;
       tx.wrapS = tx.wrapT = T.ClampToEdgeWrapping;
       tx.onUpdate = () => {
         tx.onUpdate = null;
         tx.source.data = null; // ekran kartında; ana bellekteki tuval serbest
       };
-      const m = new T.Mesh(karoGeo, new T.MeshBasicMaterial({ map: tx, toneMapped: false }));
+      const m = new T.Mesh(karoGeo, keskin(new T.MeshBasicMaterial({ map: tx, toneMapped: false })));
       m.position.set((i + 0.5) * CHT - 0.5, 0, (j + 0.5) * CHT - 0.5);
       m.renderOrder = -1;
       sahne.add(m);
@@ -1060,19 +1060,47 @@ export function kur(): HTMLCanvasElement {
 }
 
 /* ---- kare ---- */
-let yavas = 0,
-  sonAn = 0;
-/** yavaş cihaz: kare süresi uzun kalırsa çözünürlük kademe kademe düşer (bir daha yükselmez) */
+let sonAn = 0,
+  sureler: number[] = [],
+  onceki = 0, // düşürmeden önceki kare süresi (0: deneme yok)
+  oncekiOlcek = 0,
+  kilitli = false, // çözünürlük hızı değiştirmiyor: dokunma
+  hizliTur = 0,
+  tavan = 9; // bu değerden yukarısı yavaş çıktı
+/** çözünürlüğü telefonun hızına göre ayarlar. 60 karelik turun ortanca süresine bakar: yavaşsa bir kademe düşürür;
+    düşürmek işe yaramadıysa (ekran 30 kareye sabit, darboğaz başka yerde) geri alır ve bırakır; uzun süre hızlıysa yükseltir */
 function olcekAyar() {
   const n = performance.now(),
     ms = n - sonAn;
   sonAn = n;
-  if (ms > 250 || kareNo < 90) return;
-  yavas = Math.max(0, yavas + (ms > 22 ? 1 : -2));
-  if (yavas > 40 && olcek > C().enAzOlcek) {
-    olcek = Math.max(C().enAzOlcek, olcek * 0.8);
-    yavas = 0;
-    boyut = '';
+  if (kilitli || ms > 250 || kareNo < 180) return;
+  sureler.push(ms);
+  if (sureler.length < 60) return;
+  const orta = sureler.sort((x, y) => x - y)[30],
+    en = Math.min(window.devicePixelRatio || 1, C().enCokOlcek),
+    az = Math.min(en, C().enAzOlcek),
+    kur = (o: number) => {
+      olcek = o;
+      boyut = '';
+    };
+  sureler = [];
+  if (onceki) {
+    const yaramadi = orta > onceki * 0.88;
+    onceki = 0;
+    if (yaramadi) {
+      kur(oncekiOlcek);
+      kilitli = true;
+      return;
+    }
+  }
+  if (orta > 24 && olcek > az) {
+    hizliTur = 0;
+    onceki = orta;
+    oncekiOlcek = tavan = olcek;
+    kur(Math.max(az, olcek * 0.82));
+  } else if (orta < 18 && ++hizliTur > 8 && olcek < en && olcek / 0.82 < tavan * 0.99) {
+    hizliTur = 0;
+    kur(Math.min(en, olcek / 0.82));
   }
 }
 const tintC = new T.Color(),
@@ -1083,7 +1111,7 @@ export function renderThree(t: number, dt: number) {
   const bas = performance.now();
   kareNo++;
   const sabit = +(localStorage.getItem('yk-3d-olcek') || 0); // testler ve ekran görüntüleri için
-  if (!olcek) olcek = Math.min(DPR, C().enCokOlcek);
+  if (!olcek) olcek = Math.min(window.devicePixelRatio || 1, C().enCokOlcek);
   if (sabit) olcek = sabit;
   else olcekAyar();
   const b = [VW, VH, DPR, olcek].join();

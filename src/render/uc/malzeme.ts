@@ -83,6 +83,13 @@ ${saydam ? BAYER : ''}`,
 export const DOLU = toon(),
   SAYDAM = toon({ saydam: true });
 
+/** küçülen dokuyu bir kademe keskin okur: kalem çizgileri uzakta bulanmaz */
+const KESKIN = 'diffuseColor *= texture2D(map, vMapUv, -0.8);';
+export function keskin<M extends T.Material>(m: M): M {
+  m.onBeforeCompile = (s) => (s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', KESKIN));
+  m.customProgramCacheKey = () => 'yk-keskin';
+  return m;
+}
 /* ---- çizim malzemesi: 2.5D görselin kendisi; gölge ve çizgi çizimden gelir, üstüne yalnız günün ışığı biner ---- */
 const resimler = new Map<HTMLImageElement, { mal: T.Material; malSaydam: T.Material }>();
 export function resimMal(im: HTMLImageElement) {
@@ -90,10 +97,10 @@ export function resimMal(im: HTMLImageElement) {
   if (o) return o;
   const tx = new T.Texture(im);
   tx.colorSpace = T.SRGBColorSpace;
-  tx.anisotropy = 4;
+  tx.anisotropy = 8;
   tx.needsUpdate = true;
   const yap = (saydam: boolean) => {
-    const m = new T.MeshBasicMaterial({ map: tx, alphaTest: 0.4, toneMapped: false });
+    const m = new T.MeshBasicMaterial({ map: tx, alphaTest: 0.4, alphaToCoverage: true, toneMapped: false });
     m.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, { uGece: U.gece, uYanan: U.yanan, uZaman: U.zaman, uIsik: U.isik, uDon: U.don });
       // aTip: 0 arsa, 1 kütle, 2 kart, 3 araç, 4 araç kartı, 10+ gece yanan cam
@@ -121,6 +128,7 @@ vArac = aTip > 2.5 && aTip < 4.5 ? position.y : -1.0;
 vLamba = aDurum.zw;`,
         );
       s.fragmentShader = s.fragmentShader
+        .replace('#include <map_fragment>', KESKIN)
         .replace(
           '#include <common>',
           `#include <common>
