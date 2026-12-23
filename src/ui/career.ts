@@ -14,6 +14,9 @@ import { toast } from './hud';
 import { MANIFEST } from '../sim/content';
 import { assetUrl } from '../core/assets';
 import { closeSheets, openSheet, startRole } from './menu';
+import { kararSor } from './karar';
+import { kararDef, kararOde } from '../sim/karar';
+import { hasarli, kirli, sanayiUcreti, yikamaUcreti } from '../sim/bakim';
 
 const KEY = 'yk-kariyer';
 let C: Career | null = null;
@@ -132,6 +135,21 @@ function taxiShift(c: Career) {
     <section class="csec"><p>${esc(feeLineOf(c))}${K.playerCarOld(c) ? '<br>' + esc(s.eskiArac) : ''}</p>${durakSel}
     <div class="row big">${btn('taxi:gunduz', s.gunduz)}${btn('taxi:gece', s.gece)}</div></section></div>`;
 }
+/** garaj: sürülen aracın kiri ve hasarı, Oto Yıkama ve Sanayi */
+function bakimPanel(c: Career, now: number) {
+  const D = DLG.bakim,
+    a = K.aktifArac(c, crole, now),
+    kendi =
+      crole === 'tag'
+        ? K.tagCarIndex(c, now) >= 0 && carName(c.tag.araclar[K.tagCarIndex(c, now)].seviye)
+        : c.araclar.length && (c.araclar.some((x) => x.tip === 'yeni') ? S().yeniTaksi : S().eskiTaksi);
+  const cubuk = (ad: string, n: number, esik: number, sinif: string) =>
+    `<div class="bakbar ${sinif}${n >= esik ? ' kotu' : ''}"><span>${esc(ad)}</span><i><b style="width:${n}%"></b><s style="left:${esik}%"></s></i><em>${n}/100</em></div>`;
+  const not = hasarli(a) ? D.hasarUyari : kirli(a) ? D.kirUyari : D.iyi,
+    yf = yikamaUcreti(),
+    sf = sanayiUcreti(a);
+  return `<section class="csec bakim"><h4>${esc(D.baslik)}</h4><p>${esc(kendi ? T(D.kendi, { arac: kendi }) : D.emanet)}</p>${cubuk(D.kir, a.kir, ECO.bakim.kirEsik, 'kir')}${cubuk(D.hasar, a.hasar, ECO.bakim.hasarEsik, 'hasar')}<p class="baknot">${esc(not)}</p><div class="row">${btn('yika', T(D.yika, { fiyat: tl(yf) }), a.kir > 0 && c.kasa >= yf)}${btn('sanayi', T(D.sanayi, { fiyat: tl(sf) }), a.hasar > 0 && c.kasa >= sf)}</div></section>`;
+}
 function garagePanel(c: Career, now: number) {
   const s = S(),
     TG = ECO.tag;
@@ -178,8 +196,8 @@ function garagePanel(c: Career, now: number) {
     )
     .join('')}</div>`;
   if (crole === 'taxi')
-    return `<section class="csec"><h4>${esc(s.taksiBolum)} · ${esc(s.garajBaslik)}</h4><p>${esc(T(s.garajMetin, { n: c.araclar.length, slot: K.carSlots(c) }))}</p>${taxiCars}${sell ? `<div class="row">${sell}</div>` : ''}</section>`;
-  return `<section class="csec"><h4>${esc(s.tagBolum)} · ${esc(s.garajBaslik)}</h4><p>${esc(T(s.tagGarajMetin, { n: c.tag.araclar.length, limit: TG.filoLimiti }))}</p>${tagCars}${own ? `<div class="row">${own}</div>` : ''}</section>`;
+    return `${bakimPanel(c, now)}<section class="csec"><h4>${esc(s.taksiBolum)} · ${esc(s.garajBaslik)}</h4><p>${esc(T(s.garajMetin, { n: c.araclar.length, slot: K.carSlots(c) }))}</p>${taxiCars}${sell ? `<div class="row">${sell}</div>` : ''}</section>`;
+  return `${bakimPanel(c, now)}<section class="csec"><h4>${esc(s.tagBolum)} · ${esc(s.garajBaslik)}</h4><p>${esc(T(s.tagGarajMetin, { n: c.tag.araclar.length, limit: TG.filoLimiti }))}</p>${tagCars}${own ? `<div class="row">${own}</div>` : ''}</section>`;
 }
 function platePanel(c: Career) {
   const s = S(),
@@ -348,6 +366,18 @@ function act(a: string) {
         );
       break;
     }
+    case 'yika': {
+      const f = K.yika(c, crole, now);
+      ok = !!f;
+      msg = T(DLG.bakim.yikandi, { fiyat: tl(f) });
+      break;
+    }
+    case 'sanayi': {
+      const f = K.sanayi(c, crole, now);
+      ok = !!f;
+      msg = T(DLG.bakim.onarildi, { fiyat: tl(f) });
+      break;
+    }
     case 'eski':
     case 'yeni':
       ok = K.buyCar(c, cmd);
@@ -422,7 +452,15 @@ export function careerBoardHtml() {
     <p class="boss">${esc(s.taslarBaslik)}</p>${taslar ? `<ol>${taslar}</ol>` : `<p class="empty">${esc(s.tasYok)}</p>`}</section>`;
 }
 let lastRole: K.Role = 'taxi';
+/** vardiyadan önce günün kararı sorulur; vazgeçilirse kariyer sayfası (ya da gün sonu) olduğu gibi kalır */
 function startShift(role: K.Role, id: string) {
+  kararSor(role, C.kasa, (karar) => {
+    const oldu = karar && kararOde(C, role, karar);
+    if (oldu) saveCareer();
+    vardiyaBasla(role, id, oldu ? karar : null);
+  });
+}
+function vardiyaBasla(role: K.Role, id: string, karar: string | null) {
   lastRole = role;
   lastShift = id;
   const V = ECO.vardiya.secenekler.find((x) => x.id === id),
@@ -431,7 +469,10 @@ function startShift(role: K.Role, id: string) {
   startRole(role, {
     startH: V.baslangic,
     span: V.saat,
-    mods: K.shiftMods(C, role, now),
+    mods: K.shiftMods(C, role, now, karar),
+    karar,
+    bakim: K.aktifArac(C, role, now),
+    itibar: C.itibar,
     stand: C.durak,
     tagLevel: role === 'tag' ? K.tagLevelFor(C, now) : undefined,
     home: C.tag.mahalle,
@@ -440,6 +481,12 @@ function startShift(role: K.Role, id: string) {
     mudavim: C.mudavim,
   });
   if (C.hava !== 'acik') setTimeout(() => toast(S().hava[C.hava]), 1600);
+  if (karar) {
+    const D = DLG.gununKarari,
+      f = kararDef(role, karar).maliyet,
+      ad = D[role][karar].ad;
+    setTimeout(() => toast(f ? T(D.odendi, { ad, tutar: tl(f) }) : T(D.secildi, { ad })), 3900);
+  }
   if (role === 'tag' && !C.tag.mahalle) {
     C.tag.mahalle = [G.home.x, G.home.y];
     saveCareer();
@@ -456,6 +503,7 @@ export function careerEndScreen(why: string) {
     s = S();
   const gunNo = c.gun + 1,
     gunAd = K.weekday(c); // endShift takvimi ilerletir
+  if (G.stats && G.bakim) G.stats.hasar = G.bakim.hasar;
   const r = K.endShift(c, G.money, why, G.role as Role, Date.now(), G.usd || 0, G.stats);
   announceMilestones();
   saveCareer();
@@ -473,6 +521,9 @@ export function careerEndScreen(why: string) {
     lines.push(
       T(s.sonucGorev, { odul: tl(r.gorevOdul) }) + ' (' + r.gorevler.map((g) => s.gorevler[g]).join(', ') + ')',
     );
+  const arac = K.aktifArac(c, r.rol, Date.now());
+  if (hasarli(arac)) lines.push(DLG.bakim.hasarUyari);
+  else if (kirli(arac)) lines.push(DLG.bakim.kirUyari);
   if (why === 'hapis' || why === 'ruhsat' || why === 'baglandi') lines.unshift(s[why]);
   $('endWhy').innerHTML = `<span class="endlines">${lines.map(esc).join('<br>')}</span>`;
   $('endMoney').textContent = money(r.net);

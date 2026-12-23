@@ -5,6 +5,7 @@ import { DIRS, isRoad, zoneAt } from './grid';
 import { bus } from './bus';
 import { randNear } from './pathfinding';
 import type { Ent } from './types';
+import { gizli } from './yetenek';
 // </auto-imports>
 /* ================= YAPAY ZEKÂ: hedef seçimi, kaçış, kovalama, tanıklar ================= */
 export function npcGoal(e, cx, cy) {
@@ -69,6 +70,7 @@ export function npcWitness(t) {
   return n;
 }
 export function witness(P, verb) {
+  if (gizli()) return 0; // Tag’ci gizli modda: kimse fark etmez
   const z = zoneAt(Math.round(P.x), Math.round(P.y));
   let tx = 0,
     po = 0;

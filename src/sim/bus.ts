@@ -2,6 +2,7 @@
    sim/ klasörü ekrana (DOM) hiç dokunmaz. Kullanıcıya bir şey gösterilmesi gerektiğinde buradaki
    işlevleri çağırır. Tarayıcıda arayüz bunları gerçek işlevlerle doldurur (ui/bindings.ts),
    sunucuda ağ katmanı dolduracak. Varsayılanlar boş: simülasyon tek başına (Node’da) da koşar. */
+import type { SonraOlay } from './mikro';
 import type { Ent, Pax, Zone } from './types';
 
 /** sinematik bittiğinde açılacak sahneler (karikatür paneli) */
@@ -17,6 +18,8 @@ export type SceneName =
   | 'taxiCatchTag'
   | 'rideEvent'
   | 'paxChat'
+  | 'sonraOlay'
+  | 'posKrizi'
   | 'policeStop'
   | 'policeArrest';
 
@@ -32,7 +35,7 @@ export interface Bus {
   /** telsiz: meslektaşlar bir Tag kovalıyor */
   radio(t: Ent, z: Zone | undefined): void;
   /** sahne aç (sinematik bitti); dünya bu sırada duraklatılmış durumda */
-  scene(name: SceneName, arg?: Ent | Pax | Zone | boolean | number, arg2?: number, arg3?: number): void;
+  scene(name: SceneName, arg?: Ent | Pax | Zone | SonraOlay | boolean | number, arg2?: number, arg3?: number): void;
   /** ödül/ceza anı: arayüz damga basar, ekranı sarsar, ses çalar (kind: data/dialoglar.json → juice) */
   juice(kind: string, n?: number): void;
   /** oyunu durdurmayan telsiz anonsu (tur: dialoglar.json → telsizMuhabbet.taktik) */

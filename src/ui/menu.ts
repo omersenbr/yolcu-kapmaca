@@ -28,6 +28,7 @@ import { muted, setMuted } from '../audio/sound';
 import { initShop, paintShop } from './shop';
 import { initMeta, paintBadge, paintMeta } from './meta';
 import { initReviews, paintReviews, setReviewTab } from './reviews';
+import { initKarar } from './karar';
 // </auto-imports>
 /* ================= ANA EKRAN: kapak, profil, rol düğmeleri, alttan açılan sayfalar ================= */
 export function toMenu() {
@@ -35,6 +36,8 @@ export function toMenu() {
   pageTurn();
   $('nitroBtn').hidden = true;
   $('driveBtn').hidden = true;
+  $('yetBtn').hidden = true;
+  $('kararOv').hidden = true;
   $('talkBtn').hidden = true;
   $('ckBtn').hidden = true;
   $('roomBar').hidden = true;
@@ -108,6 +111,17 @@ export function paintDiff() {
     .querySelectorAll<HTMLElement>('#diff button')
     .forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.d === DIFF)));
 }
+/** rol yeteneği düğmesi: simgesi ve adı role göre; prototip modunda yok */
+const YET_SIMGE = { taxi: 'i_radio', tag: 'i_hourglass', police: 'i_siren' };
+function yetenekDugmesi() {
+  const b = $('yetBtn'),
+    Y = DLG.yetenek[G.role];
+  b.hidden = G.proto;
+  b.classList.remove('acik');
+  (b.querySelector('img') as HTMLImageElement).src = assetUrl('assets/ui/' + YET_SIMGE[G.role] + '.webp');
+  b.setAttribute('aria-label', Y.aria);
+  b.title = Y.aria;
+}
 export function startRole(r, shift?: ShiftOpts, room?: RoomOpts) {
   juiceReset();
   if (r !== 'police') setReviewTab(r);
@@ -132,6 +146,7 @@ export function startRole(r, shift?: ShiftOpts, room?: RoomOpts) {
   $('adbtns').hidden = r === 'police'; // polis benzin ödemez, telsizi zaten var
   $('nitroBtn').hidden = false;
   $('driveBtn').hidden = G.proto;
+  yetenekDugmesi();
   if (r === 'tag') setTimeout(() => toast(T(DLG.tagLevels.intro, { arac: TL().ad, seviye: tagLevel() + 1 })), 900);
   toast(
     r === 'police'
@@ -247,6 +262,11 @@ export function initMenu() {
     e.preventDefault();
     cmd({ t: 'dur' });
   });
+  $('yetBtn').addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    cmd({ t: 'yetenek' });
+  });
+  initKarar();
   $('fuelBtn').addEventListener('click', () => hudAd('fuel'));
   // menü düğmesi: çay molası (oyun durur; oradan ana menüye dönülür)
   $('menuBtn').addEventListener('click', () => {

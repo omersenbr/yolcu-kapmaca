@@ -7,6 +7,8 @@ import type { Game } from './types';
 /* Modüller arası paylaşılan, değişen durum. Okuma doğrudan (canlı bağlantı), yazma setter ile. */
 export let G: Game | null = null;
 let sonOturum = 0;
+/** yeni sistemlerin rastgelesi: odada tohumlu üreteç, tek oyunculuda Math.random (prototip modunda çağrılmaz) */
+export const sans = (): number => (G && G.room ? G.room.rng() : Math.random());
 export function setG(g: Game | null) {
   if (g) g.sessionId = ++sonOturum;
   G = g;
@@ -53,7 +55,20 @@ export function setDay(d) {
 /** saat: hızlı günde 05:00’ten başlayıp 24 saat; kariyer vardiyasında G.startH’ten G.span saat */
 export const hourNow = () => (G ? ((G.startH ?? START_H) + ((DAY - G.time) / DAY) * (G.span ?? 24)) % 24 : START_H);
 /** vardiya çarpanları (kariyer); hızlı günde hepsi 1 */
-const NO_MODS = { fareMul: 1, demandMul: 1, complaintMul: 1, fuelMul: 1, speedMul: 1, oldCar: false };
+export const NO_MODS = {
+  fareMul: 1,
+  demandMul: 1,
+  complaintMul: 1,
+  fuelMul: 1,
+  speedMul: 1,
+  oldCar: false,
+  // günün kararı (karar.ts): yıldız eki, sorgu başlangıç şüphesi, durakçı ve bahşiş ihtimali, yakında ek yolcu
+  yildizEk: 0,
+  supheEk: 0,
+  durakciMul: 1,
+  bahsisMul: 1,
+  yakinYolcuSn: 0,
+};
 export const mods = (): typeof NO_MODS => (G && G.mods) || NO_MODS;
 export function demand() {
   const d = demand0(),

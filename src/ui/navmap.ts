@@ -8,6 +8,9 @@ import { DLG } from '../sim/content';
 import { G } from '../sim/state';
 import { COLS, LABELS, LMK, ROWS, TT, district, isRoad } from '../sim/grid';
 import { onPlayer } from '../sim/ai';
+import { itibarOf } from '../sim/itibar';
+import type { Jam } from '../sim/trafik';
+import { taranan } from '../sim/yetenek';
 import { bus } from '../sim/bus';
 import { DPR, mini, mctx } from '../render/view';
 import { isoCfg } from '../render/isoView';
@@ -41,7 +44,7 @@ export const MARK = COL.mark,
   MARK_INK = COL.markInk;
 
 /** işaret (oyuncunun koyduğu hedef) */
-export const nav: { mark: number[] | null } = { mark: null };
+export const nav: { mark: number[] | null; iade?: boolean } = { mark: null };
 let miniSized = false;
 function sizeMini() {
   const r = mini.getBoundingClientRect();
@@ -51,6 +54,7 @@ function sizeMini() {
   miniSized = true;
 }
 export function navReset() {
+  nav.iade = false;
   nav.mark = null;
   miniSized = false;
   closeBigMap();
@@ -164,6 +168,28 @@ function ensure() {
   majorCv = paintBase(false);
 }
 
+/** kilit trafik: yolun üstünde kırmızı yoğunluk lekesi (kare = bir karenin ekran pikseli) */
+function kilitLeke(c: CanvasRenderingContext2D, to: (x: number, y: number) => number[], kare: number) {
+  for (const j of (G.jams || []) as Jam[]) {
+    const yol = new Path2D();
+    j.kareler.forEach(([x, y], i) => {
+      const [X, Y] = to(x, y);
+      if (i) yol.lineTo(X, Y);
+      else yol.moveTo(X, Y);
+    });
+    c.lineCap = 'round';
+    for (const [en, renk] of [
+      [3.4, 'rgba(224,49,49,.22)'],
+      [2, 'rgba(224,49,49,.4)'],
+      [0.8, '#e03131'],
+    ] as [number, string][]) {
+      c.lineWidth = Math.max(en * kare, en * 2 * DPR);
+      c.strokeStyle = renk;
+      c.stroke(yol);
+    }
+  }
+}
+
 /* ---- ortak simgeler ---- */
 /** iğne: ucu (x,y)'de */
 function pin(c: CanvasRenderingContext2D, x: number, y: number, s: number, fill: string, ink: string) {
@@ -247,6 +273,12 @@ function strokeRoute(c: CanvasRenderingContext2D, r: number[][], toS: (x: number
 
 /* ---- işaret: varınca kalkar ---- */
 function markTick() {
+  // eşya iadesi (sim/mikro.ts): vardıysa ya da süre dolduysa pembe yol kalkar
+  if (nav.iade) {
+    if (!G || G.iade) return;
+    nav.iade = false;
+    nav.mark = null;
+  }
   const m = nav.mark;
   if (!m || !G || G.over) return;
   if (Math.abs(G.player.x - m[0]) + Math.abs(G.player.y - m[1]) < 1.6) {
@@ -309,6 +341,8 @@ export function drawMiniNav() {
     c.stroke();
     c.setLineDash([]);
   }
+  // kilit trafik lekeleri
+  kilitLeke(c, toS, sc);
   const T = target();
   if (T) strokeRoute(c, routeTo(Math.round(P.x), Math.round(P.y), T.x, T.y), toS, Math.max(2.5 * DPR, sc * 0.55), T.mark);
   // bekleyen yolcular (yakındakiler), turistler
@@ -321,10 +355,11 @@ export function drawMiniNav() {
   for (const e of G.ents) {
     if (e.isPlayer) continue;
     const ch = onPlayer(e),
-      tg = e.kind === 'tag' && (e.revealed > 0 || G.assist === e);
-    if (!ch && !tg) continue;
+      tg = e.kind === 'tag' && (e.revealed > 0 || G.assist === e),
+      tr = taranan(e);
+    if (!ch && !tg && !tr) continue;
     const [X, Y] = toS(e.x, e.y);
-    dot(c, X, Y, 2.8 * DPR, ch ? (e.kind === 'police' ? '#1c7ed6' : '#e03131') : '#ff922b');
+    dot(c, X, Y, 2.8 * DPR, ch ? (e.kind === 'police' ? '#1c7ed6' : '#e03131') : tr ? '#4ff0ff' : '#ff922b');
   }
   c.restore();
   // hedef ve işaret: görünmüyorsa kenara yapışır
@@ -397,7 +432,7 @@ export function openBigMap() {
   G.paused = true;
   const a = A();
   $('mapTitle').textContent = a.haritaBaslik;
-  $('mapHint').textContent = a.haritaNot;
+  $('mapHint').textContent = a.haritaNot + (G.career ? DLG.itibar.haritaNot : '');
   $('mapClear').textContent = a.isaretKaldir;
   $('mapMe').textContent = a.beniBul;
   $('mapOv').hidden = false;
@@ -459,6 +494,7 @@ function paintMap() {
         c.arc(X, Y, Math.max(7 * DPR, 2.6 * zs), 0, Math.PI * 2);
         c.stroke();
       }
+  kilitLeke(c, (x, y) => toScr(x + 0.5, y + 0.5), Math.max(zs, 2.4 * DPR));
   const T = target();
   if (T)
     strokeRoute(
@@ -478,18 +514,24 @@ function paintMap() {
     const tw = c.measureText(txt).width,
       th = size * DPR;
     const b = [x - tw / 2 - 3, y - th / 2, x + tw / 2 + 3, y + th / 2];
-    if (b[2] < 0 || b[0] > w || b[3] < 0 || b[1] > h) return;
-    for (const o of boxes) if (b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]) return;
+    if (b[2] < 0 || b[0] > w || b[3] < 0 || b[1] > h) return 0;
+    for (const o of boxes) if (b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]) return 0;
     boxes.push(b);
     c.lineWidth = 3.2 * DPR;
     c.strokeStyle = 'rgba(255,255,255,.95)';
     c.strokeText(txt, x, y);
     c.fillStyle = col;
     c.fillText(txt, x, y);
+    return tw;
   };
   for (const [n, x, y] of LABELS) {
     const [X, Y] = toScr(x, y);
-    label(String(n).toLocaleUpperCase('tr'), X, Y, V.z < 3 ? 12 : 15, '#3a3226');
+    const boy = V.z < 3 ? 12 : 15,
+      it = itibarOf(String(n)),
+      g = label(String(n).toLocaleUpperCase('tr'), X, Y, boy, '#3a3226');
+    // kariyer: semt itibarı noktası (yeşil sevildi, kırmızı küstü; ne kadar güçlüyse o kadar büyük)
+    if (g && it)
+      dot(c, X + g / 2 + 7 * DPR, Y, (2.6 + Math.abs(it) / 40) * DPR, it > 0 ? '#2fbf57' : '#e03131', '#141414');
   }
   if (V.z >= 5)
     for (const n in LMK) {

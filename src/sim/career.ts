@@ -5,11 +5,14 @@
 import { ECO } from './content';
 import { clamp } from './util';
 import type { ShiftStats, Yorum } from './ridelife';
+import { sanayiUcreti, vardiyaKiri, yikamaUcreti } from './bakim';
+import type { Bakim } from './bakim';
+import { kararMods } from './karar';
 
 export type CarTier = 'eski' | 'yeni';
 export type Role = 'taxi' | 'tag';
 /** Tag aracı: seviye 0–4 (tag1–tag5); blokaj: bağlanırsa otoparktan çıkacağı zaman (ms) */
-export interface TagCar {
+export interface TagCar extends Partial<Bakim> {
   seviye: number;
   blokaj: number;
 }
@@ -22,7 +25,7 @@ export interface Career {
   /** takvim günü (0 = ilk Pazartesi); iki vardiyada bir ilerler */
   gun: number;
   cirakKalan: number;
-  araclar: { tip: CarTier }[];
+  araclar: ({ tip: CarTier } & Partial<Bakim>)[];
   plakaPay: number;
   borc: number;
   /** gerçek gün başına kredi taksiti */
@@ -46,6 +49,10 @@ export interface Career {
   mudavim: Record<string, number>;
   /** günlük görevler (gerçek gün) */
   gorevler: { gun: string; liste: { id: string; ilerleme: number; tamam: boolean }[] };
+  /** semt itibarı: semt adı → −100..+100 (yazılmayan semt 0) */
+  itibar: Record<string, number>;
+  /** emanet araçların (patronun taksisi, arkadaşın Tag’i) kiri ve hasarı */
+  emanet: Record<Role, Bakim>;
   /** kilometre taşları: kimlik → takvim günü */
   taslar: Record<string, number>;
   /** en iyi vardiya (net) */
@@ -73,6 +80,7 @@ export interface ShiftResult {
   ceza: number;
   neden: string;
 }
+const yeniEmanet = (): Career['emanet'] => ({ taxi: { kir: 0, hasar: 0 }, tag: { kir: 0, hasar: 0 } });
 /** eski kayıtları yeni alanlarla tamamla */
 export function migrate(c: Career) {
   if (!c.tag) c.tag = { araclar: [] };
@@ -83,6 +91,8 @@ export function migrate(c: Career) {
   if (!c.puanlar) c.puanlar = [];
   if (!c.yorumlar) c.yorumlar = { taxi: [], tag: [] };
   if (!c.mudavim) c.mudavim = {};
+  if (!c.itibar) c.itibar = {};
+  if (!c.emanet) c.emanet = yeniEmanet();
   if (!c.gorevler) c.gorevler = { gun: '', liste: [] };
   return c;
 }
@@ -117,6 +127,8 @@ export function newCareer(now: number): Career {
     puanlar: [],
     yorumlar: { taxi: [], tag: [] },
     mudavim: {},
+    itibar: {},
+    emanet: yeniEmanet(),
     gorevler: { gun: '', liste: [] },
   };
 }
@@ -167,6 +179,32 @@ export function tagLevelFor(c: Career, now: number) {
   const i = tagCarIndex(c, now);
   return i < 0 ? ECO.tag.arkadasAracSeviye : c.tag.araclar[i].seviye;
 }
+/* ---- bakım: sürülen aracın kiri ve hasarı ---- */
+/** o rolde sürülen araç: kendi en iyi aracı, yoksa emanet araç; eksik alanlar 0 ile tamamlanır */
+export function aktifArac(c: Career, role: Role, now: number): Bakim {
+  const kendi =
+      role === 'tag' ? c.tag.araclar[tagCarIndex(c, now)] : c.araclar.find((x) => x.tip === 'yeni') || c.araclar[0],
+    a = kendi || c.emanet[role];
+  a.kir ??= 0;
+  a.hasar ??= 0;
+  return a as Bakim;
+}
+export function yika(c: Career, role: Role, now: number): number {
+  const a = aktifArac(c, role, now),
+    f = yikamaUcreti();
+  if (!a.kir || c.kasa < f) return 0;
+  c.kasa -= f;
+  a.kir = 0;
+  return f;
+}
+export function sanayi(c: Career, role: Role, now: number): number {
+  const a = aktifArac(c, role, now),
+    f = sanayiUcreti(a);
+  if (!a.hasar || c.kasa < f) return 0;
+  c.kasa -= f;
+  a.hasar = 0;
+  return f;
+}
 const tagSpec = (seviye: number) => ECO.tag.araclar[seviye];
 
 /** günün havası */
@@ -181,7 +219,12 @@ export function ratingMul(c: Career) {
   return a === null ? 1 : clamp(1 + (a - 4) * P.ucretEtkisi, P.alt, P.ust);
 }
 /** vardiya sırasındaki oyun çarpanları */
-export function shiftMods(c: Career, role: Role, now: number) {
+export function shiftMods(c: Career, role: Role, now: number, karar?: string | null) {
+  const { ucret, benzin, ...ek } = kararMods(role, karar),
+    m = vardiyaMods(c, role, now);
+  return { ...m, ...ek, fareMul: m.fareMul * ucret, fuelMul: m.fuelMul * benzin };
+}
+function vardiyaMods(c: Career, role: Role, now: number) {
   const V = ECO.vardiya,
     busy = isBusyDay(c),
     h = weather(c);
@@ -220,6 +263,8 @@ export function endShift(
 ): ShiftResult {
   const K = ECO.kariyer,
     TG = ECO.tag;
+  // vardiyada sürülen araç (bağlanma aşağıda aracı değiştirmeden önce bulunur)
+  const arac = aktifArac(c, role, now);
   let brut = earned,
     ceza = 0,
     ucret = 0,
@@ -249,6 +294,11 @@ export function endShift(
     if (c.cirakKalan > 0 && !drivesOwnCar(c)) c.cirakKalan--;
   }
   const net = brut - ucret - ceza;
+  if (stats) {
+    arac.kir = Math.min(100, arac.kir + vardiyaKiri(c.hava));
+    if (stats.hasar !== undefined) arac.hasar = stats.hasar;
+    for (const s in stats.itibar) c.itibar[s] = clamp((c.itibar[s] || 0) + stats.itibar[s], -100, 100);
+  }
   c.kasa += net;
   // hapis, ruhsat iptali ya da bağlanmada turist doları da gider
   const dolar = why === 'time' ? usd : 0;

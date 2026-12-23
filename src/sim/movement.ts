@@ -7,6 +7,7 @@ import { arrive, fx } from './game';
 import { bfs } from './pathfinding';
 import { seatDir, seatSpeed } from './room';
 import { kasa } from './fis';
+import { trafikHizi } from './trafik';
 // </auto-imports>
 /* ================= HAREKET: kareden kareye akıcı gidiş (serbest fizik yok) =================
    Oyuncunun verdiği yön ~0,9 sn saklanır ve ilk uygun kavşakta uygulanır. */
@@ -61,10 +62,11 @@ export function decide(e) {
 }
 /* hız çarpanları: otoyol/köprü/tünel 1,35, cadde 1,12, sokak 1; nitro ×1,65 */
 export function speedOf(e) {
-  const w = DF().world * mods().speedMul; // kariyer: hava (yağmur, kar, sis) herkesi yavaşlatır
+  if (e.seat && !e.isPlayer) return seatSpeed(e) * trafikHizi(e, e.seat.nitro > 0);
+  // kilit trafik herkesi yavaşlatır; oyuncunun nitrosu kilidi yarar
+  const w = DF().world * mods().speedMul * trafikHizi(e, e.isPlayer && G.nitro > 0); // kariyer: hava (yağmur, kar, sis) herkesi yavaşlatır
   const tt = tch(Math.round(e.x), Math.round(e.y)),
     rf = tt === 'A' || tt === 'K' || tt === 'T' ? 1.35 : tt === 'c' ? 1.12 : 1;
-  if (e.seat && !e.isPlayer) return seatSpeed(e);
   if (e.isPlayer) return 4.5 * w * rf * (G.nitro > 0 ? 1.65 : 1) * (G.proto ? 1 : throttle());
   if (e.chase) return (e.kind === 'police' ? 4.2 : 4.0) * w * rf * DF().chase;
   if (e.kind === 'tag' && (e.revealed > 0 || e.flee)) return 3.7 * w * rf;

@@ -14,6 +14,11 @@ import { maybeRideEvent } from './ridelife';
 import { nearMiss, rushTick } from './rush';
 import { policeCollide, roomTick, roomWorld } from './room';
 import { kasa } from './fis';
+import { trafikTick } from './trafik';
+import { gizli, yetenekTick } from './yetenek';
+import { mikroTick } from './mikro';
+import { carpismaTick, sabirCarpani } from './bakim';
+import { yakinYolcuTick } from './karar';
 // </auto-imports>
 /* ================= GÜNCELLEME: her kare dünya, kovalama, çarpışma ve olaylar ================= */
 export function update(dt) {
@@ -72,6 +77,11 @@ export function update(dt) {
   if (!G.proto) {
     rushTick(w);
     nearMiss();
+    trafikTick(w);
+    yetenekTick(w);
+    mikroTick(w);
+    carpismaTick();
+    yakinYolcuTick(w);
   }
   if (G.nitroCD > 0) {
     G.nitroCD -= w;
@@ -147,7 +157,7 @@ export function update(dt) {
     if (c && !G.proto && !G.busy && maybeRideEvent(c)) cinematic(P.x, P.y, 0.4, 'rideEvent', c);
     if (G.role === 'tag' && c) {
       c.rideT += w;
-      const exp = (((c.m / 4.5) * 1.5 + 6) * DF().patience * TL().pat) / DF().world;
+      const exp = ((((c.m / 4.5) * 1.5 + 6) * DF().patience * TL().pat) / DF().world) * sabirCarpani();
       if (!c.warned && c.rideT > exp) {
         c.warned = true;
         bus.toast(`${c.look.name}: “Daha ne kadar var?”`, true);
@@ -206,6 +216,7 @@ export function update(dt) {
   }
   if (had && !still && !G.busy) {
     bus.toast('Atlattın!');
+    G.suc = null;
     for (const e of G.ents) e.helperRolled = false;
   }
   // NPC taksici NPC Tag’i yakaladı
@@ -243,7 +254,7 @@ export function update(dt) {
     G.helperT -= w;
     if (G.helperT <= 0) {
       G.helperT = 0.5;
-      if (G.ents.some((e) => onPlayer(e) && e.kind === 'taxi'))
+      if (!gizli() && G.ents.some((e) => onPlayer(e) && e.kind === 'taxi'))
         for (const e of G.ents) {
           if (e.kind !== 'taxi' || e.isPlayer || e.seat || e.chase || e.carry || e.helperRolled) continue;
           if (dist(e, P) <= 4.5) {

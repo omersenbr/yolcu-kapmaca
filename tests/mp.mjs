@@ -22,7 +22,7 @@ async function player(ad) {
   await page.addInitScript(([ad, port]) => {
     if (sessionStorage.getItem('t')) return;
     localStorage.clear();
-    Object.entries({ 'yk-name': ad, 'yk-mod': 'kariyer', 'yk-mp': '1', 'yk-mp-url': `ws://localhost:${port}` }).forEach(([k, v]) => localStorage.setItem(k, v));
+    Object.entries({ 'yk-name': ad, 'yk-mod': 'kariyer', 'yk-karar': '0', 'yk-mp': '1', 'yk-mp-url': `ws://localhost:${port}` }).forEach(([k, v]) => localStorage.setItem(k, v));
     sessionStorage.setItem('t', '1');
   }, [ad, PORT]);
   await page.goto(url);

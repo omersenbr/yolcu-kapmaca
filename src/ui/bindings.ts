@@ -6,7 +6,8 @@ import { DLG } from '../sim/content';
 import * as tagScenes from '../dialog/tagScenes';
 import * as taxiScenes from '../dialog/taxiScenes';
 import { endGame } from './endscreen';
-import { rideEvent } from '../dialog/rideEvents';
+import { posKrizi, rideEvent, sonraOlay } from '../dialog/rideEvents';
+import { yetenekSuren } from '../sim/yetenek';
 import { paxChat } from '../dialog/paxChat';
 import { policeArrest, policeStop } from '../dialog/policeScenes';
 import { juice } from './juice';
@@ -28,6 +29,8 @@ const SCENES = {
   tagVsTaxi: tagScenes.tagVsTaxi,
   stingDialog: tagScenes.stingDialog,
   rideEvent,
+  sonraOlay,
+  posKrizi,
   paxChat,
   policeStop,
   policeArrest,
@@ -61,16 +64,23 @@ export function initBindings() {
       const db = $('driveBtn');
       db.classList.toggle('go', !!G.brake);
       $('driveLbl').textContent = G.brake ? DLG.arayuz.sur : DLG.arayuz.dur;
+      // rol yeteneği: bekleme sayacı, sürerken yanar
+      const yb = $('yetBtn'),
+        suren = yetenekSuren();
+      yb.disabled = G.yetenekCD > 0 && !suren;
+      yb.classList.toggle('acik', suren > 0);
+      $('yetLbl').textContent = G.yetenekCD > 0 ? Math.ceil(suren || G.yetenekCD) + ' sn' : DLG.yetenek[G.role].dugme;
       $('intelBtn').classList.toggle('on', G.intelT > 0);
       $('fuelBtn').classList.toggle('on', G.freeFuel > 0);
       const c = G.player.carry;
       $('talkBtn').hidden = !(c && !G.busy && !G.over && freeformOn());
-      // acil yolcu sayacı
-      const R = G.acil,
+      // acil yolcu ya da eşya iadesi sayacı (iade sırasında yolcu alınmaz, ikisi birden olmaz)
+      const I = G.iade,
+        R = I ? { left: Math.max(0, I.t), total: I.toplam, done: false } : G.acil,
         ab = $('acilBox');
       ab.hidden = !R || G.over;
       if (R) {
-        $('acilLbl').textContent = DLG.acil.etiket;
+        $('acilLbl').textContent = I ? DLG.mikro.iadeEtiket : DLG.acil.etiket;
         $('acilSn').textContent = R.done ? '0' : String(Math.ceil(R.left));
         ($('acilBar') as HTMLElement).style.width = (100 * R.left) / R.total + '%';
         ab.classList.toggle('son', R.left < 6);

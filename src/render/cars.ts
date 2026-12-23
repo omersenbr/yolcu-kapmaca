@@ -6,6 +6,7 @@ import { rnd } from '../sim/util';
 import { isTunnel } from '../sim/grid';
 import { pal } from '../map/painter';
 import { TS, ctx, px, rr, star } from './view';
+import { gizliAlfa } from './yolfx';
 // </auto-imports>
 export function drawOrn(x, y, r) {
   ctx.save();
@@ -70,12 +71,13 @@ export function pickCarSpr(e) {
 export const carOpts = { flat: false };
 export function drawCar(e, t) {
   const inT = isTunnel(Math.round(e.x), Math.round(e.y));
-  if (inT) {
+  const alfa = (inT ? 0.5 : 1) * gizliAlfa(e);
+  if (alfa < 1) {
     ctx.save();
-    ctx.globalAlpha = 0.5;
+    ctx.globalAlpha = alfa;
   }
   drawCar0(e, t);
-  if (inT) ctx.restore();
+  if (alfa < 1) ctx.restore();
 }
 export function drawCar0(e, t) {
   const x = px(e.x),

@@ -44,6 +44,7 @@ import {
 } from './render';
 import { DPR, TS, VH, VW, cam, ctx, playerScr, px, rr, setCtx } from './view';
 import { heading, isoCfg, lmState } from './isoView';
+import { drawAracAlti, drawDuman, drawJams, drawTarama, gizliAlfa } from './yolfx';
 import { drawBrakeLights, drawSkids, drawSpeedLines, drawTurnArrow, nitroZoom } from './surusfx';
 import { MARK, MARK_INK, nav, setViewAngle } from '../ui/navmap';
 
@@ -539,7 +540,7 @@ function drawCarSprite(e, t: number): boolean {
     k = (S * 1.3) / CI.refGenislik,
     w = C.w * k,
     h = C.h * k;
-  ctx.globalAlpha = (isTunnel(Math.round(e.x), Math.round(e.y)) ? 0.5 : 1) * (blink ? 0.45 : 1);
+  ctx.globalAlpha = (isTunnel(Math.round(e.x), Math.round(e.y)) ? 0.5 : 1) * (blink ? 0.45 : 1) * gizliAlfa(e);
   if (flip) {
     ctx.translate(X, 0);
     ctx.scale(-1, 1);
@@ -584,7 +585,7 @@ function drawCarIso(e, t: number) {
   ctx.beginPath();
   ctx.arc(x + TS * 0.06, y + TS * 0.06, TS * 0.42, 0, Math.PI * 2);
   ctx.fill();
-  if (inT) ctx.globalAlpha = 0.5;
+  ctx.globalAlpha = (inT ? 0.5 : 1) * gizliAlfa(e);
   if (CSP && ready(CIM)) {
     const d = e.dir || [0, -1],
       a = Math.atan2(d[1], d[0]) + Math.PI / 2,
@@ -1519,6 +1520,7 @@ export function renderIso(t: number, dt: number) {
       objs.push([d, () => drawBridgeHigh(br)]);
     }
     ground(0);
+    drawJams(t);
     drawSkids();
     for (const p of G.pax)
       if ((p.state === 'wait' || p.state === 'talk') && inView(p.x, p.y))
@@ -1554,7 +1556,13 @@ export function renderIso(t: number, dt: number) {
           ground(0.2);
           drawBrakeLights();
         }
+        ground(0.02);
+        drawAracAlti(t, 0.44);
         drawCarIso(P, t);
+        // kaput aracın önünde: duman halkaları ekrana dik yükselir
+        const kx = P.x + d[0] * 0.42,
+          ky = P.y + d[1] * 0.42;
+        upright(kx, ky, 0.3, () => drawDuman(t, kx, ky));
         if (G.brake && arkaYakin) {
           ground(0.2);
           drawBrakeLights();
@@ -1586,6 +1594,7 @@ export function renderIso(t: number, dt: number) {
   if (G) {
     smoothRemotes(dt);
     ground(0.25);
+    drawTarama(t, inView);
     drawRemotes(t, inView);
     // oda: bariyer ve halkalar yerde, ad etiketleri aracın üstünde ekrana dik
     drawRoom(t, inView, (vx, vy, fn) => {

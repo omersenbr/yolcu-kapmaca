@@ -4,7 +4,7 @@ import { cv, resize } from '../render/view';
 import { cmd } from '../sim/room';
 import { relativeSteer, steerDir, swipeDir } from '../render/isoView';
 // </auto-imports>
-/* ================= GİRDİ: parmak kaydırma, ok tuşları/WASD, sorularda 1–4, nitro Shift/N ================= */
+/* ================= GİRDİ: parmak kaydırma, ok tuşları/WASD, sorularda 1–4, nitro Shift/N, yetenek E ================= */
 export let sx = 0,
   sy = 0,
   down = false,
@@ -55,6 +55,11 @@ export function initInput() {
     if (e.key === ' ' || e.key.toLowerCase() === 'b') {
       e.preventDefault();
       cmd({ t: 'dur' });
+      return;
+    }
+    if (e.key.toLowerCase() === 'e') {
+      e.preventDefault();
+      cmd({ t: 'yetenek' });
       return;
     }
     if (e.key.toLowerCase() === 'c') {
