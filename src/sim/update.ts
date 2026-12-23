@@ -74,6 +74,7 @@ export function update(dt) {
     }
   }
   G.invuln = Math.max(0, G.invuln - w);
+  if (G.player.yayT > 0) G.player.yayT = Math.max(0, G.player.yayT - w);
   if (G.nitro > 0) G.nitro -= w;
   if (!G.proto) {
     rushTick(w);

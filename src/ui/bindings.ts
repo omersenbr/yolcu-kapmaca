@@ -11,6 +11,7 @@ import { yetenekKare } from './yetenekDugme';
 import { paxChat } from '../dialog/paxChat';
 import { policeArrest, policeStop } from '../dialog/policeScenes';
 import { juice } from './juice';
+import { sfx } from '../audio/sound';
 import { track } from './meta';
 import { freeformOn } from '../dialog/voice';
 import { cinematic } from '../sim/game';
@@ -38,6 +39,11 @@ const SCENES = {
 };
 
 export function initBindings() {
+  // menü ve düğme sesi; kendi sesi olan sürüş ve dövüş düğmeleri dışında
+  document.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest?.('button, .role, select, summary');
+    if (b && !b.matches('.sfb, #nitroBtn, #driveBtn, #yetBtn, :disabled')) sfx('tik');
+  });
   $('talkBtn').addEventListener('click', () => {
     const c = G && G.player.carry;
     if (c && !G.busy && !G.over) cinematic(G.player.x, G.player.y, 0.35, 'paxChat', c);

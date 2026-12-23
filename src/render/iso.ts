@@ -46,6 +46,7 @@ import { DPR, TS, VH, VW, cam, ctx, playerScr, px, rr, setCtx } from './view';
 import { isoCfg, lmState } from './isoView';
 import { LED, binaYanar, camRengi, camlar, drawAmbiyans, drawFarlar, geceMi, isikNoktalari, ledAdim } from './gece';
 import { drawAracAlti, drawDuman, drawJams, drawTarama, gizliAlfa } from './yolfx';
+import { akisBasla, akisBitir, yaylanma } from './akis';
 import { drawBrakeLights, drawSkids, drawSpeedLines, drawTurnArrow, nitroZoom } from './surusfx';
 import { MARK, MARK_INK, nav, setViewAngle } from '../ui/navmap';
 
@@ -538,10 +539,13 @@ function drawCarSprite(e, t: number): boolean {
     w = C.w * k,
     h = C.h * k;
   ctx.globalAlpha = (isTunnel(Math.round(e.x), Math.round(e.y)) ? 0.5 : 1) * (blink ? 0.45 : 1) * gizliAlfa(e);
-  if (flip) {
-    ctx.translate(X, 0);
-    ctx.scale(-1, 1);
-    ctx.drawImage(im, -w / 2, Y - h * 0.62, w, h);
+  const [sx, sy] = yaylanma(e);
+  if (flip || sx !== 1) {
+    // yaylanırken tekerlekler yerde kalır
+    const dip = Y + h * 0.24;
+    ctx.translate(X, dip);
+    ctx.scale(flip ? -sx : sx, sy);
+    ctx.drawImage(im, -w / 2, Y - h * 0.62 - dip, w, h);
     screen();
   } else ctx.drawImage(im, X - w / 2, Y - h * 0.62, w, h);
   ctx.globalAlpha = 1;
@@ -1323,6 +1327,14 @@ function drawDestBeam(dx: number, dy: number, left: number, t: number, col = NAV
 
 /* ---- kare ---- */
 export function renderIso(t: number, dt: number) {
+  akisBasla(dt);
+  try {
+    isoKare(t, dt);
+  } finally {
+    akisBitir(); // çizim yarıda kalsa da oyunun konumları bozulmaz
+  }
+}
+function isoKare(t: number, dt: number) {
   neonFrame++;
   if (G && G.sessionId !== neonOturum) {
     neonOturum = G.sessionId; // yeni oyun: eski yolcuların tuvalleri bırakılır

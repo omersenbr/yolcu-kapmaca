@@ -1,4 +1,5 @@
 // <auto-imports>
+import { yaylanma } from './akis';
 import { img, ready } from '../core/assets';
 import { MANIFEST } from '../sim/content';
 import { G, ORN, TL, tagLevel } from '../sim/state';
@@ -107,6 +108,7 @@ export function drawCar0(e, t) {
     ctx.translate(x, y);
     ctx.rotate(ang + Math.PI / 2);
     if (blink) ctx.globalAlpha = 0.45;
+    ctx.scale(...yaylanma(e));
     const h = TS * 1.32,
       w = (h * CSP.w) / CSP.h;
     if (AT) ctx.drawImage(CIM, AT.x, AT.y, AT.w, AT.h, -w / 2, -h / 2, w, h);

@@ -3,9 +3,11 @@ import { $ } from '../core/dom';
 import { reduce } from '../core/dom';
 import { ui } from '../dialog/comic';
 import { stage, yuzey } from '../render/view';
+import { sfx } from '../audio/sound';
 // </auto-imports>
 /* ================= SAYFA ÇEVİRME: ekran sağ alt köşesinden kıvrılarak çevrilir (~0,68 sn) ================= */
 export function pageTurn() {
+  sfx('kagit');
   if (typeof document === 'undefined' || !document.body || reduce) return;
   const old = document.querySelector('.pageflip');
   if (old) old.remove();

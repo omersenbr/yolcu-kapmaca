@@ -533,6 +533,19 @@ export function nextShift() {
   startShift(lastRole, lastShift);
 }
 
+/** gün sonu: sıradaki kariyer hedefi ve kasanın ona yakınlığı */
+function paintHedef(rol: K.Role) {
+  const h = K.sonrakiHedef(C, rol),
+    el = $('endHedef');
+  el.hidden = !h;
+  if (!h) return;
+  const D = S().hedef,
+    ad = h.ne === 'tagArac' ? carName(h.seviye!) : D[h.ne],
+    kalan = Math.max(0, h.fiyat - C.kasa),
+    oran = h.fiyat > 0 ? Math.max(0, Math.min(1, C.kasa / h.fiyat)) : 1;
+  el.classList.toggle('hazir', !kalan);
+  el.innerHTML = `<span>${esc(T(kalan ? D.metin : D.hazir, { hedef: ad, kalan: tl(Math.ceil(kalan)) }))}</span><i><u style="width:${(oran * 100).toFixed(1)}%"></u></i>`;
+}
 /** vardiya bitti: kazancı kasaya işle, gün sonu ekranını kariyer dökümüyle doldur */
 export function careerEndScreen(why: string) {
   const c = C,
@@ -566,6 +579,7 @@ export function careerEndScreen(why: string) {
   paintFis(r.net, ek, T(s.ozet, { gun: gunNo, haftaGunu: gunAd }));
   $('endBest').textContent =
     T(s.sonucKasa, { kasa: tl(c.kasa) }) + ' · ' + T(s.ozet, { gun: c.gun + 1, haftaGunu: K.weekday(c) });
+  paintHedef(r.rol);
   $('founder').hidden = true;
   $('lbEnd').innerHTML = '';
   $('again').textContent = s.sonrakiVardiya;

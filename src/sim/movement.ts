@@ -8,6 +8,7 @@ import { bfs } from './pathfinding';
 import { seatDir, seatSpeed } from './room';
 import { kasa } from './fis';
 import { trafikHizi } from './trafik';
+import { ECO } from './content';
 // </auto-imports>
 /* ================= HAREKET: kareden kareye akıcı gidiş (serbest fizik yok) =================
    Oyuncunun verdiği yön ~0,9 sn saklanır ve ilk uygun kavşakta uygulanır. */
@@ -123,5 +124,17 @@ export function setWant(d) {
     P.ty -= P.dir[1];
     P.dir = d;
     want = null;
+    return;
   }
+  // köşe kaydırma: kavşağın ortasına çok yakınken verilen dönüş bir sonraki kareyi beklemez
+  if (G.proto || !P.moving || !P.dir || P.stun > 0 || (d[0] === P.dir[0] && d[1] === P.dir[1])) return;
+  const cx = Math.round(P.x),
+    cy = Math.round(P.y);
+  if (Math.abs(P.x - cx) + Math.abs(P.y - cy) > ECO.surus.koseKare) return;
+  if (!isRoad(cx, cy) || !isRoad(cx + d[0], cy + d[1])) return;
+  const varmadi = P.tx === cx && P.ty === cy;
+  P.x = cx;
+  P.y = cy;
+  P.moving = false; // decide() saklanan yönü hemen uygular
+  if (varmadi) arrive(P); // karenin olayları (yolcu, gişe, radar) atlanmasın
 }

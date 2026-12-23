@@ -7,7 +7,7 @@ import { DLG, ECO, MANIFEST } from '../sim/content';
 import { G, TL, tagLevel } from '../sim/state';
 import { levelUp } from './ceremony';
 import { T, tlFmt } from '../sim/util';
-import { hornSfx, muted, sfx } from '../audio/sound';
+import { hornSfx, muted, paraSfx, sfx } from '../audio/sound';
 import { horn } from '../sim/shop';
 import { track } from './meta';
 import { playerScr } from '../render/view';
@@ -122,7 +122,7 @@ function fly(d: number, usd = false) {
   const layer = $('juiceLayer'),
     box = $('moneyBox');
   if (!layer || !box || reduce) {
-    if (d > 0) sfx('para');
+    if (d > 0) paraSfx(G.combo || 1);
     return;
   }
   const r = box.getBoundingClientRect(),
@@ -157,9 +157,10 @@ function fly(d: number, usd = false) {
     );
   }
   if (d > 0) {
-    sfx('para');
+    const kombo = G.combo || 1;
+    paraSfx(kombo);
     // her jeton kasaya varınca küçük bir “çın”
-    for (let i = 1; i < Math.min(n, 4); i++) setTimeout(() => sfx('para'), 520 + i * 90);
+    for (let i = 1; i < Math.min(n, 4); i++) setTimeout(() => paraSfx(kombo), 520 + i * 90);
   }
 }
 
@@ -167,11 +168,13 @@ function fly(d: number, usd = false) {
 let lastStamp = 0;
 export function juice(kind: string, n?: number) {
   if (kind === 'gise') return sfx('gise'); // köprü ve tünel geçişi: damga yok, yalnız bip
+  if (kind === 'kapi') return sfx('kapi'); // biniş ve iniş: yalnız kapı sesi
   if (kind === 'seviye' && G) setTimeout(() => levelUp(TL().ad, 'tag' + (tagLevel() + 1)), 1800);
   if (/^(sisti|kazik|radar|yildiz5)$/.test(kind)) track(kind);
   if (kind === 'kombo' && n) {
     track('kombo');
     track('komboEn', n, true);
+    paraSfx(G.combo || 1);
   }
   if (/^(teslim|teslimTag|sisti|kazik)$/.test(kind)) setTimeout(() => hornSfx(horn()), 380);
   const J = DLG.juice && DLG.juice[kind];

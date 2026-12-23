@@ -23,6 +23,13 @@ export const U = {
   gunes: { value: new T.Vector3(-0.43, 0.79, -0.43) },
 };
 
+/** bir camın yanıp yanmadığı ve rengi: ışık halesiyle aynı hesap (isik.ts → evIsik) */
+export const CAM = `float sac(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+vec3 camRenk(float tip, float ev, float zaman) {
+  float h = sac(vec2(ev, tip));
+  if (h < 0.1) return vec3(0.3, 0.66, 1.0) * (0.8 + 0.2 * sin(zaman * 7.0 + ev) * sin(zaman * 3.1));
+  return h < 0.17 ? vec3(1.0, 0.36, 0.72) : h < 0.36 ? vec3(1.0, 0.86, 0.62) : vec3(1.0, 0.62, 0.16);
+}`;
 const BAYER =
   'float bay2(vec2 a) { a = floor(a); return fract(a.x / 2.0 + a.y * a.y * 0.75); }\nfloat bay4(vec2 a) { return bay2(0.5 * a) * 0.25 + bay2(a); }';
 
@@ -176,9 +183,10 @@ attribute float aTip;
 attribute vec4 aDurum; // x: opaklık, y: tohum, z: fren, w: siren
 uniform float uGece, uYanan, uZaman;
 uniform vec3 uGunes;
-varying float vAlfa, vCam, vArac, vYon;
+varying float vAlfa, vCam, vArac, vYon, vBoy;
 varying vec2 vLamba;
-float sac(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }`,
+varying vec3 vCamR;
+${CAM}`,
         )
         .replace(
           '#include <begin_vertex>',
@@ -194,7 +202,9 @@ if (dot(normal, normal) > 0.5) vYon = dot(normalize(mat3(instanceMatrix) * norma
 #endif
 vAlfa = aDurum.x;
 vCam = aTip > 9.5 ? step(sac(vec2(aTip, aDurum.y)), uYanan) * uGece : 0.0;
+vCamR = vCam > 0.0 ? camRenk(aTip, aDurum.y, uZaman) : vec3(0.0);
 vArac = aTip > 2.5 && aTip < 4.5 ? position.y : -1.0;
+vBoy = position.y;
 vLamba = aDurum.zw;`,
         );
       s.fragmentShader = s.fragmentShader
@@ -207,20 +217,24 @@ vLamba = aDurum.zw;`,
           `#include <common>
 uniform vec3 uIsik;
 uniform float uZaman, uGece;
-varying float vAlfa, vCam, vArac, vYon;
-varying vec2 vLamba;`,
+varying float vAlfa, vCam, vArac, vYon, vBoy;
+varying vec2 vLamba;
+varying vec3 vCamR;`,
         )
         .replace(
           '#include <opaque_fragment>',
           `vec3 ham = diffuseColor.rgb;
 // iki kademeli karikatür gölgesi: serin ve koyu
 outgoingLight = ham * uIsik * mix(vec3(0.66, 0.68, 0.8), vec3(1.0), 0.5 * smoothstep(-0.32, -0.26, vYon) + 0.5 * smoothstep(0.04, 0.1, vYon));
-if (vCam > 0.0) outgoingLight = mix(outgoingLight, vec3(1.0, 0.66, 0.2) * (0.55 + ham.g), 0.8 * vCam);
+// yanan cam: ortası beyaza yakın, rengi canlı
+if (vCam > 0.0) outgoingLight = mix(outgoingLight, mix(vCamR, vec3(1.0), 0.3) * (0.62 + ham.g), 0.92 * vCam);
+// simge yapılar gece alttan aydınlatılır (aDurum.w = 1)
+if (vArac < -0.5 && vLamba.y > 0.0) outgoingLight += ham * vec3(1.0, 0.66, 0.32) * uGece * vLamba.y * (0.16 + 0.75 * exp(-vBoy * 1.1));
 if (vArac > -0.5) {
   float kir = step(ham.g * 2.2, ham.r) * step(0.3, ham.r), mav = step(ham.r * 2.2, ham.b) * step(0.25, ham.b), f = step(0.5, fract(uZaman * 3.0));
   // tepe lambası yalnız tavanda; stop lambaları gövdede
   if (vArac > 0.4) outgoingLight += vLamba.y * (kir * f * vec3(1.0, 0.1, 0.1) + mav * (1.0 - f) * vec3(0.1, 0.4, 1.0));
-  else outgoingLight += kir * max(vLamba.x, uGece * 0.3) * vec3(0.9, 0.05, 0.03);
+  else outgoingLight += kir * max(vLamba.x, uGece * 0.45) * vec3(1.0, 0.08, 0.05);
 }
 ${saydam ? 'diffuseColor.a *= vAlfa;' : ''}
 #include <opaque_fragment>`,
@@ -270,6 +284,8 @@ export interface Parca {
   malSaydam?: T.Material;
   /** varsa gölgesi kutu değil çizimin biçimi */
   golge?: T.Material;
+  /** çizim sırası (kümeninkinden farklıysa) */
+  sira?: number;
   /** gölgenin seyrek ağı */
   golgeGeo?: T.BufferGeometry;
 }
@@ -333,7 +349,7 @@ export class Kume {
       m.instanceColor = renk;
       m.frustumCulled = false;
       m.matrixAutoUpdate = false;
-      m.renderOrder = this.sira;
+      m.renderOrder = p.sira ?? this.sira;
       this.mesh.push(m);
       this.sahne.add(m);
     }

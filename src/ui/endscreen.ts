@@ -41,6 +41,7 @@ export function endGame(why) {
     track('gunBitti');
     track('rekor', G.money, true);
   } else if (why === 'hapis') track('hapis');
+  $('endHedef').hidden = true; // yalnız kariyerde
   if (G.career) return careerEndScreen(why);
   if (G.room) return roomEndScreen();
   $('again').textContent = 'Tekrar oyna';

@@ -51,9 +51,10 @@ async function gecis() {
   check(ps[0] > ps[2] * 0.2 && ps[0] < ps[2] * 0.8 && ps[1] > ps[3] * 0.35 && ps[1] < ps[3] * 0.85, 'oyuncunun ekrandaki yeri doğru: ' + ps.map(Math.round));
   // kaydırma: parmak ekranda sağ yukarı → 45° kamerada kuzey ya da doğu, 2.5D ile aynı
   const yon = async () => {
-    await p.evaluate(() => { window.__yk.G.brake = true; });
+    // araç ölçüm boyunca kıpırdamaz: köşe kaydırma verilen yönü hemen uygulayıp tüketmesin
+    await p.evaluate(() => { const G = window.__yk.G, P = G.player; G.brake = true; window.eski = [P.moving, P.stun]; P.moving = false; P.stun = 99; });
     await p.mouse.move(150, 500); await p.mouse.down(); await p.mouse.move(215, 435, { steps: 4 }); await p.mouse.up();
-    return p.evaluate(async () => JSON.stringify((await import('/src/sim/movement.ts')).want));
+    return p.evaluate(async () => { const w = JSON.stringify((await import('/src/sim/movement.ts')).want), P = window.__yk.G.player; [P.moving, P.stun] = window.eski; return w; });
   };
   const y3 = await yon();
   // sorgu paneli: donmuş kare 3D tuvalden
