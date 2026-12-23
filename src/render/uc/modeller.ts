@@ -1,5 +1,6 @@
 /* ================= KODLA KURULAN KÜÇÜK MODELLER: duba, vapur, radar, yön oku, köprüler =================
    Köprü ve vapur 2.5D’de de kodla çizilir; evler, araçlar ve simge yapılar çizimden kurulur (resim.ts). */
+import * as T from 'three';
 import { INK, Kur, TIP } from './kur';
 
 /** çevirme noktasındaki duba */
@@ -10,35 +11,255 @@ export function duba(): Kur {
   k.silindir(0, 0.1, 0, 0.062, 0.046, 0.06, '#fdfbf4', {}, 8);
   return k;
 }
+/** şehir hatları tarzı vapur: lacivert karinalı beyaz tekne, iki kat pencereli salon, kaptan köşkü, sarı baca (burnu +z) */
 export function vapur(): Kur {
-  const k = new Kur();
-  // gövde: sivri burunlu (ön +z)
-  const g: [number, number, number][] = [];
-  const cev: [number, number][] = [
-    [-0.32, -1],
-    [0.32, -1],
-    [0.36, 0.3],
-    [0, 1.15],
-    [-0.36, 0.3],
-  ];
-  for (const [x, z] of cev) g.push([x * 0.8, 0, z * 0.92]);
-  for (const [x, z] of cev) g.push([x, 0.24, z]);
-  const y = [[9, 8, 7, 6, 5]];
-  for (let i = 0; i < 5; i++) y.push([(i + 1) % 5, i, i + 5, ((i + 1) % 5) + 5]);
-  k.yuzler(g, y, '#fdfbf4', { hat: 0.03 });
-  k.kutu(0, 0.24, -0.25, 0.52, 0.2, 1.2, '#fdfbf4', { hat: 0.022 });
-  k.kutu(0, 0.44, -0.2, 0.42, 0.15, 0.8, '#F5B800', { hat: 0.02 });
-  for (const s of [1, 3])
-    for (let i = 0; i < 6; i++) k.pencere(s, 0, -0.25, 0.26, 0.6, -0.45 + i * 0.18, 0.35, 0.11, 0.08);
-  k.silindir(0, 0.59, -0.3, 0.09, 0.08, 0.24, '#F5B800', { hat: 0.018 }, 10);
-  k.silindir(0, 0.74, -0.3, 0.086, 0.082, 0.05, INK, {}, 10);
+  const k = new Kur(),
+    BEYAZ = '#fdfbf4',
+    LACI = '#24406b',
+    // tekne kesiti: [z, yarı en]
+    boy: [number, number][] = [
+      [-1.12, 0.2],
+      [-1.0, 0.31],
+      [-0.6, 0.38],
+      [0.3, 0.38],
+      [0.75, 0.29],
+      [1.05, 0.13],
+      [1.2, 0.015],
+    ],
+    // güverte uçlara doğru kalkar
+    kalk = (z: number) => 0.09 * Math.max(0, (Math.abs(z) - 0.5) / 0.7) ** 2,
+    cevre = (o: number, y: number, egri: number) => {
+      const sag = boy.map(([z, x]): [number, number, number] => [x * o, y + kalk(z) * egri, z * (0.94 + 0.06 * o)]);
+      return [...sag, ...sag.map(([x, a, z]): [number, number, number] => [-x, a, z]).reverse()];
+    },
+    kusak = (o0: number, y0: number, e0: number, o1: number, y1: number, e1: number, r: string, hat = 0) => {
+      const a = cevre(o0, y0, e0),
+        b = cevre(o1, y1, e1),
+        n = a.length,
+        yz: number[][] = [];
+      // sağ kenar kıçtan başa sıralı: dış yüz saat yönünün tersine
+      for (let i = 0; i < n; i++) yz.push([(i + 1) % n, i, i + n, ((i + 1) % n) + n]);
+      yz.push(Array.from({ length: n }, (_, i) => 2 * n - 1 - i));
+      k.yuzler([...a, ...b], yz, r, hat ? { hat } : {});
+    };
+  kusak(0.8, -0.02, 0, 0.93, 0.1, 0.4, LACI, 0.024);
+  kusak(0.94, 0.1, 0.4, 0.96, 0.125, 0.5, '#d6402b');
+  kusak(0.96, 0.125, 0.5, 1, 0.25, 1, BEYAZ, 0.024);
+  kusak(1.012, 0.2, 1, 1.02, 0.225, 1, '#F5B800');
+  // salonlar: uçları yuvarlak iki kat
+  const salon = (z: number, y: number, a: number, L: number, h: number, r: string, hat = 0.02) => {
+    const p: [number, number][] = [
+        [-a * 0.55, -L],
+        [a * 0.55, -L],
+        [a, -L + a * 0.6],
+        [a, L - a * 0.9],
+        [a * 0.5, L],
+        [-a * 0.5, L],
+        [-a, L - a * 0.9],
+        [-a, -L + a * 0.6],
+      ],
+      n = p.length,
+      q = [0, h].flatMap((o) => p.map(([x, d]): [number, number, number] => [x, y + o, z + d])),
+      yz = p.map((_, i) => [(i + 1) % n, i, i + n, ((i + 1) % n) + n]);
+    yz.push(Array.from({ length: n }, (_, i) => 2 * n - 1 - i));
+    k.yuzler(q, yz, r, { hat });
+  };
+  const cam = (z: number, a: number, n: number, adim: number, y: number, h: number) => {
+    for (const s of [1, 3])
+      for (let i = 0; i < n; i++)
+        k.pencere(s, 0, z, a, 1, (i - (n - 1) / 2) * adim, y, adim * 0.62, h, '#5f8ba3', '#d9d2c2');
+  };
+  salon(-0.12, 0.25, 0.31, 0.72, 0.17, BEYAZ);
+  cam(-0.12, 0.31, 7, 0.145, 0.34, 0.085);
+  salon(-0.12, 0.42, 0.345, 0.78, 0.022, '#d9d2c2', 0.014); // üst güverte
+  salon(-0.02, 0.442, 0.25, 0.5, 0.15, BEYAZ);
+  cam(-0.02, 0.25, 5, 0.145, 0.525, 0.075);
+  salon(-0.02, 0.592, 0.285, 0.56, 0.02, '#F5B800', 0.014); // tente
+  // kaptan köşkü
+  k.kutu(0, 0.612, 0.33, 0.27, 0.11, 0.17, BEYAZ, { hat: 0.016 });
+  k.kutu(0, 0.722, 0.33, 0.32, 0.018, 0.22, LACI, { hat: 0.012 });
+  for (const u of [-0.08, 0, 0.08]) k.pencere(0, 0, 0.33, 0.135, 0.085, u, 0.675, 0.055, 0.05);
+  for (const s of [1, 3]) k.pencere(s, 0, 0.33, 0.135, 0.085, 0, 0.675, 0.09, 0.05);
+  // baca: sarı gövde, beyaz ve lacivert kuşak, kara ağız; arkaya yatık
+  k.yer.makeRotationX(-0.12).setPosition(0, 0.6, -0.12);
+  k.silindir(0, 0, 0, 0.1, 0.09, 0.26, '#F5B800', { hat: 0.018 }, 14);
+  k.silindir(0, 0.13, 0, 0.099, 0.097, 0.03, BEYAZ, {}, 14);
+  k.silindir(0, 0.16, 0, 0.098, 0.096, 0.03, LACI, {}, 14);
+  k.silindir(0, 0.25, 0, 0.096, 0.1, 0.055, INK, {}, 14);
+  k.yer.identity();
+  // direkler, bayrak
+  k.cubuk([0, 0.73, 0.28], [0, 1.0, 0.24], 0.016, INK);
+  k.cubuk([-0.07, 0.91, 0.25], [0.07, 0.91, 0.25], 0.012, INK);
+  k.cubuk([0, 0.3, -1.06], [0, 0.66, -1.16], 0.018, INK);
+  k.kutu(0, 0.5, -1.25, 0.012, 0.15, 0.22, '#d6202b', { hat: 0.01 });
+  for (const s of [-1, 1]) {
+    k.yer.makeRotationY((s * Math.PI) / 2).setPosition(s * 0.008, 0.575, -1.25);
+    k.ekle(new T.CircleGeometry(0.042, 14).translate(-0.012 * s, 0, 0.002), null, '#ffffff');
+    k.ekle(new T.CircleGeometry(0.033, 14).translate(0, 0, 0.004), null, '#d6202b');
+    k.ekle(new T.CircleGeometry(0.018, 5).translate(0.03 * s, 0, 0.006), null, '#ffffff');
+  }
+  k.yer.identity();
+  // can simitleri ve filikalar
+  for (const s of [-1, 1]) {
+    for (const z of [-0.78, 0.55]) {
+      k.yer.makeRotationY(Math.PI / 2).setPosition(s * (z < 0 ? 0.24 : 0.27), 0.33, z);
+      k.ekle(new T.TorusGeometry(0.034, 0.013, 5, 10), null, '#ff6b1a');
+    }
+    k.yer.identity();
+    k.top(s * 0.3, 0.49, -0.42, 0.045, 0.04, '#ff7b1a', { hat: 0.01 });
+    k.top(s * 0.3, 0.49, -0.52, 0.045, 0.04, '#ff7b1a', { hat: 0.01 });
+  }
+  // baş ve kıç güvertesinin korkuluğu
+  for (const s of [-1, 1]) {
+    k.cubuk([s * 0.29, 0.36, 0.72], [s * 0.03, 0.42, 1.14], 0.014, '#8b8577');
+    for (const [x, y, z] of [
+      [0.28, 0.25, 0.74],
+      [0.16, 0.28, 0.93],
+      [0.05, 0.32, 1.11],
+    ])
+      k.cubuk([s * x, y, z], [s * x, y + 0.1, z], 0.013, '#8b8577');
+    k.cubuk([s * 0.29, 0.37, -0.88], [s * 0.18, 0.4, -1.1], 0.014, '#8b8577');
+  }
+  // köpük: burunda ve kıçta beyaz çizgiler (su yüzünde)
+  for (const s of [-1, 1]) {
+    k.yuzler(
+      [
+        [0, 0.02, 1.22],
+        [s * 0.5, 0.02, 0.45],
+        [s * 0.62, 0.02, 0.15],
+        [s * 0.4, 0.02, 0.55],
+      ],
+      [s > 0 ? [0, 3, 2, 1].reverse() : [0, 3, 2, 1]],
+      '#ffffff',
+    );
+    k.yuzler(
+      [
+        [s * 0.12, 0.02, -1.12],
+        [s * 0.3, 0.02, -1.05],
+        [s * 0.52, 0.02, -1.95],
+        [s * 0.4, 0.02, -1.75],
+      ],
+      [s > 0 ? [0, 1, 2, 3].reverse() : [0, 1, 2, 3]],
+      '#ffffff',
+    );
+  }
   return k;
 }
+/** hız radarı: beton ayak, sarı-kara şeritli kutu, iri mercek ve flaş; yüzü sol öne (−x, +z), kameraya bakar */
 export function radar(): Kur {
+  const k = new Kur(),
+    SARI = '#F5B800',
+    on = -Math.PI / 4;
+  k.yer.makeRotationY(on);
+  k.kutu(0, 0, 0, 0.26, 0.05, 0.26, '#b9b3a5', { hat: 0.014 });
+  k.silindir(0, 0.05, 0, 0.045, 0.036, 0.86, '#5b5e66', { hat: 0.013 }, 10);
+  for (const y of [0.22, 0.42, 0.62]) k.silindir(0, y, 0, 0.0445, 0.043, 0.09, SARI, {}, 10);
+  // kutu ve öne eğik siperlik
+  k.kutu(0, 0.9, 0, 0.46, 0.32, 0.3, SARI, { hat: 0.022 });
+  k.kutu(0, 1.22, 0.035, 0.52, 0.035, 0.4, '#3a3d44', { hat: 0.014 });
+  // alt kenarda kara-sarı çapraz şerit (ön ve yanlar)
+  for (const [s, b] of [
+    [0, 0.46],
+    [1, 0.3],
+    [3, 0.3],
+  ] as [number, number][]) {
+    k.yuz(s, 0, 0, 0.23, 0.15, 0, 0.945, b, 0.075, INK, 0, 0.006);
+    const n = Math.round(b / 0.08),
+      M = new T.Matrix4().makeRotationY((s * Math.PI) / 2);
+    for (let i = 0; i < n; i++) {
+      const x = -b / 2 + 0.018 + (i * (b - 0.02)) / n,
+        z = (s === 0 ? 0.15 : 0.23) + 0.01;
+      const g = new T.BufferGeometry();
+      g.setAttribute(
+        'position',
+        new T.Float32BufferAttribute(
+          [
+            [x, 0.91],
+            [x + 0.036, 0.91],
+            [x + 0.062, 0.98],
+            [x, 0.91],
+            [x + 0.062, 0.98],
+            [x + 0.026, 0.98],
+          ].flatMap(([a, y]) => [a, y, z]),
+          3,
+        ),
+      );
+      g.computeVertexNormals();
+      k.ekle(g, M, SARI);
+    }
+  }
+  // mercek: kara bilezik, mavi cam, parıltı; yanında flaş
+  const mercek = (x: number, y: number, r: number, h: number, renk: string, hat = 0) => {
+    const m = new T.Matrix4().makeRotationX(Math.PI / 2).setPosition(x, y, 0.15 + h / 2);
+    k.ekle(new T.CylinderGeometry(r, r, h, 16), m, renk, { hat });
+  };
+  mercek(-0.085, 1.1, 0.098, 0.07, '#2c2e35', 0.012);
+  mercek(-0.085, 1.1, 0.07, 0.082, '#6fa8c9');
+  mercek(-0.085, 1.1, 0.038, 0.088, INK);
+  mercek(-0.112, 1.128, 0.016, 0.094, '#ffffff');
+  k.kutu(0.12, 1.04, 0.16, 0.13, 0.12, 0.035, '#fdfbf4', { hat: 0.012 });
+  k.kutu(0.12, 1.055, 0.18, 0.1, 0.09, 0.012, '#ffe9a0', { tip: TIP.far });
+  // tepe lambası ve anten
+  k.silindir(0.14, 1.255, -0.04, 0.036, 0.03, 0.06, '#d6402b', { hat: 0.01 }, 10);
+  k.cubuk([-0.16, 1.25, -0.08], [-0.16, 1.5, -0.12], 0.014, INK);
+  k.top(-0.16, 1.51, -0.12, 0.022, 0.022, '#d6402b', { hat: 0.008 });
+  k.yer.identity();
+  return k;
+}
+/** martı gövdesi (gagası +z) */
+export function marti(): Kur {
   const k = new Kur();
-  k.cubuk([0, 0, 0], [0, 0.95, 0], 0.05, '#4a4c52', { hat: 0.012 });
-  k.kutu(0, 0.9, 0, 0.42, 0.26, 0.24, '#F5B800', { hat: 0.022 });
-  for (const s of [0, 1, 2, 3]) k.yuz(s, 0, 0, 0.21, 0.12, 0, 1.03, 0.13, 0.13, INK, 0, 0.01);
+  k.yer.makeScale(0.55, 0.55, 1.5);
+  k.top(0, 0, 0, 0.13, 0.13, '#fdfbf4', { hat: 0.022 });
+  k.yer.identity();
+  k.top(0, 0.045, 0.2, 0.062, 0.058, '#fdfbf4', { hat: 0.014 });
+  k.yer.makeRotationX(Math.PI / 2).setPosition(0, 0.035, 0.285);
+  k.silindir(0, -0.04, 0, 0.022, 0.002, 0.09, '#F58A00', { hat: 0.008 }, 6);
+  k.yer.identity();
+  for (const s of [-1, 1]) k.top(s * 0.045, 0.062, 0.232, 0.011, 0.012, INK);
+  k.kesik(0, -0.005, -0.25, 0.09, 0.05, 0.05, 0.02, 0.02, '#fdfbf4', { hat: 0.012 }, -0.08);
+  return k;
+}
+/** martının sağ kanadı: omuz kökte, ucu +x’te; ucu kara */
+export function kanat(): Kur {
+  const k = new Kur(),
+    lev = (p: [number, number, number][], r: string) => {
+      const n = p.length,
+        q = [...p, ...p.map(([x, y, z]): [number, number, number] => [x, y + 0.018, z])],
+        yz = p.map((_, i) => [i, (i + 1) % n, ((i + 1) % n) + n, i + n]);
+      yz.push(
+        p.map((_, i) => i + n),
+        p.map((_, i) => n - 1 - i),
+      );
+      k.yuzler(q, yz, r, { hat: 0.012 });
+    };
+  // üstten saat yönünün tersine
+  lev(
+    [
+      [0, 0, 0.1],
+      [0, 0, -0.08],
+      [0.3, 0.06, -0.07],
+      [0.3, 0.06, 0.12],
+    ].reverse() as [number, number, number][],
+    '#c9ced6',
+  );
+  lev(
+    [
+      [0.3, 0.06, 0.12],
+      [0.3, 0.06, -0.07],
+      [0.5, 0.05, -0.08],
+      [0.5, 0.05, 0.05],
+    ].reverse() as [number, number, number][],
+    '#c9ced6',
+  );
+  lev(
+    [
+      [0.5, 0.05, 0.05],
+      [0.5, 0.05, -0.08],
+      [0.66, 0.03, -0.13],
+    ].reverse() as [number, number, number][],
+    INK,
+  );
   return k;
 }
 /** aracın üstündeki yön oku (önü +z) */

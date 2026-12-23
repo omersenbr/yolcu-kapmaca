@@ -20,6 +20,8 @@ export const U = {
   zaman: { value: 0 },
   isik: { value: new T.Color('#ffffff') },
   don: { value: 0 },
+  /** ışığın geldiği yön (dünya) */
+  gunes: { value: new T.Vector3(-0.43, 0.79, -0.43) },
 };
 
 const BAYER =
@@ -107,8 +109,15 @@ export function resimMal(im: HTMLImageElement) {
   const yap = (saydam: boolean) => {
     const m = new T.MeshBasicMaterial({ map: tx, alphaTest: 0.4, alphaToCoverage: true, toneMapped: false });
     m.onBeforeCompile = (s) => {
-      Object.assign(s.uniforms, { uGece: U.gece, uYanan: U.yanan, uZaman: U.zaman, uIsik: U.isik, uDon: U.don });
-      // aTip: 0 arsa, 1 kütle, 2 kart, 3 araç, 4 araç kartı, 10+ gece yanan cam
+      Object.assign(s.uniforms, {
+        uGece: U.gece,
+        uYanan: U.yanan,
+        uZaman: U.zaman,
+        uIsik: U.isik,
+        uDon: U.don,
+        uGunes: U.gunes,
+      });
+      // aTip: 0 arsa, 1 kütle, 2 kart, 3 araç, 4 araç kartı, 5 rüzgârda sallanan ağaç, 10+ gece yanan cam
       s.vertexShader = s.vertexShader
         .replace(
           '#include <common>',
@@ -116,8 +125,9 @@ export function resimMal(im: HTMLImageElement) {
 attribute float aTip;
 attribute vec2 aMil;
 attribute vec4 aDurum; // x: opaklık, y: tohum, z: fren, w: siren
-uniform float uGece, uYanan, uDon;
-varying float vAlfa, vCam, vArac;
+uniform float uGece, uYanan, uDon, uZaman;
+uniform vec3 uGunes;
+varying float vAlfa, vCam, vArac, vYon;
 varying vec2 vLamba;
 float sac(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }`,
         )
@@ -129,6 +139,15 @@ if (aTip > 1.5 && aTip < 2.5) { // kart kameraya döner
   vec2 kr = position.xz - aMil;
   transformed.xz = aMil + vec2(cs * kr.x + sn * kr.y, -sn * kr.x + cs * kr.y);
 }
+if (aTip > 4.5 && aTip < 5.5) {
+  float yk = max(0.0, position.y - 0.25), ev = aDurum.y;
+  transformed.xz += yk * yk * 0.045 * vec2(sin(uZaman * 1.3 + ev), cos(uZaman * 1.05 + ev * 1.7));
+}
+// kabartılmış parçalarda ışığa dönüklük; ötekilerde yön yok, gölge çizimin kendisinde
+vYon = 1.0;
+#ifdef USE_INSTANCING
+if (dot(normal, normal) > 0.5) vYon = dot(normalize(mat3(instanceMatrix) * normal), uGunes);
+#endif
 vAlfa = aDurum.x;
 vCam = aTip > 9.5 ? step(sac(vec2(aTip, aDurum.y)), uYanan) * uGece : 0.0;
 vArac = aTip > 2.5 && aTip < 4.5 ? position.y : -1.0;
@@ -141,7 +160,7 @@ vLamba = aDurum.zw;`,
           `#include <common>
 uniform vec3 uIsik;
 uniform float uZaman, uGece;
-varying float vAlfa, vCam, vArac;
+varying float vAlfa, vCam, vArac, vYon;
 varying vec2 vLamba;
 ${saydam ? BAYER : ''}`,
         )
@@ -152,7 +171,8 @@ ${saydam ? BAYER : ''}`,
         .replace(
           '#include <opaque_fragment>',
           `vec3 ham = diffuseColor.rgb;
-outgoingLight = ham * uIsik;
+// iki kademeli karikatür gölgesi: serin ve koyu
+outgoingLight = ham * uIsik * mix(vec3(0.66, 0.68, 0.8), vec3(1.0), 0.5 * smoothstep(-0.32, -0.26, vYon) + 0.5 * smoothstep(0.04, 0.1, vYon));
 if (vCam > 0.0) outgoingLight = mix(outgoingLight, vec3(1.0, 0.66, 0.2) * (0.55 + ham.g), 0.8 * vCam);
 if (vArac > -0.5) {
   float kir = step(ham.g * 2.2, ham.r) * step(0.3, ham.r), mav = step(ham.r * 2.2, ham.b) * step(0.25, ham.b), f = step(0.5, fract(uZaman * 3.0));
@@ -170,11 +190,45 @@ if (vArac > -0.5) {
   return o;
 }
 
+/** çizimin kendi biçiminde yere düşen gölge (three.ts → golgeIz matrisiyle yere yatırılır) */
+const golgeler = new Map<HTMLImageElement, T.Material>();
+export function golgeMal(im: HTMLImageElement) {
+  let m = golgeler.get(im);
+  if (m) return m;
+  const map = (resimMal(im).mal as T.MeshBasicMaterial).map;
+  m = new T.MeshBasicMaterial({
+    map,
+    color: '#1a2036',
+    transparent: true,
+    opacity: 0.3,
+    depthWrite: false,
+    side: T.DoubleSide,
+    toneMapped: false,
+    stencilWrite: true,
+    stencilRef: 0,
+    stencilFunc: T.EqualStencilFunc,
+    stencilZPass: T.IncrementStencilOp,
+  });
+  // çizimin rengi değil yalnız biçimi
+  m.onBeforeCompile = (s) =>
+    (s.fragmentShader = s.fragmentShader.replace(
+      '#include <map_fragment>',
+      'if (texture2D(map, vMapUv).a < 0.4) discard;',
+    ));
+  m.customProgramCacheKey = () => 'yk-golge';
+  golgeler.set(im, m);
+  return m;
+}
+
 export interface Parca {
   geo: T.BufferGeometry;
   mal?: T.Material;
   /** mal’in noktalı saydam karşılığı */
   malSaydam?: T.Material;
+  /** varsa gölgesi kutu değil çizimin biçimi */
+  golge?: T.Material;
+  /** gölgenin seyrek ağı */
+  golgeGeo?: T.BufferGeometry;
 }
 /** bir modelin bütün örnekleri: InstancedMesh (model birkaç parçadan oluşabilir, ör. .glb) */
 export class Kume {

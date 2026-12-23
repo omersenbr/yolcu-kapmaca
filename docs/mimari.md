@@ -82,4 +82,6 @@ Modeller çizimden kurulur (`uc/resim.ts`): `Iz` arsa koordinatını çizim piks
 
 Dokular: `scripts/buyut_hd.py` çizimleri iki kat (eski küçük binaları üç kat) büyütüp `assets/hd/` altına yazar, `scripts/ayir_arsa.py` ardından bahçe, tezgâh ve Harbiye’nin ayakta duran nesnelerini zeminden ayırır (`_nesne`, `_yer`; yerler `data/arsa3d.json`). Maske ve ölçüler hep küçük çizimdedir, yalnız doku büyüktür. Büyüğü inmemiş model küçük çizimle kurulur, inince `buyukleriTak()` değiştirir ve küçük dokuyu ekran kartından bırakır. Kart parçaları kendi kütlesinin ya da nesnenin yerinde kameraya döner (`aMil`).
 
+Hacim (`uc/hacim.ts` → `kabart`): dış hatta uzaklıktan yuvarlak kesit çıkar, kalınlık çizimin bakış doğrultusunda eklenir; bu yüzden varsayılan açıda görüntü değişmez. Ön yüz çizimin kendi saydamlığıyla kesilir, arkası ve kenar boşluğu iç kabukla kapanır. Köşe yönü (`normal`) olan parçalar `resimMal` içinde iki kademeli gölge alır. Gölge `golgeMal` + `golgeIz` ile modelin seyrek ağının yere yatırılmış hâlidir. `dizinle` aynı köşeleri birleştirir. Yolcular `insan.ts` → `insanModel`; karede en çok iki figür kurulur, uzun süre görünmeyen bırakılır.
+
 Çözünürlük: `olcekAyar()` 60 karelik ortanca süreye bakar; 24 ms’yi aşarsa `uc.enAzOlcek`’e kadar iner, inmek işe yaramıyorsa (ekran 30 kare/sn ile sınırlıysa) geri çıkar.

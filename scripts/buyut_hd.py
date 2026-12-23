@@ -5,7 +5,7 @@ Real-ESRGAN "x4plus-anime" (çizgi çizimler için) ile 4 kat büyütür, hedef 
 diye özgün çizimden biraz katar. Saydamlık özgünden gelir. Model: github.com/xinntao/Real-ESRGAN v0.2.5.0 ncnn paketi.
   pip install ncnn opencv-python-headless pillow numpy
   python3 scripts/buyut_hd.py <models klasörü> [ad süzgeci]
-Çıktılar: hd/landmarks_iso/* (2 kat), hd/sprites_iso/<tür>.webp (2 kat, en çok 4096 px) ve eski küçük çizimler için
+Çıktılar: hd/landmarks_iso/* ve hd/passengers/map_* (2 kat), hd/sprites_iso/<tür>.webp (2 kat, en çok 4096 px) ve eski küçük çizimler için
 hd/sprites_iso/<tür>_eski.webp (3 kat; pencere ve sütun sayısı manifest → sprites_iso.<tür>.eski3d).
 """
 import json, os, sys
@@ -101,3 +101,6 @@ for c, q in m['sprites_iso'].items():
             sx, sy = j % q['cols'] * q['cw'] + e['x'], j // q['cols'] * q['ch'] + e['y']
             sh.paste(im.crop((sx, sy, sx + e['w'], sy + e['h'])), (i % e['cols'] * e['w'], i // e['cols'] * e['h']))
         buyut(sh, 3, q['file'].replace('assets/', 'assets/hd/').replace('.webp', '_eski.webp'))
+for f in m['passengers']['map'].values():
+    if SUZ in f:
+        buyut(Image.open(f), 2, f.replace('assets/', 'assets/hd/'))

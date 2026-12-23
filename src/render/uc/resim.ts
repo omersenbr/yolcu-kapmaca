@@ -8,7 +8,8 @@ import * as T from 'three';
 import { assetUrl, img, ready } from '../../core/assets';
 import ARSA from '../../../data/arsa3d.json';
 import { MANIFEST } from '../../sim/content';
-import { type Parca, resimMal } from './malzeme';
+import { type Kabart, dizinle, kabart } from './hacim';
+import { type Parca, golgeMal, resimMal } from './malzeme';
 
 /** kutu: ön alt köşe (u, v), sol ve sağ uçların u’su, ön üst köşenin v’si; çatı isteğe bağlı */
 interface Kutu {
@@ -306,6 +307,8 @@ class Yapici {
   /** kartın kameraya dönerken etrafında döndüğü yer (x, z) */
   mil: number[] = [];
   milde: number[] = [0, 0];
+  /** yalnız kabartılmış parçalarda: yüzey yönü (ışık bandı buna göre) */
+  nor: number[] = [];
   on: V[][] = []; // önden görünen yüzlerin izdüşümü (maske)
   /** aynı yüzlerin köşelerinde kameraya yakınlık (z − x) */
   der: number[][] = [];
@@ -319,6 +322,10 @@ class Yapici {
     private W: number,
     private H: number,
   ) {}
+  /** aynı çizimden boş kurucu */
+  ayni() {
+    return new Yapici(this.iz, this.sx, this.sy, this.W, this.H);
+  }
   kose(q: V, px: V, tip: number) {
     this.p.push(q[0], q[1], q[2]);
     this.uv.push((this.sx + px[0]) / this.W, 1 - (this.sy + px[1]) / this.H);
@@ -359,8 +366,41 @@ class Yapici {
     );
     return d;
   }
+  /** çizimin kutusunu kabartır (hacim.ts); tip: 1 durur, 5 rüzgârda sallanır */
+  kabart(mk: Mk, o: Kabart, zemin: number, tip = 1) {
+    const iz = this.iz,
+      r = Math.SQRT1_2,
+      [x0, z0] = iz.yer((o.kutu[0] + o.kutu[2]) / 2, zemin),
+      dd = z0 - x0,
+      // 2:1 çizim: kamera yerden 30° yukarıda, sol önde (−x, +z)
+      cs = Math.sqrt(3) / 2;
+    while (this.nor.length < this.p.length) this.nor.push(0);
+    kabart(
+      mk.alfa,
+      {
+        yer: (u, v) => {
+          const X = (u - iz.ox - dd * iz.ez[0]) / (iz.ex[0] + iz.ez[0]),
+            Z = X + dd;
+          return [X, 0.016 + (iz.uv(X, 0, Z)[1] - v) / iz.ky, Z];
+        },
+        sag: [r, 0, r],
+        yukari: [0.5 * r, cs, -0.5 * r],
+        bak: [-cs * r, 0.5, cs * r],
+        olcek: (iz.ex[0] + iz.ez[0]) * r,
+      },
+      o,
+      (q, px, n) => {
+        this.kose(q, px, tip);
+        this.nor.push(n[0], n[1], n[2]);
+      },
+    );
+  }
   bitir() {
     const g = new T.BufferGeometry();
+    if (this.nor.length) {
+      while (this.nor.length < this.p.length) this.nor.push(0);
+      g.setAttribute('normal', new T.Float32BufferAttribute(this.nor, 3));
+    }
     g.setAttribute('position', new T.Float32BufferAttribute(this.p, 3));
     g.setAttribute('uv', new T.Float32BufferAttribute(this.uv, 2));
     g.setAttribute('aTip', new T.Float32BufferAttribute(this.tip, 1));
@@ -793,43 +833,16 @@ function aynala(g: T.BufferGeometry) {
   return g;
 }
 
-/** ayakta duran tek nesne (masa, salıncak, heykelcik): dibinden yere basar, kendi yerinde kameraya döner */
-function nesne(y: Yapici, mk: Mk, [a, b, d, e, zemin]: number[], ad: number) {
-  const iz = y.iz,
-    [x0, z0] = iz.yer((a + d) / 2, zemin ?? e),
-    [mx, mz] = zemin ? [x0, z0] : iz.yer((a + d) / 2, e - (d - a) * 0.18),
-    kose = (u: number, v: number): V => {
-      // z − x, tabanın derinliğinde sabit
-      const dd = z0 - x0,
-        X = (u - iz.ox - dd * iz.ez[0]) / (iz.ex[0] + iz.ez[0]),
-        Z = X + dd;
-      return [X, 0.016 + (iz.uv(X, 0, Z)[1] - v) / iz.ky, Z];
-    };
-  y.milde = [mx, mz];
-  for (let u = a; u <= d; u += ad)
-    for (let v = b; v <= e; v += ad) {
-      const u1 = Math.min(d + 1, u + ad),
-        v1 = Math.min(e + 1, v + ad);
-      let var_ = false;
-      for (let i = u; i < u1 && !var_; i += 2) for (let j = v; j < v1; j += 2) if (mk.alfa(i, j) > 40) var_ = true;
-      if (!var_) continue;
-      const px = [
-          [u, v1],
-          [u1, v1],
-          [u1, v],
-          [u, v],
-        ],
-        q = px.map((c) => kose(c[0], c[1]));
-      for (const t of [0, 1, 2, 0, 2, 3]) y.kose(q[t], px[t], 2);
-    }
-  y.milde = [0, 0];
+/** ayakta duran tek nesne (masa, ağaç, satıcı): dibinden yere basar, çizimi kabartılır */
+function nesne(y: Yapici, mk: Mk, [a, b, d, e, zemin]: number[]) {
+  y.kabart(mk, { kutu: [a, b, d, e], ad: 9, kalin: 26, arka: 'ayna' }, zemin ?? e);
 }
 
 /* ---- dokular: 3D’de iki kat büyütülmüş çizim (assets/hd); inene kadar, yoksa hep, küçüğü ---- */
 export type Model = Parca[] & { bekle?: HTMLImageElement[]; kucuk?: HTMLImageElement };
 const hdYol = (yol: string, ek = '') => yol.replace('assets/', 'assets/hd/').replace('.webp', ek + '.webp');
 /** inmişse büyük görsel; iniyorsa sıraya yazılır, yoksa null */
-function hd(yol: string, bekle: HTMLImageElement[]) {
+export function hd(yol: string, bekle: HTMLImageElement[]) {
   if (!assetUrl(yol)) return null;
   const im = img(yol);
   if (!im.complete) bekle.push(im);
@@ -839,6 +852,8 @@ const model = (p: Parca[], bekle: HTMLImageElement[], kucuk: HTMLImageElement): 
   Object.assign(p, bekle.length ? { bekle, kucuk } : {});
 
 /* ---- evler, ağaçlar, bahçeler ---- */
+/** ağaç sayfasının satırlarında yaprak kütlesinin ortası (hücre boyunun payı); servi dik durur */
+const AGAC_ORTA = [0.42, undefined, 0.26, 0.42];
 export const cesit = (cat: string): number =>
   EV[cat] ? EV[cat].length : MANIFEST.sprites_iso[cat] ? MANIFEST.sprites_iso[cat].count : 0;
 const evIz = (cat: string, i: number) => {
@@ -902,7 +917,7 @@ export function evModel(cat: string, i: number): Model | null {
           [],
           nes.naturalWidth / (S.cols * S.cw),
         );
-        for (const q of N) nesne(n, nk, q, 12);
+        for (const q of N) nesne(n, nk, q);
         P.push({ geo: n.bitir(), ...resimMal(nes) });
       }
       return P;
@@ -931,11 +946,22 @@ export function evModel(cat: string, i: number): Model | null {
     K = EV[cat] && EV[cat][i];
   if (K) kutleler(y, K);
   const mk = maskeler(im, sx, sy, S.cw, S.ch, y.on);
-  if (cat === 'agac') kart(y, mk, S.cw, S.ch, 400, true);
-  else {
-    arsa(y, mk, 1, 1, K ? 14 : 6, !!E);
-    if (K) kart(y, mk, S.cw, S.ch, 7);
+  if (cat === 'agac') {
+    const o: Kabart = {
+        kutu: [0, 0, S.cw - 1, S.ch - 1],
+        ad: 9,
+        kalin: 80,
+        arka: 'ayna',
+        tepe: AGAC_ORTA[i >> 2] && S.ch * AGAC_ORTA[i >> 2]!,
+      },
+      g = y.ayni();
+    y.kabart(mk, o, S.ch - 8, 5);
+    g.kabart(mk, { ...o, ad: 18, arka: 'yok' }, S.ch - 8);
+    const im1 = b || im;
+    return model([{ geo: y.bitir(), ...resimMal(im1), golge: golgeMal(im1), golgeGeo: dizinle(g.bitir()) }], bekle, im);
   }
+  arsa(y, mk, 1, 1, K ? 14 : 6, !!E);
+  if (K) kart(y, mk, S.cw, S.ch, 7);
   if (K && S.pencere && S.pencere[i]) camlar(y, S.pencere[i], K[0] as Kutu);
   return model([{ geo: y.bitir(), ...resimMal(b || im) }], bekle, im);
 }
@@ -974,7 +1000,7 @@ export function simgeModel(ad: string, w: number, h: number): Model | null {
     // ağaçları ayrı ayrı duran simge yapı (Harbiye)
     const n = new Yapici(y.iz, 0, 0, q.L.w, q.L.h),
       nk = maskeler(nes, 0, 0, q.L.w, q.L.h, [], nes.naturalWidth / q.L.w);
-    for (const r of (ARSA as any)[tur!].nesne[0]) nesne(n, nk, r, 12);
+    for (const r of (ARSA as any)[tur!].nesne[0]) nesne(n, nk, r);
     arsa(y, mk, q.w, q.h, 26 / Math.max(q.w, q.h), true);
     return [
       [y, yer],

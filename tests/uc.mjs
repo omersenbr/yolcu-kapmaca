@@ -133,7 +133,8 @@ async function surus(ad, x, y) {
 }
 /** çözünürlük ayarı sahte saatle: kare süresi (ms) çözünürlüğün işlevi */
 async function netlik(ad, sure, uygun) {
-  const p = await browser.newPage({ viewport: { width: 240, height: 420 }, deviceScaleFactor: 3 });
+  // karar pencere boyuna bağlı değil: küçük pencere yazılımla çizimde testi hızlandırır
+  const p = await browser.newPage({ viewport: { width: 120, height: 210 }, deviceScaleFactor: 3 });
   p.on('pageerror', (e) => errors.push(`${ad}: ${e.message}`));
   await p.addInitScript((sure) => {
     for (const [k, v] of Object.entries({ 'yk-name': 'R', 'yk-geri-sayim': '0', 'yk-ogretici': '0', 'yk-hepsi-acik': '1', 'yk-gorunum': '3d' })) localStorage.setItem(k, v);
