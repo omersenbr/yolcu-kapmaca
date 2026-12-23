@@ -10,6 +10,7 @@ import { bus } from './bus';
 import { cinematic, fx, nitro, toggleDrive } from './game';
 import { setWant } from './movement';
 import type { Ent, Pax } from './types';
+import { kasa } from './fis';
 // </auto-imports>
 /* ================= ODA: çok oyunculu altyapı (sunucusuz, botlarla) =================
    Bir oda 30 koltuktur; her koltuğun rolü (taksici, Tag’ci, polis), aracı, kasası ve durumu vardır.
@@ -451,7 +452,7 @@ export function roomOut(why: 'hapis' | 'baglandi' | 'ruhsat') {
     P = G.player;
   const ceza = why === 'hapis' ? ODA().hapisCeza : bagliCeza(G.money),
     sn = why === 'hapis' ? ODA().hapisSn : ODA().bagliSn;
-  G.money -= ceza;
+  kasa('ceza', -ceza);
   s.yakalandi++;
   // seni kovalayan polis koltukları ödülü alır
   for (const x of r.seats)
@@ -613,7 +614,7 @@ export function roomTick(w: number) {
         s.para -= PP.radarCeza;
         if (G.role === 'police' && !G.out && dist(e, P) < PP.radarMenzil) {
           const pay = Math.round(PP.radarCeza * PP.radarPay);
-          G.money += pay;
+          kasa('bahsis', pay);
           fx(P.x, P.y, '+₺' + pay, '#2f9e44');
           bus.toast(T(DLG.oda.polis.radarPay, { ad: s.ad, pay }));
           bus.hud();
@@ -640,7 +641,7 @@ export function roomTick(w: number) {
       const odul = ODA().polis.baglaOdul;
       c.sahip.yakalama++;
       if (c.sahip.ctrl === 'human') {
-        G.money += odul;
+        kasa('bahsis', odul);
         fx(P.x, P.y, '+₺' + odul, '#2f9e44');
         bus.toast(T(DLG.oda.polis.cevirmeYakaladi, { odul }));
         bus.juice('teslim');

@@ -18,6 +18,7 @@ import type { Vars } from '../sim/types';
 import { rideDone } from '../sim/ridelife';
 import { juice } from '../ui/juice';
 import { seatBeaten } from '../sim/room';
+import { kasa, ozet } from '../sim/fis';
 // </auto-imports>
 /* ================= TAKSİCİ SAHNELERİ ================= */
 /* ---- Taksici: turist ---- */
@@ -89,7 +90,8 @@ export async function touristDialog(p) {
   if (Math.random() < (L.vlog ? 0.6 : 0.25)) {
     await say(L.name, L.vlog ? S.complainVlog : S.complainNormal);
     const fine = tutar('turistSikayeti');
-    G.money -= fine;
+    kasa('ceza', -fine);
+    ozet('sikayet');
     ui.cast.innerHTML = `<div class="stamp">${esc(T(ST().damga, { ceza: fine }))}</div>`;
     await sayL(S.police, v);
     closePanel();
@@ -222,6 +224,7 @@ export async function refuse(p, chance, line) {
   p.claim = null;
   p.cool = G.clock + 5;
   p.refused = (p.refused || 0) + 1;
+  if (p.short) ozet('kisaRed');
   // eski araçta yolcular homurdanır: şikayet ihtimali artar (kariyer)
   if (Math.random() < Math.min(0.95, chance * mods().complaintMul)) {
     setCast([
@@ -231,7 +234,8 @@ export async function refuse(p, chance, line) {
     await say(L.name, (line ? line + ' ' : '') + rnd(S.complaint));
     const fine = tutar('reddetme');
     if (G.career) G.combo = 0; // şikayet komboyu bozar
-    G.money -= fine;
+    kasa('ceza', -fine);
+    ozet('sikayet');
     ui.cast.innerHTML = `<div class="stamp">${esc(T(ST().damga, { ceza: fine }))}</div>`;
     await sayL(S.zabita, {});
     closePanel();
@@ -343,7 +347,7 @@ export async function turfDialog(z) {
     await sayL(O.haydar, fv);
   }
   drop();
-  G.money -= tutar('durakDayagi');
+  kasa('ceza', -tutar('durakDayagi'));
   fv.ceza = tutar('durakDayagi');
   setCast([{ svg: face(LOOK.taxi1, 'hurt'), name: DLG.sahne.ad.sen }]);
   await sayL(O.loseSummary, fv);
@@ -360,10 +364,11 @@ export async function routeDialog(p, meter, normal) {
     { svg: face(LOOK.taxi1, 'nervous'), name: DLG.sahne.ad.sen },
     { svg: face(L, 'angry'), name: L.name },
   ]);
+  ozet('yolUzat');
   const start = clamp((p.driven / Math.max(1, p.m) - 1) * 0.5, 0.2, 0.7) + (L.rec ? 0.1 : 0);
   const res = await interrogate({ speaker: '{yolcu}', react: S.react, start, nodes: S.nodes, v, ctx: {} });
   if (res === 'discount') {
-    G.money += normal;
+    kasa('yolculuk', normal);
     rideDone(p, normal, false);
     setCast([
       { svg: face(LOOK.taxi1, 'neutral'), name: DLG.sahne.ad.sen },
@@ -376,7 +381,7 @@ export async function routeDialog(p, meter, normal) {
   }
   if (res === 'pass') {
     juice('sisti');
-    G.money += meter;
+    kasa('yolculuk', meter);
     rideDone(p, meter, false);
     setCast([
       { svg: face(LOOK.taxi1, 'smile'), name: DLG.sahne.ad.sen },
@@ -388,7 +393,8 @@ export async function routeDialog(p, meter, normal) {
     return;
   }
   const fine = tutar('yolUzatma');
-  G.money += normal - fine;
+  kasa('yolculuk', normal);
+  kasa('ceza', -fine);
   rideDone(p, normal - fine, true);
   setCast([
     { svg: face(LOOK.taxi1, 'nervous'), name: DLG.sahne.ad.sen },
@@ -535,14 +541,15 @@ export async function taxiCatchTag(t) {
     await sayL(S.innocentHit, { ...v, kurban: p ? p.look.name : DLG.sahne.ad.supheli });
     for (const c of G.ents.filter((e) => e.kind === 'police' && dist(e, P) <= 12)) startChase(c, P);
     const fine = tutar('yanlisDarp');
-    G.money -= fine;
+    kasa('ceza', -fine);
     G.invuln = 1.2;
     closePanel();
     toast(T(ST().yanlisAdam, { ceza: fine }), true);
     return;
   }
   const bonus = tutar(H ? 'yakalamaYardimli' : 'yakalama');
-  G.money += bonus;
+  kasa('bahsis', bonus);
+  ozet('tagYakala');
   fx(P.x, P.y, '+₺' + bonus, '#2f9e44');
   if (p) {
     if (!P.carry) {
@@ -581,6 +588,7 @@ export async function taxiVsPolice(sivil) {
   const res = await interrogate({ speaker: '{polis}', react: S.react, start: S.start, nodes: S.nodes, v, ctx: {} });
   if (res === 'pass') {
     juice('siyrildin');
+    ozet('polisAtlat');
     setCast(castBase('smile'));
     await sayL(O.pass, v);
     clearChases();

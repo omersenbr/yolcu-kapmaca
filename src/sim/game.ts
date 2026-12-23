@@ -16,6 +16,7 @@ import { maybeRush, rushDeliver } from './rush';
 import type { SceneName } from './bus';
 import { buildRoom, radarShare, seatDeliver } from './room';
 import type { RoomOpts } from './room';
+import { kasa, ozet, yeniFis, yeniOzet } from './fis';
 // </auto-imports>
 /* ================= OYUN: yeni gün, yolcu alma/indirme, ücretler, kontrol noktaları ================= */
 /** yeni gün: dünyayı kurar. Ekran tarafı (kamera, katmanlar, açılış bildirimleri) ui/menu.ts’de. */
@@ -66,6 +67,8 @@ export function newGame(role, shift?: ShiftOpts, room?: RoomOpts) {
     role,
     time: DAY,
     money: 0,
+    fis: yeniFis(),
+    ozet: yeniOzet(),
     nitro: 0,
     nitroCD: 0,
     /** DUR/SÜR: thr 0 (durdu) – 1 (tam hız); brake true iken thr azalır */
@@ -166,7 +169,9 @@ export function arrive(e) {
   if (e.isPlayer) {
     const onB = isBog(cx) && isBridge(cx, cy);
     if (onB && !e.onBridge) {
-      G.money -= 15;
+      kasa('gecis', -15);
+      ozet('kopru');
+      bus.juice('gise');
       fx(e.x, e.y, 'Köprü −₺15', '#868e96');
       bus.hud();
     }
@@ -174,7 +179,9 @@ export function arrive(e) {
     {
       const inT = isTunnel(cx, cy);
       if (inT && !e.inTunnel) {
-        G.money -= 25;
+        kasa('gecis', -25);
+        ozet('kopru');
+        bus.juice('gise');
         fx(e.x, e.y, 'Avrasya −₺25', '#d6402b');
         bus.toast('Avrasya Tüneli geçiş ücreti −₺25');
         bus.hud();
@@ -186,7 +193,8 @@ export function arrive(e) {
       if (rd) {
         G.radarCD[rd[2]] = G.clock + 6;
         const fine = 300;
-        G.money -= fine;
+        kasa('ceza', -fine);
+        ozet('radarCeza');
         radarShare(fine);
         fx(e.x, e.y, 'Radar −₺' + fine, '#d6402b');
         bus.toast(`Radar! Nitroyla hız sınırını aştın. Hız cezası −₺${fine}`, true);
@@ -275,13 +283,13 @@ export function deliver(e) {
   if (G.role === 'tag') {
     const L = TL(),
       f = Math.round(p.fare * L.fare);
-    G.money += f;
+    kasa('yolculuk', f);
     fx(e.x, e.y, '+₺' + f, '#2f9e44');
     G.lastAct = 'indirdin';
     rideDone(p, f, !!p.complained);
     if (!p.complained && Math.random() < L.tip) {
       const tp = 20 + Math.floor(Math.random() * 4) * 10;
-      G.money += tp;
+      kasa('bahsis', tp);
       setTimeout(
         () => bus.toast(T(DLG.tagLevels.tip, { yolcu: p.look.name, soz: rnd(DLG.tagLevels.happy), bahsis: tp })),
         1300,
@@ -316,14 +324,15 @@ export function deliver(e) {
         G.usd = (G.usd || 0) + usd;
         fx(e.x, e.y, '+$' + usd, '#2f9e44');
       } else {
-        G.money += p.fare;
+        kasa('yolculuk', p.fare);
         fx(e.x, e.y, '+₺' + p.fare, '#2f9e44');
       }
+      ozet('turistKazik');
       const otelSikayet = Math.random() < 0.2;
       rideDone(p, usd ? 0 : p.fare, otelSikayet);
       bus.juice(otelSikayet ? 'sikayet' : 'kazik');
       if (otelSikayet) {
-        G.money -= 1500;
+        kasa('ceza', -1500);
         bus.toast(`Turist otelden şikayet etti! Taksimetresiz fahiş ücret cezası −₺1500`, true);
       } else
         bus.toast(
@@ -332,12 +341,12 @@ export function deliver(e) {
             : `${p.dest} teslim. Turistten ₺${p.fare} kazıkladın...`,
         );
     } else if (p.fixed) {
-      G.money += p.fare;
+      kasa('yolculuk', p.fare);
       fx(e.x, e.y, '+₺' + p.fare, '#2f9e44');
       rideDone(p, p.fare, !!p.lateComplain);
       bus.juice(p.lateComplain ? 'sikayet' : 'teslim');
       if (p.lateComplain) {
-        G.money -= 400;
+        kasa('ceza', -400);
         bus.toast(`${p.look.name}: “${DLG.pickup.lateComplain}” −₺400`, true);
       } else bus.toast(`${p.dest} teslim. Pazarlıklı ₺${p.fare}`);
     } else {
@@ -358,10 +367,11 @@ export function deliver(e) {
       }
       if (p.honest) {
         const tip = 20 + Math.floor(Math.random() * 5) * 10;
-        G.money += tip;
+        kasa('bahsis', tip);
         bus.toast(`Turist bahşiş bıraktı: “Teşekkür, çok iyi!” +₺${tip}`);
       }
-      G.money += meter;
+      kasa('yolculuk', meter);
+      if (meter > normal + 20) ozet('yolUzat');
       rideDone(p, meter, false);
       fx(e.x, e.y, '+₺' + meter, '#2f9e44');
       bus.juice(meter > normal + 20 ? 'sisti' : 'teslim');
@@ -374,7 +384,7 @@ export function deliver(e) {
       const g = G.money - before;
       if (g > 0) {
         const cut = Math.round(g / 2);
-        G.money -= cut;
+        kasa('pay', -cut);
         G.debt--;
         setTimeout(() => bus.toast(`${G.debtName} payını aldı: −₺${cut}`, true), 1200);
       }
@@ -398,7 +408,7 @@ export function checkpoint(ck) {
     return true;
   }
   if (P.carry && P.carry.fixed) {
-    G.money -= 500;
+    kasa('ceza', -500);
     bus.toast('Sivil çevirme: taksimetre kapalı! −₺500', true);
     bus.juice('ceza');
     bus.hud();

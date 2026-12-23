@@ -57,7 +57,7 @@ check(frames > 0 && frames < 11000, `vardiya ~4 dakikada (son yolcu ve sahnelerl
 await page.evaluate(() => window.__fake.step(40, 1000 / 30)); // sayfa çevirme animasyonu bitsin
 await page.screenshot({ path: `${out}/02-vardiya-sonu.png` });
 const endTxt = await page.$eval('#end .card', (e) => e.innerText.replace(/\s+/g, ' '));
-check(/Vardiya bitti/.test(endTxt) && /Vardiya ücreti \/ kira: −₺1\.500/.test(endTxt), 'gün sonu dökümünde çırak vardiya ücreti ₺1.500');
+check(/Vardiya bitti/.test(endTxt) && /Vardiya ücreti \/ kira ?−₺1\.500/.test(endTxt) && /NET (KÂR|ZARAR)/.test(endTxt), 'gün sonu dökümünde çırak vardiya ücreti ₺1.500');
 console.log('   ' + endTxt.slice(0, 200));
 
 // kariyere dön, kasaya para koyup araç al, kaydın kalıcılığını dene
@@ -100,9 +100,8 @@ const tagEnd = await page.$eval('#end .card', (e) => e.innerText.replace(/\s+/g,
 console.log('   ' + tagEnd.slice(0, 220));
 {
   // pay ve komisyon pozitif kazançtan alınır; kazanç yoksa (zarar ya da bağlanma) satır çıkmaz
-  const brutTxt = (tagEnd.match(/Vardiya kazancı: (−?)₺([\d.]+)/) || []).slice(1);
-  const brut = brutTxt.length ? (brutTxt[0] ? -1 : 1) * +brutTxt[1].replace(/\./g, '') : 0;
-  const ok = brut > 0 ? /Arkadaş payı/.test(tagEnd) && /Tag komisyonu/.test(tagEnd) : !/Arkadaş payı/.test(tagEnd) && (!/bağlandı/.test(tagEnd) || /Ceza: −₺90\.000/.test(tagEnd));
+  const brut = /bağlandı/.test(tagEnd) ? 0 : await page.evaluate(() => window.__yk.G.money);
+  const ok = brut > 0 ? /Arkadaş payı/.test(tagEnd) && /Tag komisyonu/.test(tagEnd) : !/Arkadaş payı/.test(tagEnd) && (!/bağlandı/.test(tagEnd) || /Otopark ve ceza ?−₺90\.000/.test(tagEnd));
   check(ok, `Tag dökümü: kazanç ₺${brut} → ${brut > 0 ? 'arkadaş payı + Tag komisyonu' : 'pay yok'}${/bağlandı/.test(tagEnd) ? ', araç bağlandı (₺90 bin ceza)' : ''}`);
 }
 await page.screenshot({ path: `${out}/04-tag-sonu.png` });

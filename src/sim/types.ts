@@ -1,3 +1,4 @@
+import type { Fis, Ozet } from './fis';
 /* Oyunun ana veri tipleri. Prototipten taşınan esnek nesneler oldukları için
    bilinen alanlar yazılı, geri kalanı için indeks imzası açık bırakıldı. */
 
@@ -82,6 +83,9 @@ export interface Ent {
 }
 
 export interface Game {
+  /** gün sonu fişi ve özet sayaçları (sim/fis.ts) */
+  fis: Fis;
+  ozet: Ozet;
   /** odada polis de oynanır (sim/room.ts) */
   role: Role | 'police';
   /** her yeni oyunda artar (state.ts → setG); bekleyen kod oyunun değiştiğini bundan anlar */

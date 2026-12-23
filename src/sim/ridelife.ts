@@ -7,6 +7,7 @@ import { DAY, DF, G, TL } from './state';
 import { T, rnd } from './util';
 import { STREETS, district, zoneAt } from './grid';
 import type { Pax } from './types';
+import { kasa, ozet } from './fis';
 
 /** vardiya boyunca toplanan sayaçlar (günlük görevler ve gün sonu dökümü için) */
 export interface ShiftStats {
@@ -61,6 +62,7 @@ export function rideStart(p: Pax) {
 /** teslim (kariyer): sayaç, yıldız, kombo, müdavim bahşişi. earned: bu yolculuktan kasaya giren TL */
 export function rideDone(p: Pax, earned: number, sikayet: boolean) {
   bus.stat('teslim');
+  if (sikayet) ozet('sikayet');
   if (!G.career || !G.stats) return;
   const S = G.stats as ShiftStats,
     D = DLG.kariyer;
@@ -91,7 +93,7 @@ export function rideDone(p: Pax, earned: number, sikayet: boolean) {
     if (G.combo >= 2 && earned > 0) {
       const kat = Math.min(K.azami, K.adim * (G.combo - 1)),
         ek = Math.round(earned * kat);
-      G.money += ek;
+      kasa('bahsis', ek);
       setTimeout(() => bus.toast(T(D.komboToast, { kat: (1 + kat).toFixed(1).replace('.', ','), ek })), 900);
     }
   }
@@ -104,7 +106,7 @@ export function rideDone(p: Pax, earned: number, sikayet: boolean) {
     const rel = relation(p.mudavim);
     if (!sikayet && rel > 0) {
       const bahsis = rel * M.bahsisBasina;
-      G.money += bahsis;
+      kasa('bahsis', bahsis);
       setTimeout(() => bus.toast(T(D.mudavimBahsis, { ad: m.ad, bahsis })), 2000);
     }
   }

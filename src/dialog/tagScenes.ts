@@ -16,6 +16,7 @@ import { LOOK } from '../sim/passengers';
 import type { Vars } from '../sim/types';
 import { juice } from '../ui/juice';
 import { creditChasers } from '../sim/room';
+import { kasa, ozet } from '../sim/fis';
 // </auto-imports>
 /* ================= TAG’Cİ SAHNELERİ ================= */
 /* ---- Tag sürücüsü taksicilere yakalandı ---- */
@@ -55,6 +56,7 @@ export async function tagVsTaxi(n) {
   }
   if (res === 'pass') {
     juice('yuttular');
+    ozet('polisAtlat');
     ui.panel.className = 'panel taxi';
     setCast([
       { svg: face(LOOK.taxi1, 'smile'), name: DLG.sahne.ad.taksici },
@@ -107,7 +109,7 @@ export async function tagVsTaxi(n) {
     G.pax = G.pax.filter((q) => q !== p);
     P.carry = null;
   }
-  G.money -= loss;
+  kasa('ceza', -loss);
   creditChasers(chasers);
   await sayL(p ? O.summaryWithPax : O.summaryNoPax, fv);
   clearChases();
@@ -162,7 +164,7 @@ export async function tagVsPolice(sivil) {
   }
   const L = S.lawyer;
   if (await rescue('lawyer', L, v, () => castBase('nervous'))) {
-    G.money -= L.fee;
+    kasa('masraf', -L.fee);
     clearChases();
     G.invuln = 3;
     closePanel();

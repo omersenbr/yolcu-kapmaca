@@ -15,6 +15,7 @@ import { freeformOn } from '../dialog/voice';
 import { cinematic } from '../sim/game';
 import { radio, toast, updHud } from './hud';
 import { paintRoom } from './room';
+import { telsiz } from './telsiz';
 
 const SCENES = {
   pickupDialog: taxiScenes.pickupDialog,
@@ -44,6 +45,7 @@ export function initBindings() {
     end: endGame,
     juice,
     stat: track,
+    telsiz,
     flash() {
       const fl = $('flash');
       fl.classList.add('on');

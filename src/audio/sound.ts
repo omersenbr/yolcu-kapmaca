@@ -70,6 +70,32 @@ function thud(vol: number, at = 0) {
   src.connect(f).connect(g).connect(a.destination);
   src.start(a.currentTime + at);
 }
+/** süzülmüş gürültü: lastik, egzoz, telsiz paraziti (sabit tohum, oyunun üreteci değil) */
+function hiss(dur: number, vol: number, f0: number, f1: number, q: number, at = 0) {
+  const a = audio();
+  if (!a) return;
+  const n = Math.floor(a.sampleRate * dur),
+    b = a.createBuffer(1, n, a.sampleRate),
+    d = b.getChannelData(0),
+    t = a.currentTime + at;
+  let s = 54321;
+  for (let i = 0; i < n; i++) {
+    s = (s * 1103515245 + 12345) & 0x7fffffff;
+    const k = i / n;
+    d[i] = ((s / 0x7fffffff) * 2 - 1) * Math.min(1, k * 12) * (1 - k);
+  }
+  const src = a.createBufferSource(),
+    g = a.createGain(),
+    f = a.createBiquadFilter();
+  f.type = 'bandpass';
+  f.Q.value = q;
+  f.frequency.setValueAtTime(f0, t);
+  f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  g.gain.value = vol;
+  src.buffer = b;
+  src.connect(f).connect(g).connect(a.destination);
+  src.start(t);
+}
 export function sfx(name: string) {
   if (muted) return;
   switch (name) {
@@ -105,6 +131,23 @@ export function sfx(name: string) {
     case 'blok':
       thud(0.25);
       tone('triangle', 520, 420, 0.06, 0.05);
+      break;
+    case 'fren': // kısa lastik cıyaklaması
+      hiss(0.32, 0.22, 2100, 1300, 6);
+      tone('triangle', 980, 720, 0.24, 0.025);
+      break;
+    case 'nitro': // patlama + yükselen motor
+      thud(0.45);
+      hiss(0.5, 0.2, 500, 2400, 1.2);
+      tone('sawtooth', 80, 260, 0.45, 0.06, 0.03);
+      break;
+    case 'gise': // gişe: bip bip
+      tone('square', 1760, 1760, 0.07, 0.04);
+      tone('square', 1760, 1760, 0.09, 0.04, 0.12);
+      break;
+    case 'telsiz': // “kşşşt”
+      hiss(0.2, 0.12, 2600, 1900, 1.4);
+      tone('square', 1250, 1250, 0.03, 0.015, 0.18);
       break;
     case 'geri': // geri sayım tık
       tone('square', 660, 660, 0.08, 0.06);

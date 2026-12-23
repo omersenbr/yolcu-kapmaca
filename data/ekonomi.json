@@ -592,5 +592,22 @@
     "yakalama": 50,
     "yakalamaYardimli": 80,
     "bosDayak": 100
+  },
+  "surusHissi": {
+    "_not": "Sürüş hissi (yalnız görünüm ve ses; src/render/surusfx.ts, src/ui/juice.ts). okKare: dönüş oku en çok kaç kare ilerideki kavşağa konur; frenEsik: fren sesi için en az hız oranı.",
+    "okKare": 5,
+    "frenEsik": 0.3,
+    "lastikIziSn": 0.6,
+    "nitroUzaklasma": 0.07,
+    "nitroTitresimMs": 20
+  },
+  "telsiz": {
+    "_not": "Telsiz bandı (src/ui/telsiz.ts), saniye. ilkSn: gün başında ilk muhabbete kadar; araMin–araMax: muhabbetler arası; bekleSn: sahne açıkken gelen anons en çok bu kadar bekler; anonsSonrasiSn: anonstan sonra muhabbete en az ara.",
+    "gosterSn": 3.5,
+    "ilkSn": 20,
+    "araMin": 45,
+    "araMax": 60,
+    "bekleSn": 8,
+    "anonsSonrasiSn": 15
   }
 }

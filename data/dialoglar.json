@@ -2867,10 +2867,6 @@
   "yetersiz": "Kasada yeterli para yok.",
   "girisOdul": "Günlük giriş ödülü: {seri}. gün serisi, +₺{odul}",
   "vardiyaBitti": "Vardiya bitti",
-  "sonucBrut": "Vardiya kazancı: {brut}",
-  "sonucUcret": "Vardiya ücreti / kira: −₺{ucret}",
-  "sonucCeza": "Ceza: −₺{ceza}",
-  "sonucNet": "Net",
   "sonucKasa": "Kasan: ₺{kasa}",
   "sonrakiVardiya": "Sonraki vardiya",
   "kariyereDon": "Kariyere dön",
@@ -2890,8 +2886,6 @@
   "sat": "Sat ({arac}, ₺{fiyat})",
   "satildi": "Araç satıldı: +₺{fiyat}",
   "baglananToast": "{n} aracın arkadaşın sürerken bağlandı! Ceza −₺{ceza}, araç 24 saat otoparkta.",
-  "sonucArkadas": "Arkadaş payı: −₺{tutar}",
-  "sonucKomisyon": "Tag komisyonu: −₺{tutar}",
   "baglandi": "Araç bağlandı: kazanç gitti, ceza kasadan; kendi aracınsa 24 saat otoparkta.",
   "sonYolcu": "Vardiya süresi doldu. Son yolcunu bırak, vardiya biter; yeni yolcu alma.",
   "sonYolcuEtiket": "Son yolcu",
@@ -4564,6 +4558,133 @@
    "hapis": "NEZARET!",
    "ruhsat": "İPTAL!",
    "iyi": "HAYIRLI OLSUN!"
+  },
+  "ozelMansetler": {
+   "_not": "Kişiye özel gün sonu manşeti (src/ui/ceremony.ts → ozelManset). Sıra önceliktir: koşulu tutan ilk satır basılır. sayac: sim/fis.ts → yeniOzet, en: en az kaç kez, rol: yalnız o rolde, neden: hangi sonda (yoksa yalnız gün tamamlanınca). {ad}: oyuncu (büyük harf), {n}: sayı.",
+   "liste": [
+    {
+     "sayac": "kavgaKazan",
+     "en": 3,
+     "neden": [
+      "hapis"
+     ],
+     "metin": [
+      "{n} KAVGA KAZANDI, SON RAUNDU POLİS ALDI: {ad} İÇERİDE!"
+     ]
+    },
+    {
+     "sayac": "turistKazik",
+     "en": 3,
+     "neden": [
+      "ruhsat"
+     ],
+     "metin": [
+      "{n} TURİST YETMEDİ, {ad} CANLI YAYINA YAKALANDI!"
+     ]
+    },
+    {
+     "sayac": "polisAtlat",
+     "en": 2,
+     "neden": [
+      "baglandi"
+     ],
+     "metin": [
+      "{n} ÇEVİRMEDEN YIRTTI, SONUNCUSU YUTMADI: {ad} YAYA KALDI!"
+     ]
+    },
+    {
+     "sayac": "turistKazik",
+     "en": 2,
+     "metin": [
+      "{ad} {n} TURİSTİ AYNI GÜNDE KÖPRÜDEN DOLAŞTIRDI!",
+      "{n} TURİST AYNI TAKSİDE KAYBOLDU: {ad} “KESTİRME” DEMİŞ!"
+     ]
+    },
+    {
+     "sayac": "kavgaKazan",
+     "en": 2,
+     "metin": [
+      "İSTANBUL SOKAKLARINDA {ad} FIRTINASI: {n} KAVGADAN SAĞ ÇIKTI!",
+      "{ad} {n} RAKİBİ ASFALTA SERDİ, TESPİH KOPMADI!"
+     ]
+    },
+    {
+     "sayac": "radarCeza",
+     "en": 2,
+     "metin": [
+      "{ad} RADARLARI PATLATTI: {n} CEZA!",
+      "RADAR ALBÜMÜNDE {n} POZ: {ad} HEP AYNI GÜLÜŞ!"
+     ]
+    },
+    {
+     "sayac": "tagYakala",
+     "en": 2,
+     "rol": "taxi",
+     "metin": [
+      "{ad} TAG AVINDA: BİR GÜNDE {n} ARAÇ!",
+      "DURAĞIN DEDEKTİFİ {ad}: {n} TAG’Cİ AĞA DÜŞTÜ!"
+     ]
+    },
+    {
+     "sayac": "polisAtlat",
+     "en": 2,
+     "rol": "tag",
+     "metin": [
+      "“KUZENİM O BENİM”: {ad} {n} SORGUDAN SIYRILDI!",
+      "POLİS {n} KEZ SORDU, {ad} {n} KEZ KUZENİNİ TAŞIDI!"
+     ]
+    },
+    {
+     "sayac": "kisaRed",
+     "en": 4,
+     "rol": "taxi",
+     "metin": [
+      "{ad} “O TARAFA GİTMİYORUM” REKORU KIRDI!",
+      "{n} YOLCU KALDIRIMDA KALDI, {ad} HÂLÂ YEMEKTE!"
+     ]
+    },
+    {
+     "sayac": "kavgaKaybet",
+     "en": 2,
+     "metin": [
+      "{ad} {n} KAVGADA DA YERİ TERCİH ETTİ!",
+      "MAHALLE HEYECANLI: {ad} YİNE DAYAK YEDİ!"
+     ]
+    },
+    {
+     "sayac": "sikayet",
+     "en": 3,
+     "metin": [
+      "ŞİKAYET HATTI KİLİTLENDİ: HEPSİ {ad} İÇİN ARADI!",
+      "{n} ŞİKAYET, TEK İSİM: {ad}!"
+     ]
+    },
+    {
+     "sayac": "yolUzat",
+     "en": 3,
+     "rol": "taxi",
+     "metin": [
+      "{ad} KARŞIYA GEÇMEK İÇİN {n} KEZ TUR ATTI!",
+      "HARİTA YANILDI, {ad} YANILMADI: {n} UZUN YOL!"
+     ]
+    },
+    {
+     "sayac": "acilTeslim",
+     "en": 3,
+     "metin": [
+      "{ad} YETİŞTİRDİ: {n} YOLCU RANDEVUSUNA VARDI!",
+      "AMBULANS DEĞİL, {ad}: {n} ACİL TESLİMAT!"
+     ]
+    },
+    {
+     "sayac": "kopru",
+     "en": 6,
+     "metin": [
+      "{ad} BOĞAZ’I {n} KEZ GEÇTİ, MARTILAR SELAM DURDU!",
+      "GİŞENİN EN SEVDİĞİ SÜRÜCÜ: {ad}, {n} GEÇİŞ!"
+     ]
+    }
+   ]
   },
   "seviyeBaslik": "YENİ ARABA!",
   "seviyeAlt": "Artık {arac} sürüyorsun. Yolcular daha sabırlı, bahşiş daha bol."
@@ -6317,5 +6438,132 @@
    "gizliCagirdi": "Gizli taksici arkadaşlarını çağırdı! Kaç!",
    "onunuKestiler": "{n} taksi önünü kesti."
   }
+ },
+ "fis": {
+  "_not": "Gün sonu fişi (src/ui/fis.ts). Kalemler sim/fis.ts’ten; yalnız sıfırdan farklı satırlar yazılır.",
+  "baslik": {
+   "taxi": "TAKSİ FİŞİ",
+   "tag": "UYGULAMA FİŞİ",
+   "police": "DEVRİYE FİŞİ"
+  },
+  "alt": "Sürücü: {ad} · {gun}",
+  "adsiz": {
+   "taxi": "Taksici",
+   "tag": "Tag’ci",
+   "police": "Memur bey"
+  },
+  "kalem": {
+   "yolculuk": {
+    "taxi": "Taksimetre",
+    "tag": "Yolculuklar",
+    "police": "Yolculuklar"
+   },
+   "bahsis": {
+    "taxi": "Bahşiş ve ikramiye",
+    "tag": "Bahşiş ve ikramiye",
+    "police": "Görev primleri"
+   },
+   "gecis": "Köprü ve tünel",
+   "benzin": "Benzin",
+   "masraf": "Yol masrafı",
+   "ceza": "Ceza ve şikayet",
+   "pay": "Torpilin payı"
+  },
+  "vardiya": "Vardiya ücreti / kira",
+  "arkadas": "Arkadaş payı",
+  "komisyon": "Tag komisyonu",
+  "kefalet": {
+   "hapis": "Kefalet",
+   "ruhsat": "Ruhsat cezası",
+   "baglandi": "Otopark ve ceza"
+  },
+  "elKonan": "El konulan kazanç",
+  "silinen": "Silinen zarar",
+  "bos": "Bugün kasaya giren çıkan yok.",
+  "net": "NET KÂR",
+  "netZarar": "NET ZARAR",
+  "dipnot": {
+   "taxi": "Bozuk para üstü verilmez. Hayırlı yolculuklar.",
+   "tag": "Soran olursa kuzeninizdi. Beş yıldızı unutmayın.",
+   "police": "Nüshası ekip otosundadır. Kemerinizi takın."
+  }
+ },
+ "telsizMuhabbet": {
+  "_not": "Oyunu durdurmayan telsiz bandı (src/ui/telsiz.ts): tek satır, en çok ~50 harf. taktik: simülasyonun anonsları; taxi/tag/police: role göre muhabbet. Karşı rolün ağzından söz yazılmaz.",
+  "taktik": {
+   "dalga": [
+    "{etkinlik}: {semt}. Kaldırım yolcu dolu!",
+    "{semt} hareketlendi, sebep: {etkinlik}."
+   ],
+   "sabah": [
+    "Sabah trafiği başladı, herkes işe geç kaldı.",
+    "Köprü yolu kilit, kornalar akort ediliyor."
+   ],
+   "aksam": [
+    "Akşam trafiği! Herkes aynı anda eve dönüyor.",
+    "Mesai bitti, şehir bir şeritte buluştu."
+   ],
+   "gece": [
+    "Gece oldu, yolcu azaldı, muhabbet koyulaştı.",
+    "Sokaklar boşaldı, kediler nöbeti devraldı."
+   ],
+   "yagmur": [
+    "Yağmur bastırdı: şemsiyesi olmayan el kaldırıyor.",
+    "Yollar kaygan, yolcu bol. Frene nazik davran."
+   ],
+   "kar": [
+    "Kar yağıyor: yolcu çok, yol yok. Yavaş git.",
+    "İstanbul’a üç tane düştü, trafik iptal."
+   ],
+   "sis": [
+    "Boğaz’da sis var, vapur bekliyor, yolcu sana kaldı."
+   ]
+  },
+  "taxi": [
+   "Merkez, çay bitti. Tekrar ediyorum: çay bitti.",
+   "Karşıya geçen var mı? Yok mu? Peki.",
+   "Duraktaki tavla pullarını kim aldı, getirsin.",
+   "Bozuk yüz lirası olan var mı? Olmaz tabii.",
+   "Yolcu ‘kestirme biliyorum’ dedi, hâlâ yoldayız.",
+   "Kedi yine benim kaputta. Bugün izinliyim.",
+   "Arka koltukta şemsiye kaldı. Bu dokuzuncu.",
+   "Simitçi geldi, telsiz sessizliği rica ediyorum.",
+   "Klima sorana cam açılır, kural budur.",
+   "Yan koltuktaki tespih kimin? Kırk saat sayarım.",
+   "Takside maç yorumu ücretsiz, susmak ek ücretli.",
+   "Yolcu emlak sordu, ev fiyatından yolu şaşırdım.",
+   "Beş dakikalık yol dedim, güldü. Ben de güldüm.",
+   "Durağın çiçeğini sulayan oldu mu? Plastikmiş."
+  ],
+  "tag": [
+   "Yolcu konum attı, denizin ortasını gösteriyor.",
+   "Uygulama ‘iki dakika’ diyor. Hangi şehirde?",
+   "Kuzen kontenjanım doldu, bugün enişteyim.",
+   "Navigasyon ‘U dönüşü yap’ dedi, köprüdeyim.",
+   "Yolcu arkaya oturdu. Olmadı, biz akrabayız.",
+   "Beş yıldız verene su, dört yıldıza selam.",
+   "Araba kokusu lavanta, gerginlik doğal.",
+   "Yolcu ‘beyaz araba mısınız’ dedi. Dörtlü yaktım.",
+   "Şarj kablosu soran yolcu, puanı düşünür.",
+   "‘Geldim’ dedim, kapıda kimse yok. Klasik.",
+   "Sarı araba görünce radyoyu kısıyorum, refleks.",
+   "Yolcunun adı Kuzen çıktı. Bu sefer gerçek.",
+   "Mahallede park yeri buldum, üç gündür çıkmıyorum.",
+   "Telefon ısındı, ben de ısındım. Cam açık."
+  ],
+  "police": [
+   "Merkez, simit molası tutanakla tespit edildi.",
+   "Şüpheli araç sandım, dayımmış. Selamlaştık.",
+   "Bugün dördüncü kuzen vakası. Aile kalabalık.",
+   "Ekip otosunda çekirdek yasak. Tekrar ediyorum.",
+   "Radarda gülen çıktı, iki poz çektik.",
+   "Düdüğüm kayıp. Bulan üflemesin.",
+   "Kedi kavşakta trafiği yönetiyor, müdahale yok.",
+   "‘Memur bey beş dakika’ diyen yarım saattir orada.",
+   "Çevirmede çay ikram edildi, tutanağa çay döküldü.",
+   "Telsizde şarkı söyleyen arkadaş, nakarata gel.",
+   "Emniyet kemeri dekor değildir, hatırlatalım.",
+   "Merkez, siren takıldı. Düğün konvoyu sandılar."
+  ]
  }
 }

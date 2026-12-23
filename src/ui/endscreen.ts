@@ -16,6 +16,7 @@ import { DLG } from '../sim/content';
 import { T } from '../sim/util';
 import { roomOut } from '../sim/room';
 import { roomEndScreen } from './room';
+import { paintFis } from './fis';
 // </auto-imports>
 /* ================= GÜN SONU: gazete manşeti, rekor, sıralama ================= */
 export function endGame(why) {
@@ -89,6 +90,7 @@ export function endGame(why) {
       `<span>${G.role === 'tag' ? 'Tag’ciler' : 'Taksiciler'} sıralamasında ${rank}. oldun.</span>`;
     fd.hidden = false;
   } else fd.hidden = true;
+  paintFis(final);
   renderLB($('lbEnd'));
   $('end').hidden = false;
   endReveal(why, final, final > best && final > 0);

@@ -10,6 +10,7 @@ import type { Pax } from '../sim/types';
 import { ask, closePanel, openPanel, say, setCast } from './comic';
 import { baseVars } from './engine';
 import { face } from './portraits';
+import { kasa } from '../sim/fis';
 
 /** olay seçimi: rol ve saat tutmalı; turiste yalnızca turist sürümü olan olay çıkar; ağırlık (agirlik, varsayılan 1)
  *  küçük olan absürt olaylar nadir gelir; prof varsa yalnızca o yolcu tiplerine, fem varsa yalnızca o cinsiyete çıkar */
@@ -50,8 +51,8 @@ export async function rideEvent(p: Pax) {
   const xi = ch.x ? o.secenekler.indexOf(ch.x) : o.secenekler.length - 1,
     x = o.secenekler[xi];
   p.puanEk = (p.puanEk || 0) + x.puan;
-  if (x.bahsis) G.money += x.bahsis;
-  if (x.masraf) G.money -= x.masraf;
+  if (x.bahsis) kasa('bahsis', x.bahsis);
+  if (x.masraf) kasa('masraf', -x.masraf);
   setCast([
     { svg: face(me, x.puan >= 0 ? 'smile' : 'nervous'), name: DLG.sahne.ad.sen },
     { svg: face(L, x.puan >= 0 ? 'smile' : 'angry'), name: L.name },

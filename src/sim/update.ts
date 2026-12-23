@@ -13,6 +13,7 @@ import { bus } from './bus';
 import { maybeRideEvent } from './ridelife';
 import { nearMiss, rushTick } from './rush';
 import { policeCollide, roomTick, roomWorld } from './room';
+import { kasa } from './fis';
 // </auto-imports>
 /* ================= GÜNCELLEME: her kare dünya, kovalama, çarpışma ve olaylar ================= */
 export function update(dt) {
@@ -114,7 +115,12 @@ export function update(dt) {
     if (G.paxT < 0) G.paxT = 0;
   }
   if (dm.tag !== G.lastDm) {
-    if (G.lastDm !== undefined) {
+    if (G.lastDm !== undefined && !G.proto) {
+      // yeni sürüm: oyunu durdurmayan telsiz anonsu (ui/telsiz.ts)
+      if (dm.rush === 'am') bus.telsiz('sabah');
+      else if (dm.rush === 'pm') bus.telsiz('aksam');
+      else if (dm.tag === 'gece') bus.telsiz('gece');
+    } else if (G.lastDm !== undefined) {
       if (dm.rush === 'am') bus.toast('Sabah trafiği başladı, herkes işe gidiyor!');
       else if (dm.rush === 'pm') bus.toast('Akşam trafiği! Herkes eve dönüyor.');
       else if (dm.tag === 'gece') bus.toast('Gece oldu, yolcu azaldı.');
@@ -218,7 +224,7 @@ export function update(dt) {
       e.target = null;
       if (G.room) e.kavgaT = G.clock + ECO.oda.kavgaIzSn; // polis kavgacıyı arar
       if (G.role === 'taxi' && G.assist === T && dist(T, P) < 4) {
-        G.money += 30;
+        kasa('bahsis', 30);
         fx(P.x, P.y, '+₺30', '#2f9e44');
         bus.toast('Meslektaşlarla birlikte yakaladınız! “Sağ ol kardeşim.” +₺30');
         G.assist = null;

@@ -70,7 +70,11 @@ export function waveTick(w) {
       G.waveT = 40 + Math.random() * 20;
       G.nextWave = pickWave();
     }
-    if (G.wave && G.intelT > 0) bus.toast(T(DLG.intel.wave, { etkinlik: G.wave.t, semt: G.wave.semt }));
+    if (G.wave) {
+      const v = { etkinlik: G.wave.t, semt: G.wave.semt };
+      if (G.intelT > 0) bus.toast(T(DLG.intel.wave, v));
+      else if (!G.proto) bus.telsiz('dalga', v);
+    }
   }
 }
 export function spawnPaxAt(tiles, ev, venue) {
