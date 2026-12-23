@@ -26,7 +26,7 @@ export function paxChat(p: Pax) {
     v = { ...baseVars(p), ab: DLG.surucuHitap.sabi, Ab: DLG.surucuHitap.Sabi };
   const cast = (mood: string) =>
     setCast([
-      { svg: face(me, 'neutral'), name: 'Sen' },
+      { svg: face(me, 'neutral'), name: DLG.sahne.ad.sen },
       { svg: face(L, mood), name: L.name },
     ]);
   openPanel('pax', S.baslik, []);
@@ -99,7 +99,9 @@ export function paxChat(p: Pax) {
     if (r.kufur === 'agir') {
       // yolcu iner: ücret yok, ceza ve şikayet
       ui.answers.querySelectorAll('input,button,select').forEach((b) => ((b as HTMLButtonElement).disabled = true));
+      const game = G;
       setTimeout(() => {
+        if (G !== game || G.over) return;
         if (P.carry === p) {
           P.carry = null;
           G.pax = G.pax.filter((q) => q !== p);

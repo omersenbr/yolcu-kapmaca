@@ -1,5 +1,6 @@
 // <auto-imports>
 import { DLG } from '../sim/content';
+import { ST, tutar } from './sahne';
 import { G, hourNow, mods } from '../sim/state';
 import { T, clamp, dist, esc, rnd, shuffle } from '../sim/util';
 import { rescue } from './ads';
@@ -26,7 +27,7 @@ export async function touristDialog(p) {
     L = p.look,
     v: Vars = { ...baseVars(p), semt: district(p.x, p.y), ücret: p.fare, turist: L.name };
   openPanel('pax', T(S.caption, v), [
-    { svg: face(LOOK.taxi1, 'neutral'), name: 'Sen' },
+    { svg: face(LOOK.taxi1, 'neutral'), name: DLG.sahne.ad.sen },
     { svg: face(L, 'smile'), name: L.name },
   ]);
   const real = p.fare,
@@ -51,7 +52,7 @@ export async function touristDialog(p) {
   };
   if (o.kind === 'honest' || o.kind === 'long') {
     setCast([
-      { svg: face(LOOK.taxi1, 'smile'), name: 'Sen' },
+      { svg: face(LOOK.taxi1, 'smile'), name: DLG.sahne.ad.sen },
       { svg: face(L, 'smile'), name: L.name },
     ]);
     await say(L.name, o.kind === 'honest' ? S.honestYes : S.longYes);
@@ -59,21 +60,21 @@ export async function touristDialog(p) {
     closePanel();
     toast(
       o.kind === 'honest'
-        ? `${L.name} bindi. ${v.hedefDat} götür.`
-        : 'Taksimetre açık. Turistler yolu pek bilmez ama yine de dikkat...',
+        ? T(ST().bindi, { yolcu: L.name, hedefDat: v.hedefDat })
+        : ST().turistUzun,
     );
     turfCheck(p);
     return;
   }
   if (Math.random() < Math.min(0.95, o.acc * (L.vlog ? 0.7 : 1) * (p.event ? 1.5 : 1))) {
     setCast([
-      { svg: face(LOOK.taxi1, 'smile'), name: 'Sen' },
+      { svg: face(LOOK.taxi1, 'smile'), name: DLG.sahne.ad.sen },
       { svg: face(L, 'nervous'), name: L.name },
     ]);
     await say(L.name, rnd(S.scamYes));
     go(Math.round((real * o.mult) / 10) * 10, 'scam');
     closePanel();
-    toast(`Turist kabul etti: ₺${p.fare}. Umarım kimse duymaz...`);
+    toast(T(ST().turistKabul, { ücret: p.fare }));
     turfCheck(p);
     return;
   }
@@ -81,35 +82,35 @@ export async function touristDialog(p) {
   p.claim = null;
   p.cool = G.clock + 6;
   setCast([
-    { svg: face(LOOK.taxi1, 'nervous'), name: 'Sen' },
+    { svg: face(LOOK.taxi1, 'nervous'), name: DLG.sahne.ad.sen },
     { svg: face(L, 'angry'), name: L.name },
   ]);
   await say(L.name, o.no);
   if (Math.random() < (L.vlog ? 0.6 : 0.25)) {
     await say(L.name, L.vlog ? S.complainVlog : S.complainNormal);
-    const fine = 600;
+    const fine = tutar('turistSikayeti');
     G.money -= fine;
-    ui.cast.innerHTML = `<div class="stamp">ŞİKAYET: −₺${fine}</div>`;
+    ui.cast.innerHTML = `<div class="stamp">${esc(T(ST().damga, { ceza: fine }))}</div>`;
     await sayL(S.police, v);
     closePanel();
-    toast(`Turist şikayeti: −₺${fine}`, true);
+    toast(T(ST().turistSikayet, { ceza: fine }), true);
     return;
   }
   closePanel();
-  toast('Turist başka taksi aramaya gitti.');
+  toast(ST().turistGitti);
 }
 export async function viralDialog(p) {
   const S = DLG.tourist,
     L = p.look,
     v: Vars = { ...baseVars(p), ücret: p.fare, turist: L.name };
   openPanel('fight', T(S.viralCaption, v), [
-    { svg: face(LOOK.taxi1, 'shock'), name: 'Sen' },
+    { svg: face(LOOK.taxi1, 'shock'), name: DLG.sahne.ad.sen },
     { svg: face(L, 'angry'), name: L.name },
   ]);
   for (const l of S.viral) await sayL(l, v);
   ui.meter.hidden = true;
   ui.cast.innerHTML = `<div class="stamp">${esc(S.viralStamp)}</div>`;
-  await sayL(S.viralFinal, v, 'Sonucu gör');
+  await sayL(S.viralFinal, v, DLG.sahne.sonuc);
   ui.comic.hidden = true;
   endGame('ruhsat');
 }
@@ -125,10 +126,10 @@ export async function pickupDialog(p) {
     semt: district(p.x, p.y),
     km: (p.m * 0.35).toFixed(1).replace('.', ','),
     ücret: p.fare,
-    öğün: h >= 5 && h < 11 ? 'Kahvaltı' : h >= 11 && h < 16 ? 'Öğle yemeği' : 'Akşam yemeği',
+    öğün: DLG.sahne.ogun[h >= 5 && h < 11 ? 0 : h >= 11 && h < 16 ? 1 : 2],
   };
   openPanel('pax', T(S.caption, v), [
-    { svg: face(LOOK.taxi1, 'neutral'), name: 'Sen' },
+    { svg: face(LOOK.taxi1, 'neutral'), name: DLG.sahne.ad.sen },
     { svg: face(L, 'smile'), name: L.name },
   ]);
   const zHere = zoneAt(p.x, p.y),
@@ -167,21 +168,21 @@ export async function pickupDialog(p) {
   const o = await ask(L.name, T(Array.isArray(g) ? rnd(g) : g, v), opts, info);
   if (o.kind === 'take') {
     setCast([
-      { svg: face(LOOK.taxi1, 'smile'), name: 'Sen' },
+      { svg: face(LOOK.taxi1, 'smile'), name: DLG.sahne.ad.sen },
       { svg: face(L, 'smile'), name: L.name },
     ]);
     await say(L.name, p.short ? S.takeShort : S.takeLong);
     p.state = 'wait';
     board(P, p);
     closePanel();
-    toast(`${L.name} bindi. ${v.hedefDat} götür.`);
+    toast(T(ST().bindi, { yolcu: L.name, hedefDat: v.hedefDat }));
     turfCheck(p);
     return;
   }
   if (o.kind === 'fixed') {
     if (Math.random() < (p.event ? (L.rec ? 0.4 : 0.85) : L.rec ? 0.15 : 0.55)) {
       setCast([
-        { svg: face(LOOK.taxi1, 'smile'), name: 'Sen' },
+        { svg: face(LOOK.taxi1, 'smile'), name: DLG.sahne.ad.sen },
         { svg: face(L, 'nervous'), name: L.name },
       ]);
       await say(L.name, p.event ? S.fixedYesEvent : S.fixedYes);
@@ -191,7 +192,7 @@ export async function pickupDialog(p) {
       p.state = 'wait';
       board(P, p);
       closePanel();
-      toast(`Pazarlık tuttu! ₺${o.fixed}`);
+      toast(T(ST().pazarlik, { ücret: o.fixed }));
       turfCheck(p);
       return;
     }
@@ -202,14 +203,14 @@ export async function pickupDialog(p) {
     p.claim = null;
     p.cool = G.clock + 8;
     setCast([
-      { svg: face(LOOK.taxi1, 'smile'), name: 'Sen' },
+      { svg: face(LOOK.taxi1, 'smile'), name: DLG.sahne.ad.sen },
       { svg: face(L, 'neutral'), name: L.name },
-      { svg: face(LOOK.taxi2, 'smile'), name: 'Durakçı' },
+      { svg: face(LOOK.taxi2, 'smile'), name: DLG.sahne.ad.durakci },
     ]);
     await say(L.name, S.notMineReply);
-    await say('Durakçı', S.notMineDurak);
+    await say(DLG.sahne.ad.durakci, S.notMineDurak);
     closePanel();
-    toast('Durağa saygı gösterdin. Ne şikayet ne kavga.');
+    toast(ST().saygi);
     return;
   }
   return refuse(p, o.c + (L.rec ? 0.4 : 0), o.line || null);
@@ -224,21 +225,21 @@ export async function refuse(p, chance, line) {
   // eski araçta yolcular homurdanır: şikayet ihtimali artar (kariyer)
   if (Math.random() < Math.min(0.95, chance * mods().complaintMul)) {
     setCast([
-      { svg: face(LOOK.taxi1, 'nervous'), name: 'Sen' },
+      { svg: face(LOOK.taxi1, 'nervous'), name: DLG.sahne.ad.sen },
       { svg: face({ ...L, rec: true }, 'angry'), name: L.name },
     ]);
     await say(L.name, (line ? line + ' ' : '') + rnd(S.complaint));
-    const fine = 400;
+    const fine = tutar('reddetme');
     if (G.career) G.combo = 0; // şikayet komboyu bozar
     G.money -= fine;
-    ui.cast.innerHTML = `<div class="stamp">ŞİKAYET: −₺${fine}</div>`;
+    ui.cast.innerHTML = `<div class="stamp">${esc(T(ST().damga, { ceza: fine }))}</div>`;
     await sayL(S.zabita, {});
     closePanel();
-    toast(`Şikayet yedin. −₺${fine}`, true);
+    toast(T(ST().sikayet, { ceza: fine }), true);
     return;
   }
   setCast([
-    { svg: face(LOOK.taxi1, 'smile'), name: 'Sen' },
+    { svg: face(LOOK.taxi1, 'smile'), name: DLG.sahne.ad.sen },
     { svg: face(L, 'angry'), name: L.name },
   ]);
   await say(L.name, line || rnd(S.noComplaint));
@@ -254,14 +255,11 @@ export function turfCheck(p) {
     startChase(e, P);
     e.turf = true;
   }
-  setTimeout(
-    () =>
-      toast(
-        `${z.name} durakçıları yolunu kesmeye geliyor! ${p.look.tourist ? 'Turisti kaptın, çok kızgınlar!' : ''}`,
-        true,
-      ),
-    300,
-  );
+  const game = G;
+  setTimeout(() => {
+    if (G !== game || G.over) return;
+    toast(T(p.look.tourist ? ST().durakGeliyorTurist : ST().durakGeliyor, { durak: z.name }), true);
+  }, 300);
 }
 
 /* ---- Taksici: durak sorgusu ---- */
@@ -274,10 +272,10 @@ export async function turfDialog(z) {
     v: Vars = { ...baseVars(p), durak: z.name },
     EW = rollEnemyWeapon();
   const cast = [
-    { svg: face({ ...LOOK.taxi2, weapon: EW ? EW.id : null }, 'angry'), name: 'Durakçı' },
-    { svg: face(LOOK.taxi1, 'nervous'), name: 'Sen' },
+    { svg: face({ ...LOOK.taxi2, weapon: EW ? EW.id : null }, 'angry'), name: DLG.sahne.ad.durakci },
+    { svg: face(LOOK.taxi1, 'nervous'), name: DLG.sahne.ad.sen },
   ];
-  if (p) cast.push({ svg: face(p.look, 'shock'), name: 'Yolcu' });
+  if (p) cast.push({ svg: face(p.look, 'shock'), name: DLG.sahne.ad.yolcu });
   openPanel('taxi', T(S.caption, v), cast, true);
   const res = await interrogate({ speaker: S.speaker, react: S.react, start: S.start, nodes: S.nodes, v, ctx: {} });
   const drop = () => {
@@ -289,64 +287,65 @@ export async function turfDialog(z) {
   if (res === 'yield') {
     drop();
     setCast([
-      { svg: face(LOOK.taxi2, 'smile'), name: 'Durakçı' },
-      { svg: face(LOOK.taxi1, 'neutral'), name: 'Sen' },
+      { svg: face(LOOK.taxi2, 'smile'), name: DLG.sahne.ad.durakci },
+      { svg: face(LOOK.taxi1, 'neutral'), name: DLG.sahne.ad.sen },
     ]);
     await sayL(O.yield, v);
     closePanel();
-    toast('Yolcuyu durağa bıraktın.');
+    toast(ST().duragaBiraktin);
     return;
   }
   if (res === 'pass') {
     setCast([
-      { svg: face(LOOK.taxi2, 'neutral'), name: 'Durakçı' },
-      { svg: face(LOOK.taxi1, 'smile'), name: 'Sen' },
+      { svg: face(LOOK.taxi2, 'neutral'), name: DLG.sahne.ad.durakci },
+      { svg: face(LOOK.taxi1, 'smile'), name: DLG.sahne.ad.sen },
     ]);
     await sayL(O.pass, v);
     G.invuln = 2;
     closePanel();
-    toast('Durakçılar geçit verdi.');
+    toast(ST().gecit);
     return;
   }
   if (res !== 'fight' && Math.random() < 0.5) {
     setCast([
-      { svg: face(LOOK.taxi2, 'smile'), name: 'Durakçı' },
-      { svg: face(LOOK.taxi1, 'angry'), name: 'Sen' },
+      { svg: face(LOOK.taxi2, 'smile'), name: DLG.sahne.ad.durakci },
+      { svg: face(LOOK.taxi1, 'angry'), name: DLG.sahne.ad.sen },
     ]);
     await sayL(p ? O.takePax : O.takeNoPax, v);
     drop();
     G.invuln = 2;
     closePanel();
-    toast('Durakçılar yolcunu aldı.', true);
+    toast(ST().yolcunuAldi, true);
     return;
   }
   const n = Math.max(1, G.ents.filter((e) => e.zone === z).length);
-  const r = await fight(n, [LOOK.taxi2, LOOK.taxi3, LOOK.taxi1], LOOK.taxi1, 'Durakçı', { enemyWeapon: EW });
+  const r = await fight(n, [LOOK.taxi2, LOOK.taxi3, LOOK.taxi1], LOOK.taxi1, DLG.sahne.ad.durakci, { enemyWeapon: EW });
   const fv: Vars = { ...v, hız: r.rate.toFixed(1).replace('.', ','), şans: Math.round(r.ch * 100), vurus: r.hits, savus: r.parries || 0 };
   if (r.win) {
     ui.panel.className = 'panel taxi';
     setCast([
-      { svg: face(LOOK.taxi1, 'smile'), name: 'Sen' },
-      { svg: face(LOOK.taxi2, 'hurt'), name: 'Durakçı' },
+      { svg: face(LOOK.taxi1, 'smile'), name: DLG.sahne.ad.sen },
+      { svg: face(LOOK.taxi2, 'hurt'), name: DLG.sahne.ad.durakci },
     ]);
     await sayL(O.win, fv);
     G.invuln = 3;
     closePanel();
-    toast('Duraktan sıyrıldın!');
+    toast(ST().siyrildin);
     return;
   }
   ui.cast.innerHTML = burstSVG();
   await sayL(O.lose, fv);
   if (EW && EW.id === 'haydar') {
     setCast([
-      { svg: face({ ...LOOK.taxi2, weapon: 'haydar' }, 'smile'), name: 'Durakçı' },
-      { svg: face(LOOK.taxi1, 'hurt'), name: 'Sen' },
+      { svg: face({ ...LOOK.taxi2, weapon: 'haydar' }, 'smile'), name: DLG.sahne.ad.durakci },
+      { svg: face(LOOK.taxi1, 'hurt'), name: DLG.sahne.ad.sen },
     ]);
     await sayL(O.haydar, fv);
   }
   drop();
-  G.money -= 150;
-  setCast([{ svg: face(LOOK.taxi1, 'hurt'), name: 'Sen' }]);
+  G.money -= tutar('durakDayagi');
+  fv.ceza = tutar('durakDayagi');
+  setCast([{ svg: face(LOOK.taxi1, 'hurt'), name: DLG.sahne.ad.sen }]);
   await sayL(O.loseSummary, fv);
   G.invuln = 2.5;
   closePanel();
@@ -358,7 +357,7 @@ export async function routeDialog(p, meter, normal) {
     L = p.look,
     v: Vars = { ...baseVars(p), taksimetre: meter, normal };
   openPanel('pax', T(S.caption, v), [
-    { svg: face(LOOK.taxi1, 'nervous'), name: 'Sen' },
+    { svg: face(LOOK.taxi1, 'nervous'), name: DLG.sahne.ad.sen },
     { svg: face(L, 'angry'), name: L.name },
   ]);
   const start = clamp((p.driven / Math.max(1, p.m) - 1) * 0.5, 0.2, 0.7) + (L.rec ? 0.1 : 0);
@@ -367,12 +366,12 @@ export async function routeDialog(p, meter, normal) {
     G.money += normal;
     rideDone(p, normal, false);
     setCast([
-      { svg: face(LOOK.taxi1, 'neutral'), name: 'Sen' },
+      { svg: face(LOOK.taxi1, 'neutral'), name: DLG.sahne.ad.sen },
       { svg: face(L, 'smile'), name: L.name },
     ]);
     await sayL(O.discount, v);
     closePanel();
-    toast(`Normal ücret aldın. +₺${normal}`);
+    toast(T(ST().normalUcret, { ücret: normal }));
     return;
   }
   if (res === 'pass') {
@@ -380,27 +379,27 @@ export async function routeDialog(p, meter, normal) {
     G.money += meter;
     rideDone(p, meter, false);
     setCast([
-      { svg: face(LOOK.taxi1, 'smile'), name: 'Sen' },
+      { svg: face(LOOK.taxi1, 'smile'), name: DLG.sahne.ad.sen },
       { svg: face(L, 'neutral'), name: L.name },
     ]);
     await sayL(O.pass, v);
     closePanel();
-    toast(`Taksimetre tuttu! +₺${meter}`);
+    toast(T(ST().taksimetreTuttu, { ücret: meter }));
     return;
   }
-  const fine = 600;
+  const fine = tutar('yolUzatma');
   G.money += normal - fine;
   rideDone(p, normal - fine, true);
   setCast([
-    { svg: face(LOOK.taxi1, 'nervous'), name: 'Sen' },
+    { svg: face(LOOK.taxi1, 'nervous'), name: DLG.sahne.ad.sen },
     { svg: face({ ...L, rec: true }, 'angry'), name: L.name },
   ]);
   await sayL(O.fail, v);
-  ui.cast.innerHTML = `<div class="stamp">${esc(O.stamp)}</div>`;
+  ui.cast.innerHTML = `<div class="stamp">${esc(T(O.stamp, { ceza: fine }))}</div>`;
   ui.meter.hidden = true;
   await sayL(O.police, v);
   closePanel();
-  toast(`Yolu uzattığın için şikayet: −₺${fine}`, true);
+  toast(T(ST().uzattin, { ceza: fine }), true);
 }
 /* ---- Taksici: Tag yakaladı, sorguyu sen yapıyorsun ---- */
 export async function taxiCatchTag(t) {
@@ -422,9 +421,9 @@ export async function taxiCatchTag(t) {
     v.yerDat = DAT[w] || w;
   }
   const castFor = (mood) => {
-    const c = [{ svg: face(LOOK.taxi1, 'angry'), name: 'Sen' }];
-    if (H) c.push({ svg: face(LOOK.taxi2, 'angry'), name: 'Meslektaş' });
-    c.push({ svg: face(LOOK.tagNpc, mood), name: 'Şüpheli' });
+    const c = [{ svg: face(LOOK.taxi1, 'angry'), name: DLG.sahne.ad.sen }];
+    if (H) c.push({ svg: face(LOOK.taxi2, 'angry'), name: DLG.sahne.ad.meslektas });
+    c.push({ svg: face(LOOK.tagNpc, mood), name: DLG.sahne.ad.supheli });
     if (p && !H) c.push({ svg: face(p.look, 'nervous'), name: p.look.name });
     return c;
   };
@@ -434,7 +433,7 @@ export async function taxiCatchTag(t) {
   const setSure = (x) => {
     sure = clamp(x, 0, 1);
     ui.meter.hidden = false;
-    ui.meter.querySelector('span').textContent = 'Tag olduğuna eminlik';
+    ui.meter.querySelector('span').textContent = DLG.sahne.eminlik;
     ui.bar.style.width = Math.round(sure * 100) + '%';
   };
   setSure(sure);
@@ -462,8 +461,8 @@ export async function taxiCatchTag(t) {
   if (p && !P.carry) dec.push({ t: T(S.decisions.talk, v), k: 'talk' });
   dec.push({ t: S.decisions.let, k: 'let' });
   ui.meter.hidden = false;
-  const d = await ask('Sen', T(S.decide, { eminlik: Math.round(sure * 100) }), dec);
-  ui.meter.querySelector('span').textContent = 'Şüphe';
+  const d = await ask(DLG.sahne.ad.sen, T(S.decide, { eminlik: Math.round(sure * 100) }), dec);
+  ui.meter.querySelector('span').textContent = DLG.sahne.suphe;
   if (d.k === 'let') {
     t.revealed = 0;
     setCast(castFor('smile'));
@@ -476,14 +475,14 @@ export async function taxiCatchTag(t) {
       t.revealed = 0;
       t.carry = null;
       setCast([
-        { svg: face(LOOK.taxi1, 'smile'), name: 'Sen' },
+        { svg: face(LOOK.taxi1, 'smile'), name: DLG.sahne.ad.sen },
         { svg: face(p.look, 'smile'), name: p.look.name },
       ]);
       await sayL(S.talkYes, v);
       p.state = 'wait';
       board(P, p);
       closePanel();
-      toast(`${p.look.name} sana geçti!`);
+      toast(T(ST().sanaGecti, { yolcu: p.look.name }));
       return;
     }
     t.revealed = 0;
@@ -495,7 +494,7 @@ export async function taxiCatchTag(t) {
     1,
     [LOOK.tagNpc],
     LOOK.taxi1,
-    'Şüpheli',
+    DLG.sahne.ad.supheli,
     H
       ? { base: 0.75, who: S.speaker, ally: LOOK.taxi2, note: S.fightNoteHelp }
       : { base: 0.6, who: S.speaker, note: S.fightNote },
@@ -505,7 +504,7 @@ export async function taxiCatchTag(t) {
   G.fightLoc = district(Math.round(P.x), Math.round(P.y));
   if (!r.win) {
     ui.panel.className = 'panel taxi';
-    setCast([{ svg: face(LOOK.taxi1, 'hurt'), name: 'Sen' }]);
+    setCast([{ svg: face(LOOK.taxi1, 'hurt'), name: DLG.sahne.ad.sen }]);
     await sayL(S.lost, { ...v, şans: Math.round(r.ch * 100) });
     t.revealed = 0;
     t.stun = 0;
@@ -515,7 +514,7 @@ export async function taxiCatchTag(t) {
       for (const c of cops) startChase(c, P);
       G.invuln = 1.2;
       closePanel();
-      toast('Polis kavgayı gördü! Kaç!', true);
+      toast(ST().polisGordu, true);
     } else closePanel();
     return;
   }
@@ -529,25 +528,26 @@ export async function taxiCatchTag(t) {
   }
   if (!real) {
     setCast([
-      { svg: face(LOOK.tagNpc, 'hurt'), name: 'Şüpheli' },
+      { svg: face(LOOK.tagNpc, 'hurt'), name: DLG.sahne.ad.supheli },
       ...(p ? [{ svg: face(p.look, 'angry'), name: p.look.name }] : []),
     ]);
     if (p) G.pax = G.pax.filter((q) => q !== p);
-    await sayL(S.innocentHit, { ...v, kurban: p ? p.look.name : 'Şüpheli' });
+    await sayL(S.innocentHit, { ...v, kurban: p ? p.look.name : DLG.sahne.ad.supheli });
     for (const c of G.ents.filter((e) => e.kind === 'police' && dist(e, P) <= 12)) startChase(c, P);
-    G.money -= 300;
+    const fine = tutar('yanlisDarp');
+    G.money -= fine;
     G.invuln = 1.2;
     closePanel();
-    toast('Yanlış adamı dövdün! Darp şikayeti −₺300, polis geliyor!', true);
+    toast(T(ST().yanlisAdam, { ceza: fine }), true);
     return;
   }
-  const bonus = H ? 80 : 50;
+  const bonus = tutar(H ? 'yakalamaYardimli' : 'yakalama');
   G.money += bonus;
   fx(P.x, P.y, '+₺' + bonus, '#2f9e44');
   if (p) {
     if (!P.carry) {
       setCast([
-        { svg: face(LOOK.taxi1, 'smile'), name: 'Sen' },
+        { svg: face(LOOK.taxi1, 'smile'), name: DLG.sahne.ad.sen },
         { svg: face(p.look, 'nervous'), name: p.look.name },
       ]);
       await sayL(S.paxJoins, v);
@@ -559,10 +559,10 @@ export async function taxiCatchTag(t) {
     for (const c of cops) startChase(c, P);
     G.invuln = 1.2;
     closePanel();
-    toast('Polis kavgayı gördü! Kaç!', true);
+    toast(ST().polisGordu, true);
   } else {
     closePanel();
-    toast(H ? `Meslektaş dayanışması! +₺${bonus}` : 'Gerçekten Tag’ciymiş. Kimse görmedi. +₺50');
+    toast(T(H ? ST().dayanisma : ST().kimseGormedi, { prim: bonus }));
   }
 }
 /* ---- Taksici polise yakalandı + torpil ---- */
@@ -575,7 +575,7 @@ export async function taxiVsPolice(sivil) {
   v.kavgaYeri = G.fightLoc || v.semt;
   const castBase = (m) => [
     { svg: face(LOOK.police, 'neutral'), name: v.polis },
-    { svg: face(LOOK.taxi1, m), name: 'Sen' },
+    { svg: face(LOOK.taxi1, m), name: DLG.sahne.ad.sen },
   ];
   openPanel('police', T(sivil ? S.captionSivil : S.caption, v), castBase('nervous'));
   const res = await interrogate({ speaker: '{polis}', react: S.react, start: S.start, nodes: S.nodes, v, ctx: {} });
@@ -587,7 +587,7 @@ export async function taxiVsPolice(sivil) {
     G.fightT = 0;
     G.invuln = 3;
     closePanel();
-    toast('Serbest bırakıldın!');
+    toast(ST().serbest);
     return;
   }
   ui.meter.hidden = true;
@@ -603,7 +603,7 @@ export async function taxiVsPolice(sivil) {
     return;
   }
   ui.cast.innerHTML = `<div class="stamp">${esc(O.stamp)}</div>`;
-  await sayL(O.final, v, 'Sonucu gör');
+  await sayL(O.final, v, DLG.sahne.sonuc);
   ui.comic.hidden = true;
   endGame('hapis');
 }

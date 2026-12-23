@@ -5,7 +5,7 @@ import { $ } from './core/dom';
 import { G } from './sim/state';
 import { initInput } from './input/input';
 import { COLS, ROWS, initGrid } from './sim/grid';
-import { buildMap, collectSprites, initPainter } from './map/painter';
+import { collectSprites, initPainter } from './map/painter';
 import { render } from './render/render';
 import { TS, cam, resize } from './render/view';
 import { initHud } from './ui/hud';
@@ -30,6 +30,7 @@ import { fight } from './fight/fight';
 import { openPanel } from './dialog/comic';
 import { LOOK } from './sim/passengers';
 /* ================= GİRİŞ NOKTASI: veri ve görselleri yükle, modülleri başlat, döngüyü çalıştır ================= */
+import './styles/fonts.css';
 import './styles/main.css';
 import mapUrl from '/data/harita.json?url';
 import dlgUrl from '/data/dialoglar.json?url';
@@ -97,7 +98,6 @@ export async function boot() {
       /** gün sonu ya da yakalanma (odada: nezaret/otopark) */
       end: (why: string) => bus.end(why as any),
     };
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(buildMap);
 }
 boot().catch((e) => {
   console.error(e);

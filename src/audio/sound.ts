@@ -23,6 +23,12 @@ function audio(): AudioContext | null {
     return null;
   }
 }
+if (typeof document !== 'undefined')
+  document.addEventListener('visibilitychange', () => {
+    if (!ac) return;
+    if (document.hidden) ac.suspend();
+    else if (!muted) ac.resume();
+  });
 if (typeof window !== 'undefined') window.addEventListener('pointerdown', () => audio(), { once: true });
 
 /** tek nota: dalga, frekans (başlangıç → bitiş), süre, ses */

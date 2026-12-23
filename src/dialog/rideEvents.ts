@@ -37,7 +37,7 @@ export async function rideEvent(p: Pax) {
     L = p.look;
   bus.stat('olay');
   openPanel('pax', DLG.kariyer.olayBaslik, [
-    { svg: face(me, 'neutral'), name: 'Sen' },
+    { svg: face(me, 'neutral'), name: DLG.sahne.ad.sen },
     { svg: face(L, 'neutral'), name: L.name },
   ]);
   // turist kırık Türkçe-İngilizce konuşur (olayın turist sürümü)
@@ -53,7 +53,7 @@ export async function rideEvent(p: Pax) {
   if (x.bahsis) G.money += x.bahsis;
   if (x.masraf) G.money -= x.masraf;
   setCast([
-    { svg: face(me, x.puan >= 0 ? 'smile' : 'nervous'), name: 'Sen' },
+    { svg: face(me, x.puan >= 0 ? 'smile' : 'nervous'), name: DLG.sahne.ad.sen },
     { svg: face(L, x.puan >= 0 ? 'smile' : 'angry'), name: L.name },
   ]);
   const ek =

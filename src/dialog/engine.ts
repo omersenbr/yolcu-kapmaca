@@ -80,12 +80,13 @@ export async function interrogate(cfg) {
   const who = () => T(cfg.speaker, v);
   const line = (arr, extra) => {
     const vv = { ...v, ...(extra || {}) };
-    if (cfg.relLines) vv.relLine = cfg.relLines[v.rel] || 'Tanıyorum.';
+    if (cfg.relLines) vv.relLine = cfg.relLines[v.rel] || DLG.sahne.relYok;
     return [T(arr[0], vv), T(arr[1], vv)];
   };
   let key = 'start',
     guard = 0,
     kacamak = 0,
+    hafif = 0,
     pre = '';
   while (key && guard++ < 10) {
     const Q = cfg.nodes[key];
@@ -95,7 +96,14 @@ export async function interrogate(cfg) {
     const tur = KONUSAN[cfg.react] || 'polis',
       SS = DLG.serbestSohbet,
       E = ECO.serbestSohbet;
-    const o = await ask(who(), (pre ? pre + ' ' : '') + T(Array.isArray(Q.q) ? rnd(Q.q) : Q.q, v), opts, null, DF().timer, { serbest: true });
+    const o = await ask(
+      who(),
+      (pre ? pre + ' ' : '') + T(Array.isArray(Q.q) ? rnd(Q.q) : Q.q, v),
+      opts,
+      null,
+      DF().timer,
+      { serbest: true },
+    );
     pre = '';
     if (o.kacamak) {
       kacamak++;
@@ -111,11 +119,14 @@ export async function interrogate(cfg) {
     }
     if (o.kufur) {
       // küfür: hafifse şüphe artar ve sorgu sürer; ağırsa polis karakola, taksici/durakçı kavgaya, yolcu şikayete
-      const tepki = SS.tepki[tur][o.kufur];
-      if (o.kufur === 'hafif') {
+      // hafif küfür birkaç kez geçiştirilir, sonrası ağır sayılır
+      const agir = o.kufur !== 'hafif' || ++hafif > E.hafifSiniri,
+        tepki = SS.tepki[tur][agir ? 'agir' : 'hafif'];
+      if (!agir) {
         sus = clamp(sus + E.hafifSupheArtisi, 0, 1);
         meter(sus);
         await say(who(), tepki);
+        guard--;
         continue;
       }
       meter(1);
