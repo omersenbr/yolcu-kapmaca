@@ -8,7 +8,7 @@ import * as K from '../sim/career';
 import type { Career, Role } from '../sim/career';
 import { DBOX, STREETS, ZONES, district } from '../sim/grid';
 import { G, UNAME } from '../sim/state';
-import { load, save } from '../sim/storage';
+import { kayitDegisince, load, save } from '../sim/storage';
 import { T, esc, rnd, tlFmt } from '../sim/util';
 import { toast } from './hud';
 import { MANIFEST } from '../sim/content';
@@ -16,6 +16,9 @@ import { assetUrl } from '../core/assets';
 import { closeSheets, openSheet, startRole } from './menu';
 import { kararSor } from './karar';
 import { kararDef, kararOde } from '../sim/karar';
+import { kilitli } from '../sim/kilit';
+import { BOLUM_SAYISI, hikayeOf } from '../sim/hikaye';
+import { face } from '../dialog/portraits';
 import { hasarli, kirli, sanayiUcreti, yikamaUcreti } from '../sim/bakim';
 
 const KEY = 'yk-kariyer';
@@ -29,7 +32,7 @@ const tl = (n: number) => Math.round(n).toLocaleString('tr-TR');
 
 export const careerMode = () => mode === 'kariyer';
 /** ana ekranda “Oda” seçili: rol düğmeleri lobiyi açar (ui/room.ts) */
-export const roomMode = () => mode === 'oda';
+export const roomMode = () => mode === 'oda' && !kilitli(C);
 export const career = () => C;
 
 export function loadCareer() {
@@ -53,9 +56,22 @@ export function saveCareer() {
 
 /* ---- ana ekrandaki “Hızlı gün / Kariyer” seçimi ---- */
 function paintMode() {
+  if (mode === 'oda' && kilitli(C)) mode = 'hizli';
   document
     .querySelectorAll<HTMLElement>('#modeSel button')
     .forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.m === mode)));
+}
+
+/* ---- kademeli açılış: ilk vardiya bitene kadar Oda, plaka ve döviz kilitli dururlar (sim/kilit.ts) ---- */
+let kilitVardi = false;
+export function paintKilit() {
+  const k = kilitli(C),
+    b = $('modeOda');
+  b.classList.toggle('kilitli', k);
+  if (k) b.dataset.rozet = DLG.kilit.rozet;
+  else delete b.dataset.rozet;
+  if (kilitVardi && !k) setTimeout(() => toast(DLG.kilit.acildi), 700);
+  kilitVardi = k;
 }
 
 /* ---- kariyer sayfası ---- */
@@ -284,6 +300,8 @@ function render() {
   const c = C,
     s = S(),
     now = Date.now();
+  const kapali = kilitli(c);
+  if (tab === 'plaka' && kapali) tab = 'vardiya';
   const acc = K.accrued(c, now),
     fx = K.fx(c),
     hasAssets = c.araclar.length || c.plakaPay || c.tag.araclar.length > 1;
@@ -298,7 +316,8 @@ function render() {
     .map((x) => `<span class="chip">${x}</span>`)
     .join('');
   const tabs = tabsOf(crole).map(
-    (k) => `<button class="ctab" data-tab="${k}" aria-pressed="${k === tab}">${esc(s.sekme[k])}</button>`,
+    (k) =>
+      `<button class="ctab${k === 'plaka' && kapali ? ' kilitli' : ''}" data-tab="${k}"${k === 'plaka' && kapali ? ` data-rozet="${esc(DLG.kilit.rozet)}"` : ''} aria-pressed="${k === tab}">${esc(s.sekme[k])}</button>`,
   ).join('');
   const panel = (k: string, html: string) =>
     `<div class="cpanel" data-panel="${k}"${k === tab ? '' : ' hidden'}>${html}</div>`;
@@ -311,7 +330,7 @@ function render() {
     <div class="cchips">${chips}</div>
     ${c.manset ? `<div class="cnews"><b>${esc(s.manset)}</b> ${esc(s.mansetler[c.manset])}</div>` : ''}
     <nav class="ctabs">${tabs}</nav>
-    ${panel('vardiya', shiftPanel(c, now))}
+    ${panel('vardiya', shiftPanel(c, now) + mudavimAlbum(c))}
     ${panel('garaj', garagePanel(c, now))}
     ${crole === 'taxi' ? panel('plaka', platePanel(c)) : ''}
     ${panel(
@@ -328,12 +347,28 @@ function render() {
           : esc(s.toplaBos)
       }</p>${hasAssets ? `<div class="row">${btn('topla', s.toplaDugme, acc.gelir > 0 || acc.taksit > 0)}</div>` : ''}</section>
       ${tasksSection(c)}
-      <section class="csec"><h4>${esc(s.dovizBaslik)}</h4><p>${esc(T(s.dovizMetin, { alis: fmtKur(fx.alis), satis: fmtKur(fx.satis) }))}</p>
-      <div class="row">${btn('usdAl', s.dolarAl, c.kasa >= 100 * fx.alis)}${btn('usdSat', s.dolarSat, c.dolar >= 100, true)}</div></section>
+      <section class="csec${kapali ? ' kilitli' : ''}"${kapali ? ` data-rozet="${esc(DLG.kilit.rozet)}"` : ''}><h4>${esc(s.dovizBaslik)}</h4><p>${esc(T(s.dovizMetin, { alis: fmtKur(fx.alis), satis: fmtKur(fx.satis) }))}</p>
+      <div class="row">${btn('usdAl', s.dolarAl, !kapali && c.kasa >= 100 * fx.alis)}${btn('usdSat', s.dolarSat, !kapali && c.dolar >= 100, true)}</div></section>
       <p class="cmeta">${esc(T(s.servet, { servet: money(K.wealth(c)) }))}<br>${esc(s.rolNotu)}</p>`,
     )}`;
 }
 /** direksiyon: sayfanın rolünün vardiya kartı */
+/** müdavimler: hikâyenin kaçıncı bölümündeyiz, kazanılan hatıralar */
+function mudavimAlbum(c: Career) {
+  const D = DLG.mudavimHikaye,
+    satir = DLG.mudavimler
+      .map((m) => {
+        const n = c.mudavimBolum[m.id] || 0,
+          bitti = n >= BOLUM_SAYISI,
+          kus = (c.mudavim[m.id] || 0) < ECO.mudavim.hikaye.enAzIliski,
+          H = hikayeOf(m.id).hatira,
+          pips = Array.from({ length: BOLUM_SAYISI }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('');
+        return `<li class="${bitti ? 'bitti' : ''}">${face({ prof: m.prof, pidx: m.pidx, name: m.ad } as never)}<div><b>${esc(m.ad)}</b>
+          <small>${esc(bitti ? H.ad : kus ? D.kus : T(D.durum, { semt: m.semt, n }))}</small>${bitti ? `<small>${esc(H.d)}</small>` : `<span class="mpips">${pips}</span>`}</div></li>`;
+      })
+      .join('');
+  return `<section class="csec calbum"><h4>${esc(D.albumBaslik)}</h4><p>${esc(D.albumNot)}</p><ul>${satir}</ul></section>`;
+}
 function shiftPanel(c: Career, now: number) {
   return crole === 'taxi' ? taxiShift(c) : tagShift(c, now);
 }
@@ -479,6 +514,7 @@ function vardiyaBasla(role: K.Role, id: string, karar: string | null) {
     kur: C.kur,
     hava: C.hava,
     mudavim: C.mudavim,
+    mudavimBolum: C.mudavimBolum,
   });
   if (C.hava !== 'acik') setTimeout(() => toast(S().hava[C.hava]), 1600);
   if (karar) {
@@ -559,22 +595,31 @@ function onSelect(kind: string, value: string) {
 }
 export function initCareer() {
   loadCareer();
+  kayitDegisince(() => {
+    loadCareer();
+    paintKilit();
+    paintMode();
+  });
   $('careerBody').addEventListener('change', (e: Event) => {
     const el = e.target as HTMLSelectElement;
     if (el.dataset && el.dataset.sel) onSelect(el.dataset.sel, el.value);
   });
   $('careerBody').addEventListener('click', (e: Event) => {
     const tb = (e.target as HTMLElement).closest('button[data-tab]') as HTMLButtonElement;
+    if (tb && tb.classList.contains('kilitli')) return toast(DLG.kilit.plaka, true);
     if (tb) return setTab(tb.dataset.tab);
+    if ((e.target as HTMLElement).closest('.csec.kilitli')) return toast(DLG.kilit.doviz, true);
     const b = (e.target as HTMLElement).closest('button[data-act]') as HTMLButtonElement;
     if (b && !b.disabled) act(b.dataset.act);
   });
   document.querySelectorAll<HTMLElement>('#modeSel button').forEach((b) =>
     b.addEventListener('click', () => {
+      if (b.dataset.m === 'oda' && kilitli(C)) return toast(DLG.kilit.oda, true);
       mode = b.dataset.m;
       save('yk-mod', mode);
       paintMode();
     }),
   );
   paintMode();
+  paintKilit();
 }

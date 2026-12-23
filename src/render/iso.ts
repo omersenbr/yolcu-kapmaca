@@ -6,7 +6,7 @@
    - İnsanlar, radar, kavga bulutu: ekrana dik duran figürler.
    Kamera aracın yönünü izler (ayar: src/render/isoView.ts). */
 import { img, ready } from '../core/assets';
-import { MANIFEST } from '../sim/content';
+import { ECO, MANIFEST } from '../sim/content';
 import { G, ORN } from '../sim/state';
 import { findPath } from '../sim/pathfinding';
 import { clamp, hsh } from '../sim/util';
@@ -44,6 +44,7 @@ import {
 } from './render';
 import { DPR, TS, VH, VW, cam, ctx, playerScr, px, rr, setCtx } from './view';
 import { heading, isoCfg, lmState } from './isoView';
+import { LED, binaYanar, camRengi, camlar, drawAmbiyans, drawFarlar, geceMi, isikNoktalari, ledAdim } from './gece';
 import { drawAracAlti, drawDuman, drawJams, drawTarama, gizliAlfa } from './yolfx';
 import { drawBrakeLights, drawSkids, drawSpeedLines, drawTurnArrow, nitroZoom } from './surusfx';
 import { MARK, MARK_INK, nav, setViewAngle } from '../ui/navmap';
@@ -957,6 +958,59 @@ function drawBridgeHigh(br: BridgeDef) {
   screen();
 }
 
+/** gece: ana halat boyunca sarı-kırmızı-mavi ışıklar (düz köprüde fenerler parlar); ışık katmanından sonra çizilir */
+function bridgeLeds(t: number, night: number, R: number) {
+  if (!geceMi(night)) return;
+  const n: [number, number][][] = [[], [], []],
+    ad = ledAdim(t);
+  for (const br of BRIDGES) {
+    const { len, at, mx, my } = bridgeGeom(br);
+    if (Math.abs(mx - CX) > R + 12 || Math.abs(my - CY) > R + 12) continue;
+    for (const side of [-1, 1]) {
+      if (br.tip === 'duz') for (let u = 0.7; u < len; u += 1.6) n[0].push(at(u, side, 0.9));
+      else {
+        for (let i = 1; i < 26; i++) n[(i + ad) % 3].push(at((len * i) / 26, side, cableZ(br, len, (len * i) / 26)));
+        // kule tepesinde uçak uyarı lambası
+        for (const k of [0.2, 0.8]) n[1].push(at(len * k, side, br.kule + 0.1));
+      }
+    }
+  }
+  n.forEach((q, i) => isikNoktalari(q, Math.max(1.5, S * 0.055), LED[i], night));
+}
+/** gece: ışığı yanan binaların camları. onde: sırayla çizilen bina kutuları; camın önüne geçen bina varsa cam yanmaz */
+interface Isikli {
+  b: Cell;
+  plan: CellPlan;
+  sira: number;
+}
+function drawPencereler(isikli: Isikli[], onde: Box[], night: number) {
+  const sari: number[][] = [],
+    mavi: number[][] = [];
+  for (const { b, plan, sira } of isikli) {
+    const { SI, ix, X, plot, kaide, bottom, k } = plan,
+      sh = SI.ch - 2,
+      fs = Math.min(sh, (plot * K + kaide) / k),
+      ust = bottom - fs * k - (sh - fs) * k * SQ_BINA;
+    SI.pencere[ix].forEach(([wx, wy, w, h, c]: number[], i: number) => {
+      const renk = camRengi(b.x, b.y, i);
+      if (!renk) return;
+      const x = X - (SI.cw * k) / 2 + wx * k,
+        alt = wy >= sh - fs, // tabanda tam ölçek, gövdede basık (drawSquashed ile aynı)
+        q = alt ? 1 : SQ_BINA,
+        y = alt ? bottom - (sh - wy) * k : ust + wy * k * SQ_BINA;
+      if (x < 0 || x > VW || y < 0 || y > VH) return;
+      for (let j = sira + 1; j < onde.length; j++) {
+        const o = onde[j],
+          pay = (o.x1 - o.x0) * 0.16;
+        if (x > o.x0 + pay && x < o.x1 - pay && y > o.y0 + (o.y1 - o.y0) * 0.08 && y < o.y1) return;
+      }
+      (renk === 1 ? sari : mavi).push([x, y, w * k, h * k * q, (c * w * k * q) / 4]);
+    });
+  }
+  camlar(sari, '#ffd65c', night);
+  camlar(mavi, '#a5dcff', night);
+}
+
 /** binanın arkasında kalan önemli nesnenin siluet işareti (binanın üstüne çizilir) */
 interface Key {
   x: number;
@@ -1394,6 +1448,9 @@ export function renderIso(t: number, dt: number) {
     for (const m of landmarks()) drawLmPlate(m);
   }
   const L = light();
+  const gece = geceMi(L.night) && spriteMode(),
+    isikli: Isikli[] = [],
+    onde: Box[] = [];
   // sıralı nesneler: [derinlik, çizim]
   const objs: [number, () => void][] = [];
   const pd = G ? depth(G.player.x, G.player.y) : 0,
@@ -1479,6 +1536,11 @@ export function renderIso(t: number, dt: number) {
               ctx.globalAlpha = al;
               drawCell(b, L.night, plan);
               ctx.globalAlpha = 1;
+              if (gece && box) {
+                onde.push(box);
+                if (al >= 1 && isikli.length < ECO.gece.enFazlaBina && plan.SI.pencere && plan.SI.pencere[plan.ix] && binaYanar(b.x, b.y))
+                  isikli.push({ b, plan, sira: onde.length - 1 });
+              }
             },
           ]);
         }
@@ -1497,6 +1559,7 @@ export function renderIso(t: number, dt: number) {
             () => {
               ctx.globalAlpha = fadeAlpha(m, hide, 0.4, t);
               if (plan) drawLandmark(plan);
+              if (gece && plan) onde.push(plan.box);
               ctx.globalAlpha = 1;
             },
           ]);
@@ -1522,6 +1585,7 @@ export function renderIso(t: number, dt: number) {
     ground(0);
     drawJams(t);
     drawSkids();
+    drawFarlar(L.night, inView);
     for (const p of G.pax)
       if ((p.state === 'wait' || p.state === 'talk') && inView(p.x, p.y))
         objs.push([depth(p.x, p.y) + 0.05, () => drawPaxNeon(p, t)]);
@@ -1610,6 +1674,9 @@ export function renderIso(t: number, dt: number) {
       ctx.fillRect(0, 0, VW, VH);
       ctx.restore();
     }
+    if (gece) drawPencereler(isikli, onde, L.night);
+    bridgeLeds(t, L.night, R);
+    drawAmbiyans(t, { p: proj, S, inView });
     if (G.hava && G.hava !== 'acik') drawWeather(G.hava, t, 0, 0, VW, VH);
     if (!G.cine) {
       ground(0.05);

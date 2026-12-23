@@ -13,7 +13,7 @@ import { pageTurn } from './pageflip';
 import { newGame } from '../sim/game';
 import { cmd } from '../sim/room';
 import type { ShiftOpts } from '../sim/game';
-import { career, careerMode, claimDailyToast, nextShift, openCareer, roomMode } from './career';
+import { career, paintKilit, careerMode, claimDailyToast, nextShift, openCareer, roomMode } from './career';
 import { initRoom, openLobby } from './room';
 import type { RoomOpts } from '../sim/room';
 import { mpEnabled, mpStart, mpStop, mpUrl, setMp } from '../net/mp';
@@ -22,13 +22,16 @@ import { clearLearned, myLearned } from '../sim/learn';
 import { isoCfg, setIso } from '../render/isoView';
 import { juiceReset } from './juice';
 import { countdown } from './ceremony';
-import { hudReset, initHudPlus, openPause } from './hudplus';
+import { closePause, hudReset, initHudPlus, molaDene, openPause } from './hudplus';
+import { initYasam } from './yasam';
+import { closeBigMap } from './navmap';
+import { ipucuSifirla } from './yetenekDugme';
 import { initTutorial, startTutorial, stopTutorial, tutorialReset } from './tutorial';
 import { muted, setMuted } from '../audio/sound';
 import { initShop, paintShop } from './shop';
 import { initMeta, paintBadge, paintMeta } from './meta';
 import { initReviews, paintReviews, setReviewTab } from './reviews';
-import { initKarar } from './karar';
+import { initKarar, kararVazgec } from './karar';
 // </auto-imports>
 /* ================= ANA EKRAN: kapak, profil, rol düğmeleri, alttan açılan sayfalar ================= */
 export function toMenu() {
@@ -37,6 +40,7 @@ export function toMenu() {
   $('nitroBtn').hidden = true;
   $('driveBtn').hidden = true;
   $('yetBtn').hidden = true;
+  $('yetTip').hidden = true;
   $('kararOv').hidden = true;
   $('talkBtn').hidden = true;
   $('ckBtn').hidden = true;
@@ -57,6 +61,7 @@ export function toMenu() {
   renderLB($('lb'));
   closeSheets();
   paintProfile();
+  paintKilit();
   document.body.classList.add('inmenu');
   window.dispatchEvent(new Event('resize'));
   $('start').hidden = false;
@@ -118,6 +123,7 @@ function yetenekDugmesi() {
     Y = DLG.yetenek[G.role];
   b.hidden = G.proto;
   b.classList.remove('acik');
+  $('yetTip').hidden = true;
   (b.querySelector('img') as HTMLImageElement).src = assetUrl('assets/ui/' + YET_SIMGE[G.role] + '.webp');
   b.setAttribute('aria-label', Y.aria);
   b.title = Y.aria;
@@ -274,10 +280,22 @@ export function initMenu() {
     else toMenu();
   });
   initHudPlus(toMenu);
+  initYasam({
+    mola: molaDene,
+    molaKapat: closePause,
+    haritaKapat: closeBigMap,
+    kararKapat: kararVazgec,
+    sayfaKapat: () => {
+      pendingRole = null;
+      closeSheets();
+    },
+    menu: () => $('swap').click(),
+  });
   initTutorial();
   $('tutorAgain').textContent = DLG.ogretici.tekrar;
   $('tutorAgain').addEventListener('click', () => {
     tutorialReset();
+    ipucuSifirla();
     toast(DLG.ogretici.tekrarOldu);
   });
   document

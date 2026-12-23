@@ -8,9 +8,10 @@ export function setMuted(v: boolean) {
   muted = !!v;
   save('yk-efekt', muted ? '0' : '1');
 }
-let ac: AudioContext | null = null;
+let ac: AudioContext | null = null,
+  uyku = false; // uygulama arka planda: ses motoru uyur, yeni ses çalınmaz
 function audio(): AudioContext | null {
-  if (muted) return null;
+  if (muted || uyku) return null;
   try {
     if (!ac) {
       const A = (window as any).AudioContext || (window as any).webkitAudioContext;
@@ -23,12 +24,13 @@ function audio(): AudioContext | null {
     return null;
   }
 }
-if (typeof document !== 'undefined')
-  document.addEventListener('visibilitychange', () => {
-    if (!ac) return;
-    if (document.hidden) ac.suspend();
-    else if (!muted) ac.resume();
-  });
+/** arka plana geçince (true) ses motorunu askıya al, dönünce (false) sürdür (src/ui/yasam.ts) */
+export function sesUyku(v: boolean) {
+  uyku = v;
+  if (!ac) return;
+  if (v) ac.suspend();
+  else if (!muted) ac.resume();
+}
 if (typeof window !== 'undefined') window.addEventListener('pointerdown', () => audio(), { once: true });
 
 /** tek nota: dalga, frekans (başlangıç → bitiş), süre, ses */

@@ -2,7 +2,7 @@
    Ömür boyu sayaçlar yk-meta’da. Sayılar ECO.meta, metinler DLG.meta. Rastgele sayı çekmez.
    Ödüller kariyer cüzdanına gider (ekran: src/ui/meta.ts). */
 import { ECO } from './content';
-import { load, save } from './storage';
+import { kayitDegisince, load, save } from './storage';
 
 export interface Meta {
   xp: number;
@@ -23,6 +23,7 @@ export function meta(): Meta {
   if (!M || typeof M.xp !== 'number') M = { xp: 0, s: {}, al: {} };
   return M;
 }
+kayitDegisince(() => (M = null));
 const persist = () => save(KEY, JSON.stringify(meta()));
 
 /** seviye n’e (1’den) ulaşmak için toplam XP */

@@ -994,7 +994,23 @@
      "{polis}",
      "Avukatınız yanlış karakolu aramış. Kusura bakmayın."
     ]
-   ]
+   ],
+   "_failSon": "Reklam izleyen kaybetmez: avukat yetişemese bile araç bağlanmaz, küçük ceza kesilir.",
+   "failSon": [
+    "{polis}",
+    "Yine de arkadan yirmi araç korna çalıyor, sizinle uğraşamam. ₺{ceza} ceza yazdım, hadi yol alın."
+   ],
+   "failSon+": [
+    [
+     "{polis}",
+     "Mesaim de bitiyor zaten. ₺{ceza} öde, araç sende kalsın."
+    ],
+    [
+     "{polis}",
+     "Avukat yok ama azim var. ₺{ceza} ceza, bir daha gözüme görünme."
+    ]
+   ],
+   "cezaToast": "Araç sende kaldı. Ceza: −₺{ceza}"
   }
  },
  "sting": {
@@ -2407,13 +2423,30 @@
      "{polis}",
      "Telefonu kapatın lütfen, burası karakol, akraba buluşması değil."
     ]
-   ]
+   ],
+   "_failSon": "Reklam izleyen kaybetmez: torpil tutmasa bile nezaret yok, küçük ceza kesilir.",
+   "failSon": [
+    "{polis}",
+    "Ama cesaretin hoşuma gitti. ₺{ceza} ceza, nezaretin de anahtarı kayıp zaten. Git."
+   ],
+   "failSon+": [
+    [
+     "{polis}",
+     "Nezaret dolu, senin gibi beş kişi var. ₺{ceza} ceza, yürü."
+    ],
+    [
+     "{polis}",
+     "Çay demlenmiş, seninle uğraşırken soğuyor. ₺{ceza} öde, git."
+    ]
+   ],
+   "cezaToast": "Nezaretten yırttın. Ceza: −₺{ceza}"
   }
  },
  "ads": {
   "title": "Reklam",
   "body": "Gerçek uygulamada burada ödüllü bir video oynar.",
-  "once": "Bu hakkı bu oyunda zaten kullandın."
+  "once": "Bu hakkı bu oyunda zaten kullandın.",
+  "olmadi": "Reklam yüklenemedi ya da yarıda kaldı. Hakkın duruyor."
  },
  "intel": {
   "button": "📻",
@@ -4323,6 +4356,7 @@
   "takip": "Kamera aracın yönünü izlesin (ekran döner; kaydırma araca göre: yukarı düz, sol/sağ dön)"
  },
  "juice": {
+  "hatira": {"iyi": true, "metin": ["HATIRASI KALDI!", "KIRK YILLIK DOST!", "AİLEDEN SAYILIRSIN!"]},
   "iade": {"iyi": true, "metin": ["DÜRÜST ŞOFÖR!", "HELAL SÜT!", "BEŞ YILDIZ!"]},
   "hasar": {"iyi": false, "metin": ["KÜT!", "KAPORTA GİTTİ!"]},
   "_not": "Ödül/ceza damgaları (src/ui/juice.ts). iyi: sarı patlama, kotu: kırmızı damga. {n}: kombo sayısı. Taksici ve Tag’ci aynı olaya farklı bakar.",
@@ -6086,6 +6120,159 @@
     "He drive fast like Formula. I like!",
     "Taksi... how you say... macera?"
    ]
+  },
+  "cevap": {
+   "_not": "Yorumlara sürücü yanıtı (src/ui/reviews.ts, kural src/sim/career.ts → yorumYanitla). Her yorumda üç seçenek: espri (XP), yapici (semt itibarı), ters (yalnız iç ferahlığı). Önce yorumun etiketi, yoksa rol havuzu; 4–5 yıldızlı etiketli yorumda iyi havuzu.",
+   "dugme": "Cevapla",
+   "soru": "Ne yazalım?",
+   "vazgec": "Vazgeç",
+   "baslik": "Sürücü yanıtı",
+   "xp": "Okuyanlar güldü: +{xp} XP",
+   "itibar": "{semt} bu olgunluğu sevdi: itibar +{n}",
+   "yapiciXp": "Olgun cevap: +{xp} XP",
+   "ters": "İçin ferahladı. Başka bir faydası yok.",
+   "taxi": {
+    "espri": [
+     "Abi cam açıktı, esiyordu, taksimetre de üşüdü hızlandı.",
+     "Yıldızın kalanını gökyüzünde bıraktım, gece bakarsın.",
+     "Klima bozuk değildi, araç nostaljik.",
+     "Kestirme biliyordum da manzarayı sen istersin sandım.",
+     "Süspansiyon yok diyorlar, var; o da mesaiye geç geliyor."
+    ],
+    "yapici": [
+     "Kusura bakma, bir dahakine çay benden.",
+     "Haklısın, gün uzundu, sana denk geldi. Telafi ederim.",
+     "Not aldım. Bir dahaki sefere düz yol, serin araba.",
+     "Uyarın için sağ ol, koltuğu da camı da elden geçirdim."
+    ],
+    "ters": [
+     "Müslüm’e laf ettirmem.",
+     "Beğenmeyen dolmuşa binsin, orada koltuk da yok.",
+     "Bir yıldız mı? Ben de sana yolcu olarak bir verdim.",
+     "Kapıyı çarptın, onu niye yazmadın?"
+    ]
+   },
+   "tag": {
+    "espri": [
+     "Harita “sağa dön” dedi, ben de hayatımı sorguladım.",
+     "Etrafa bakmıyordum, şehre hayranım.",
+     "Araba küçük değil, samimi.",
+     "Beş dakika yazdım ama hangi gezegenin beşi yazmadım.",
+     "Simit önceki yolcudan mirastı, geleneğe sahip çıktık."
+    ],
+    "yapici": [
+     "Kusura bakma, bir dahakine su da benden şarj da.",
+     "Haklısın, erken çıkıp erken geleceğim.",
+     "Not aldım: tam kapıda indirme, tam vaktinde alma.",
+     "Sağ ol, arabayı baştan sona temizledim."
+    ],
+    "ters": [
+     "Beğenmedin de niye inerken “devam et” dedin?",
+     "Uçak değil bu, arada bir duracağız.",
+     "Koltuk senin, sabır benimdi. Bitti.",
+     "Kapıyı çarptın, onu niye yazmadın?"
+    ]
+   },
+   "etiket": {
+    "taxiUzatma": {
+     "espri": [
+      "Yol uzamadı, şehir genişledi.",
+      "Buna “panoramik güzergâh” diyoruz, ek ücreti de aldık zaten."
+     ],
+     "yapici": [
+      "Haklısın, yol uzadı. Bir dahakine rotayı sen söyle.",
+      "Kusura bakma, bir dahaki yolculuk en kestirmeden."
+     ],
+     "ters": [
+      "Trafiği ben mi icat ettim?",
+      "Navigasyona güvenen navigasyonla evlensin."
+     ]
+    },
+    "taxiSikayet": {
+     "espri": [
+      "Şikayet hattında çalan müzik nasıldı, güzel miydi?",
+      "Şikayetini çerçevelettim, ruhsatın yanında duruyor."
+     ],
+     "yapici": [
+      "Haklıydın, cezamı ödedim. Bir dahakine çay benden.",
+      "Kusur bendeydi. Tekrar bin, unutturayım."
+     ],
+     "ters": [
+      "Şikayet et, zaten sırada üç kişi daha var.",
+      "O gün sen de pek melek sayılmazdın."
+     ]
+    },
+    "tagSikayet": {
+     "espri": [
+      "Şikayetin merkeze ulaştı, merkez de benim kuzen.",
+      "Geç kaldık ama sağ kaldık."
+     ],
+     "yapici": [
+      "Haklısın, geç kaldım. Bir dahakine kestirmeden.",
+      "Kusura bakma, telafisi bir su bir şarj benden."
+     ],
+     "ters": [
+      "Acelen varsa dün çıksaydın.",
+      "Şikayet düğmesini bulana kadar varmıştık."
+     ]
+    },
+    "turist": {
+     "espri": [
+      "Very sorry my friend, taksimetre jet lag oldu.",
+      "Thank you! Next time: same price, more story."
+     ],
+     "yapici": [
+      "Sorry my friend, bir dahakine çay ve doğru fiyat.",
+      "Thank you, yine gel, bu sefer düz yoldan."
+     ],
+     "ters": [
+      "Same city, different price. Welcome!",
+      "You wanted adventure, I gave adventure."
+     ]
+    },
+    "kopru": {
+     "espri": [
+      "Köprü trafiği değil o, Boğaz’da açık hava sineması.",
+      "İki kıta gördün, tek yıldız verdin."
+     ],
+     "yapici": [
+      "Köprü bizi de bitirdi, bir dahakine erken geçeriz.",
+      "Sabrın için sağ ol, manzara benden olsun."
+     ],
+     "ters": [
+      "Köprüyü ben mi yaptım?",
+      "Yüzerek geç o zaman."
+     ]
+    },
+    "esyaOkut": {
+     "espri": [
+      "Eşya bende değil, ama selamı var.",
+      "Bulursam haber veririm. Buldum da haber vermiyorum."
+     ],
+     "yapici": [
+      "Mahcubum, bir daha olmayacak.",
+      "Haklısın, bunun lafı olmaz. Özür dilerim."
+     ],
+     "ters": [
+      "Ben mi unuttum, sen mi?",
+      "Koltuk emanet dolabı değil."
+     ]
+    }
+   },
+   "iyi": {
+    "espri": [
+     "Altıncı yıldızı da nakit alırım.",
+     "Annem miydi bu yorumu yazan?"
+    ],
+    "yapici": [
+     "Ağzına sağlık, kapım hep açık.",
+     "Senin gibi yolcu oldukça bu direksiyon bırakılmaz."
+    ],
+    "ters": [
+     "Beş yıldız güzel de bahşiş nerede?",
+     "Tamam, şımartma şimdi."
+    ]
+   }
   }
  },
  "oda": {
@@ -6663,7 +6850,8 @@
    "fx": "TELSİZ!",
    "oldu": "“Meslektaşlar, {semt} tarafında Tag var!” {n} taksi peşine düştü.",
    "hedefYok": "Yakında açığa çıkmış Tag yok, telsizi boşuna meşgul etme.",
-   "taksiYok": "Telsizden ses yok: yakında boş meslektaş kalmamış."
+   "taksiYok": "Telsizden ses yok: yakında boş meslektaş kalmamış.",
+   "ipucu": "Tag gördün! SIKIŞTIR’a bas, meslektaşlar önünü kessin."
   },
   "tag": {
    "dugme": "GİZLEN",
@@ -6672,14 +6860,16 @@
    "oldu": "Uygulama kapalı: {sn} saniye sıradan bir araçsın. Yolcu da alamazsın.",
    "koptu": "Uygulama kapalı: {n} araç izini kaybetti!",
    "bitti": "Uygulama yeniden açık. Gözler üstünde.",
-   "cevirme": "Sivil çevirme sana bakmadı bile: gizli mod işe yaradı."
+   "cevirme": "Sivil çevirme sana bakmadı bile: gizli mod işe yaradı.",
+   "ipucu": "Taksici ya da polis yaklaştı! GİZLEN’e bas, birkaç saniye seni kimse görmesin."
   },
   "police": {
    "dugme": "TARA",
    "aria": "Plaka tara",
    "fx": "TARAMA",
    "oldu": "Plaka tarandı: çevrede {n} şüpheli araç işaretlendi.",
-   "bos": "Plaka tarandı: çevre temiz. Tarama {sn} sn açık."
+   "bos": "Plaka tarandı: çevre temiz. Tarama {sn} sn açık.",
+   "ipucu": "TARA’ya bas: çevredeki yolcu taşıyan Tag’ler ve kavgacı taksiciler işaretlensin."
   }
  },
  "mikro": {
@@ -6729,5 +6919,665 @@
    "Umarım duyduklarım doğru değildir."
   ],
   "haritaNot": " · Renkli nokta: semtteki itibarın"
+ },
+ "mudavimHikaye": {
+  "_not": "Müdavimlerin 4 bölümlük hikâyeleri (kariyer; src/sim/hikaye.ts, kart src/dialog/rideEvents.ts → hikayeOlay). İlişki eksideyse bölüm açılmaz. iliski: ilişkiye, bahsis: kasaya. hatira: 4. bölümden sonra kalan hatıra; manset: o günün gazete manşeti ({ad}: oyuncu). Her iki rolde de çıkar, role özgü söz yazılmaz.",
+  "baslik": "{ad} · {n}. bölüm",
+  "albumBaslik": "Müdavimler",
+  "albumNot": "Müdavimler kendi semtinde bekler; haritada yıldızla görünür. Her binişte hikâyelerinin bir bölümü açılır.",
+  "durum": "{semt} · {n}/4 bölüm",
+  "kus": "Küs: önce gönlünü al",
+  "kazandin": "Müdavim hatırası: {hatira}. {ad} zarfı uzattı: +₺{odul}",
+  "devam": "Sonra ne oldu? Bir dahaki binişte.",
+  "nuri": {
+   "hatira": {
+    "ad": "Uğurlu zar",
+    "d": "Kırk yıllık küslüğü bitiren düşeşin zarı."
+   },
+   "manset": [
+    "KIRK YILLIK TAVLA KÜSLÜĞÜ {ad} SAYESİNDE BİTTİ!"
+   ],
+   "bolumler": [
+    {
+     "acilis": "Şu kucağımdaki tavlayı görüyor musun evladım? Seksen yediden beri açılmadı.",
+     "soru": "Rıfat’la son elde düşeş attım, “zarı tuttun” dedi. Kırk yıldır küsüz. Sen olsan ne yapardın?",
+     "secenekler": [
+      {
+       "t": "Arardım be Nuri Bey, ömür kısa.",
+       "cevap": "Ararım da... telefonu hâlâ jetonlu sanıyor o.",
+       "iliski": 2,
+       "bahsis": 100
+      },
+      {
+       "t": "Tuttun mu peki zarı?",
+       "cevap": "Hşşt! Camı kapat. Azıcık yuvarlamış olabilirim.",
+       "iliski": 1,
+       "bahsis": 200
+      },
+      {
+       "t": "Tavlayı satardım.",
+       "cevap": "Tavla satılır mı evladım? Sen iyi misin?",
+       "iliski": -1,
+       "bahsis": 0
+      }
+     ]
+    },
+    {
+     "acilis": "Rıfat’a mektup yazdım. Üç sayfa. İki sayfası düşeşi anlatıyor.",
+     "soru": "Sonuna ne yazayım, “sevgilerle” mi, “rövanşa beklerim” mi?",
+     "secenekler": [
+      {
+       "t": "“Çayı ben koydum, gel” yazın.",
+       "cevap": "Vay be. Kırk yılın lafını iki kelimede bitirdin.",
+       "iliski": 2,
+       "bahsis": 150
+      },
+      {
+       "t": "“Rövanşa beklerim” yazın.",
+       "cevap": "Damarına basalım diyorsun. Gelir, sırf inadından gelir.",
+       "iliski": 1,
+       "bahsis": 150
+      },
+      {
+       "t": "Boş verin, emoji atın.",
+       "cevap": "Emoji kim, Rıfat’ın torunu mu?",
+       "iliski": 0,
+       "bahsis": 50
+      }
+     ]
+    },
+    {
+     "acilis": "Rıfat cevap yazmış: “Cuma, bizim kahve. Zarı ben getiriyorum.”",
+     "soru": "Elim ayağım titriyor. Kahvenin önünden mi geçsek, yoksa eve mi dönsek?",
+     "secenekler": [
+      {
+       "t": "Kahveye. Ben kapıda beklerim.",
+       "cevap": "Sen bekleme, ben yenilirken kimse görmesin. Ama sağ ol.",
+       "iliski": 2,
+       "bahsis": 200
+      },
+      {
+       "t": "Önce iki el bende ısının.",
+       "cevap": "Gözüm yolda evladım, senin de yolda olsun!",
+       "iliski": 1,
+       "bahsis": 100
+      },
+      {
+       "t": "Eve dönelim, seneye gidersiniz.",
+       "cevap": "Seneye mi? Ben muz bile alırken yeşilini almıyorum artık.",
+       "iliski": -1,
+       "bahsis": 0
+      }
+     ]
+    },
+    {
+     "acilis": "Gittim! Rıfat kapıda duruyordu. Saçı dökülmüş, huyu aynı.",
+     "soru": "İlk eli attım: düşeş! Rıfat bana baktı, ben ona baktım. Ne dedi dersin?",
+     "secenekler": [
+      {
+       "t": "“Yine tuttun” demiştir.",
+       "cevap": "Aynen öyle dedi! Sonra sarıldık, ağladık, çay soğudu.",
+       "iliski": 2,
+       "bahsis": 300
+      },
+      {
+       "t": "Bir şey diyememiştir.",
+       "cevap": "Diyemedi. Gözleri doldu. Sonra hesabı bana kilitledi.",
+       "iliski": 2,
+       "bahsis": 300
+      },
+      {
+       "t": "“Rövanş” demiştir.",
+       "cevap": "Dedi! Artık her cuma. Kırk yılın rövanşı var önümüzde.",
+       "iliski": 2,
+       "bahsis": 300
+      }
+     ]
+    }
+   ]
+  },
+  "sevgul": {
+   "hatira": {
+    "ad": "Paşa’nın zilli tasması",
+    "d": "Kedi balıkçıda kaldı, tasması sende."
+   },
+   "manset": [
+    "KAYIP KEDİ PAŞA BULUNDU: {ad} İZİNİ SÜRDÜ, KEDİ DÖNMEK İSTEMEDİ!"
+   ],
+   "bolumler": [
+    {
+     "acilis": "Canım, perişanım. Paşa kayıp. Kedim. Safkan, bir de aksi.",
+     "soru": "Yüz elli afiş bastırdım ama fotoğrafta gözü kapalı çıkmış. Olur mu böyle?",
+     "secenekler": [
+      {
+       "t": "Olur, uyurken tanırlar.",
+       "cevap": "Haklısın, zaten günün yirmi saati uyuyor.",
+       "iliski": 2,
+       "bahsis": 150
+      },
+      {
+       "t": "Yanına balık fotoğrafı koyun.",
+       "cevap": "Kedi afiş okur mu canım? Okur mu? Paşa okur.",
+       "iliski": 1,
+       "bahsis": 150
+      },
+      {
+       "t": "Yeni kedi alın.",
+       "cevap": "Ben bunu duymadım. Paşa da duymadı.",
+       "iliski": -1,
+       "bahsis": 0
+      }
+     ]
+    },
+    {
+     "acilis": "İhbar geldi! “Beyaz, şişman, herkese tepeden bakıyor” dediler. Koştum.",
+     "soru": "Meğer karşı apartmanın yöneticisiymiş. Şimdi nereye baksam?",
+     "secenekler": [
+      {
+       "t": "Balık kokan yere bakın.",
+       "cevap": "Balık! Tabii ya. Ben mama markası soruyordum esnafa.",
+       "iliski": 2,
+       "bahsis": 200
+      },
+      {
+       "t": "Yöneticiye de sahip çıkın.",
+       "cevap": "Ay güldürme, makyajım akacak.",
+       "iliski": 1,
+       "bahsis": 150
+      },
+      {
+       "t": "Kedi bu, acıkınca döner.",
+       "cevap": "Paşa acıkınca dönmez canım, garson çağırır.",
+       "iliski": 0,
+       "bahsis": 50
+      }
+     ]
+    },
+    {
+     "acilis": "Balıkçı Cemal aramış: “Hanımefendi, sizin kedi üç haftadır burada, maaş istiyor.”",
+     "soru": "Gidip alsam küser mi? Bırakıp mı gitti sence beni?",
+     "secenekler": [
+      {
+       "t": "Küsmez, özlemiştir.",
+       "cevap": "Özledi mi? Kamerada beni görünce kapattı gözlerini. Aynı afişteki gibi.",
+       "iliski": 2,
+       "bahsis": 200
+      },
+      {
+       "t": "Eli boş gitmeyin.",
+       "cevap": "Lüfer aldım. Balıkçıya balık götürüyorum, düştüğüm hale bak.",
+       "iliski": 1,
+       "bahsis": 200
+      },
+      {
+       "t": "Tasmasından tutup getirin.",
+       "cevap": "Paşa’yı mı? Sen hiç kedi görmemişsin.",
+       "iliski": -1,
+       "bahsis": 0
+      }
+     ]
+    },
+    {
+     "acilis": "Gittim gördüm. Tezgâhın üstünde yatıyor, iki kilo almış, adı da “Müdür” olmuş.",
+     "soru": "Gelmedi benimle canım. Ama bileğime sürtündü. Doğru mu yaptım bırakmakla?",
+     "secenekler": [
+      {
+       "t": "Doğru. O orada mutlu.",
+       "cevap": "Her pazar ziyaretine gidiyorum. Randevuyla.",
+       "iliski": 2,
+       "bahsis": 350
+      },
+      {
+       "t": "Kediyi kim almış ki zaten.",
+       "cevap": "Biz onlarınız, değil mi? Evet canım, evet.",
+       "iliski": 2,
+       "bahsis": 350
+      },
+      {
+       "t": "Balıkçıya da siz taşının.",
+       "cevap": "Yalıyı satıp balıkçıya mı... Dur, hesap yapayım.",
+       "iliski": 2,
+       "bahsis": 350
+      }
+     ]
+    }
+   ]
+  },
+  "kaan": {
+   "hatira": {
+    "ad": "Mezuniyet püskülü",
+    "d": "Altı yılda biten dört yıllık okulun hatırası."
+   },
+   "manset": [
+    "ALTI YILLIK ÖĞRENCİ MEZUN OLDU, KÜRSÜDEN {ad} İSMİNİ OKUDU!"
+   ],
+   "bolumler": [
+    {
+     "acilis": "Abi finali kaçırdım. Alarmı kurmuşum ama hesap makinesine.",
+     "soru": "Hocaya ne diyeyim? İnandırıcı bir şey lazım.",
+     "secenekler": [
+      {
+       "t": "Doğruyu söyle, güler geçer.",
+       "cevap": "Söyledim abi, güldü. Geçmedi ama güldü.",
+       "iliski": 2,
+       "bahsis": 50
+      },
+      {
+       "t": "“Köprü kapalıydı” de.",
+       "cevap": "Hoca da köprüden geliyormuş abi... Yanımdan el sallamış.",
+       "iliski": 0,
+       "bahsis": 0
+      },
+      {
+       "t": "Büyükanneni araya sok.",
+       "cevap": "Üç kere kullandım abi. Dördüncüde hoca çelenk yollayacaktı.",
+       "iliski": 1,
+       "bahsis": 50
+      }
+     ]
+    },
+    {
+     "acilis": "Bitirme projemi buldum abi: İstanbul trafiğini çözen program.",
+     "soru": "Üç gün çalıştı, sonunda tek satır cevap verdi: “Taşının.” Ne yapsam?",
+     "secenekler": [
+      {
+       "t": "O satırı kapağa yaz.",
+       "cevap": "Abi deha mısın? Tez adı: “Taşının: Bir Trafik Çözümü.”",
+       "iliski": 2,
+       "bahsis": 80
+      },
+      {
+       "t": "Yağmur ekle, belki yumuşar.",
+       "cevap": "Ekledim. Bilgisayar kendini kapattı abi.",
+       "iliski": 1,
+       "bahsis": 80
+      },
+      {
+       "t": "Program haklı.",
+       "cevap": "Haklı da abi, haklı olmaktan geçer not vermiyorlar.",
+       "iliski": 1,
+       "bahsis": 50
+      }
+     ]
+    },
+    {
+     "acilis": "Yarın jüri var. Gömleği ütüledim, ütü izi köprü şeklinde çıktı.",
+     "soru": "Jüri “bu ne işe yarar” derse ne diyeyim?",
+     "secenekler": [
+      {
+       "t": "“Siz buraya kaçta çıktınız” de.",
+       "cevap": "Oha. İkisi zaten geç kalacak, üçüncüsü yolda uyuyacak!",
+       "iliski": 2,
+       "bahsis": 100
+      },
+      {
+       "t": "Gömleği göster.",
+       "cevap": "Görsel malzeme! Abi sen niye hoca değilsin?",
+       "iliski": 1,
+       "bahsis": 100
+      },
+      {
+       "t": "Ağla.",
+       "cevap": "Plan B oydu zaten abi. Plan C de oydu.",
+       "iliski": 0,
+       "bahsis": 50
+      }
+     ]
+    },
+    {
+     "acilis": "Abi GEÇTİM! Jürinin biri trafikte kalmış, telefondan “haklı çocuk” demiş!",
+     "soru": "Kep töreninde iki kelime konuşacağım. Kime teşekkür edeyim?",
+     "secenekler": [
+      {
+       "t": "Annene et, gerisini boş ver.",
+       "cevap": "Ettim abi, annem ağladı. Sonra seni de söyledim, sana da ağladı.",
+       "iliski": 2,
+       "bahsis": 200
+      },
+      {
+       "t": "Trafiğe et.",
+       "cevap": "“Bana düşünecek zamanı veren trafiğe...” Alkış kıyamet!",
+       "iliski": 2,
+       "bahsis": 200
+      },
+      {
+       "t": "Alarma et.",
+       "cevap": "Bu sefer telefona kurdum abi. Büyüdüm ben.",
+       "iliski": 2,
+       "bahsis": 200
+      }
+     ]
+    }
+   ]
+  },
+  "melek": {
+   "hatira": {
+    "ad": "Dükkân anahtarlığı",
+    "d": "Üstünde “Melek Abla’nın Böreği” yazıyor. Sana börek hep bedava."
+   },
+   "manset": [
+    "BÖREK KUYRUĞU CADDEYE TAŞTI, İLK TEPSİYİ {ad} TAŞIDI!"
+   ],
+   "bolumler": [
+    {
+     "acilis": "Oğlum şu tepsiyi arkaya koyayım mı? Kırk kişilik börek. Pazarda satacağım.",
+     "soru": "Komşular “hayrına ver” diyor. Sen ne diyorsun, satayım mı?",
+     "secenekler": [
+      {
+       "t": "Sat ablam, emeğin var.",
+       "cevap": "Vallahi benim de içimden o geçiyordu. Al şu köşeyi, sıcak sıcak.",
+       "iliski": 2,
+       "bahsis": 60
+      },
+      {
+       "t": "Önce ben bir tadayım.",
+       "cevap": "Tat evladım tat. Dörttü o, dört dilim yedin.",
+       "iliski": 1,
+       "bahsis": 60
+      },
+      {
+       "t": "Hazırı daha ucuz.",
+       "cevap": "Hazır mı? İn aşağı. Yok, araba senin. İyi, konuşma o zaman.",
+       "iliski": -1,
+       "bahsis": 0
+      }
+     ]
+    },
+    {
+     "acilis": "Börekler yarım saatte bitti! Şimdi tabela lazımmış, damat öyle diyor.",
+     "soru": "Damat “Melek’s Börek House” yazdıralım diyor. Beğendin mi?",
+     "secenekler": [
+      {
+       "t": "“Melek Abla’nın Böreği” yeter.",
+       "cevap": "Hah! Ben de “haus” ne, evde mi satıyoruz dedim.",
+       "iliski": 2,
+       "bahsis": 100
+      },
+      {
+       "t": "Damat bilir.",
+       "cevap": "Damat geçen sene de deve kuşu bilirdi. Hâlâ bir tanesi balkonda.",
+       "iliski": 0,
+       "bahsis": 50
+      },
+      {
+       "t": "Tabelaya resmini koy.",
+       "cevap": "Oklavalı mı olsun, oklavasız mı? Oklavalı, ciddiye alsınlar.",
+       "iliski": 1,
+       "bahsis": 100
+      }
+     ]
+    },
+    {
+     "acilis": "Evladım dükkân tuttum! İki masa, dört tabure, bir de sinek.",
+     "soru": "Açılışa plazadan iki yüz kişilik sipariş geldi. Yetişir mi?",
+     "secenekler": [
+      {
+       "t": "Yetişir, tepsileri ben taşırım.",
+       "cevap": "Kurban olayım! Kemeri tepsilere tak, sana gerek yok.",
+       "iliski": 2,
+       "bahsis": 150
+      },
+      {
+       "t": "Apartmanı topla ablam.",
+       "cevap": "Topladım. Üçüncü kat kıyma, dördüncü kat dedikodu yapıyor.",
+       "iliski": 1,
+       "bahsis": 150
+      },
+      {
+       "t": "Yüz yaz, yarısını göm.",
+       "cevap": "Müşteriye mi yalan söyleyeyim? Annen duymasın bunu.",
+       "iliski": -1,
+       "bahsis": 0
+      }
+     ]
+    },
+    {
+     "acilis": "Dükkânın önünde kuyruk var, kuyruğun sonunda zabıta var. Meğer o da sıradaymış!",
+     "soru": "Bugün kurdeleyi kesiyoruz. Makası kime vereyim?",
+     "secenekler": [
+      {
+       "t": "Kendin kes ablam, senin emeğin.",
+       "cevap": "Kestim! Ağladım. Hamura damladı, o tepsi daha güzel oldu.",
+       "iliski": 2,
+       "bahsis": 250
+      },
+      {
+       "t": "Zabıtaya ver, sevinir.",
+       "cevap": "Verdim. Adam kurdeleyi ölçtü, “üç santim taşıyor” dedi. Sonra yedi.",
+       "iliski": 2,
+       "bahsis": 250
+      },
+      {
+       "t": "Damada ver.",
+       "cevap": "Verdim, parmağını kesti. Ama deve kuşunu getirmemişti, şükür.",
+       "iliski": 2,
+       "bahsis": 250
+      }
+     ]
+    }
+   ]
+  },
+  "tarik": {
+   "hatira": {
+    "ad": "Son kravat",
+    "d": "Tarık Bey’in çıkarıp torpidona bıraktığı lacivert kravat."
+   },
+   "manset": [
+    "PLAZAYI BIRAKTI, SİMİT TEZGÂHI AÇTI: “FİKRİ {ad} İLE YOLDA KONUŞTUK”"
+   ],
+   "bolumler": [
+    {
+     "acilis": "Toplantıya gidiyorum. Konusu: toplantıları azaltmak. Üç saat sürecek.",
+     "soru": "Dürüst ol: ben mutlu birine benziyor muyum?",
+     "secenekler": [
+      {
+       "t": "Kravatınız mutlu değil.",
+       "cevap": "Kravatım... Haklısın. Kravatım yıllardır mutsuz.",
+       "iliski": 2,
+       "bahsis": 200
+      },
+      {
+       "t": "Çok yorgunsunuz.",
+       "cevap": "Takvimime “yorgunluk” diye bir saat açtım. Ertelendi.",
+       "iliski": 1,
+       "bahsis": 200
+      },
+      {
+       "t": "Maaşınız mutludur.",
+       "cevap": "O mutlu. Hiç görüşemiyoruz ama mutlu.",
+       "iliski": 0,
+       "bahsis": 150
+      }
+     ]
+    },
+    {
+     "acilis": "İstifa mektubumu yazdım. Konu satırı: “Döngüyü kapatalım.”",
+     "soru": "Eşim “simit bile satsan yanındayım” dedi. Ciddi midir?",
+     "secenekler": [
+      {
+       "t": "Ciddiyse kaçırmayın.",
+       "cevap": "Simit... Marjı yüksek. Dur, ben bunu bir düşüneyim.",
+       "iliski": 2,
+       "bahsis": 200
+      },
+      {
+       "t": "Simit satmak kolay değil.",
+       "cevap": "Sekiz yıl sunum sattım. Simidin en azından ortası boş, dürüst.",
+       "iliski": 1,
+       "bahsis": 200
+      },
+      {
+       "t": "Mektubu yarın yollayın.",
+       "cevap": "Üç yıldır “yarın yollarım” diyorum. Bu da dosyanın adı.",
+       "iliski": 0,
+       "bahsis": 100
+      }
+     ]
+    },
+    {
+     "acilis": "Mektubu verdim. Müdür “sinerjimizi bozuyorsun” dedi. Sinerji neymiş, sordum. Bilmiyormuş.",
+     "soru": "Şimdi camekân bakıyorum. Kırmızı mı, sarı mı?",
+     "secenekler": [
+      {
+       "t": "Kırmızı. İstanbul kırmızı sever.",
+       "cevap": "Bunu bir slaytta yirmi sayfada anlatırlardı. Sen üç kelimede bitirdin.",
+       "iliski": 2,
+       "bahsis": 250
+      },
+      {
+       "t": "Sarı, uzaktan görünür.",
+       "cevap": "Görünürlük. Bak yine plaza lafı ettim, kusura bakma.",
+       "iliski": 1,
+       "bahsis": 250
+      },
+      {
+       "t": "Şeffaf, minimal olsun.",
+       "cevap": "Az daha zorlasan bana fincanda simit sattıracaksın.",
+       "iliski": 0,
+       "bahsis": 100
+      }
+     ]
+    },
+    {
+     "acilis": "İlk gün üç yüz simit! Eski müdürüm de geldi, fatura istedi.",
+     "soru": "Şu kravatı artık çıkarıyorum. Sence takım elbiseyle simitçi olur mu?",
+     "secenekler": [
+      {
+       "t": "Olur, güven verir.",
+       "cevap": "“Kurumsal simitçi” diye yazmışlar internette. Kuyruk var, kuyruk!",
+       "iliski": 2,
+       "bahsis": 400
+      },
+      {
+       "t": "Önlük takın, rahat edin.",
+       "cevap": "Taktım. Cebinden toplantı çıkmıyor, sadece susam.",
+       "iliski": 2,
+       "bahsis": 400
+      },
+      {
+       "t": "Kravatı bana verin.",
+       "cevap": "Al, torpidonda dursun. Sıkılırsan bağlama, bana gel simit ye.",
+       "iliski": 2,
+       "bahsis": 400
+      }
+     ]
+    }
+   ]
+  },
+  "hans": {
+   "hatira": {
+    "ad": "Hans’ın nazar boncuğu",
+    "d": "Üstünde “Made in Eminönü” yazıyor. Kendisi de artık öyle."
+   },
+   "manset": [
+    "ALMAN TURİST YERLEŞTİ, İLK YOL TARİFİNİ {ad} ÖĞRETTİ!"
+   ],
+   "bolumler": [
+    {
+     "acilis": "My friend! Ben Türkçe öğreniyorum. Bugün kelime: “estağfurullah”. Üç gündür çalışıyorum.",
+     "soru": "Bir kelime daha ver bana. En önemli kelime hangisi?",
+     "secenekler": [
+      {
+       "t": "“Hallederiz.”",
+       "cevap": "Hal-le-de-riz. What does it mean? ...Hiçbir şey? Her şey? Wunderbar!",
+       "iliski": 2,
+       "bahsis": 150
+      },
+      {
+       "t": "“Kolay gelsin.”",
+       "cevap": "Kolay gelsin! Polise dedim, simitçiye dedim, heykele dedim. Çok güzel.",
+       "iliski": 2,
+       "bahsis": 150
+      },
+      {
+       "t": "“Çay.”",
+       "cevap": "Bunu biliyorum. On dört tane içtim bugün. Eye... gözüm kapanmıyor.",
+       "iliski": 1,
+       "bahsis": 100
+      }
+     ]
+    },
+    {
+     "acilis": "Kapalıçarşı’ya gittim. I only looked. Sadece baktım.",
+     "soru": "Şimdi dört halım var. How did this happen?",
+     "secenekler": [
+      {
+       "t": "Çayı kabul ettin, değil mi?",
+       "cevap": "Elma çayı! Yes! Tuzak o muydu? Çok lezzetli tuzak.",
+       "iliski": 2,
+       "bahsis": 150
+      },
+      {
+       "t": "Normal, bende altı tane var.",
+       "cevap": "Then I am still tourist. İki tane daha almam lazım.",
+       "iliski": 1,
+       "bahsis": 150
+      },
+      {
+       "t": "İade et.",
+       "cevap": "İade sordum. Bana bir halı daha gösterdi.",
+       "iliski": 0,
+       "bahsis": 50
+      }
+     ]
+    },
+    {
+     "acilis": "Dün düğüne gittim. Kimin düğünü? I don’t know. Kapıdan geçiyordum.",
+     "soru": "Halayın başına beni koydular, mendil verdiler. Mendil ne yapılır?",
+     "secenekler": [
+      {
+       "t": "Sallarsın, gerisi gelir.",
+       "cevap": "Salladım! Üç saat! Omuzum yok artık ama ailem var.",
+       "iliski": 2,
+       "bahsis": 200
+      },
+      {
+       "t": "Baştaki yorulana kadar bırakmaz.",
+       "cevap": "Kimse söylemedi! Sabah dörtte buldular beni, hâlâ sallıyordum.",
+       "iliski": 1,
+       "bahsis": 200
+      },
+      {
+       "t": "Burnunu silersin.",
+       "cevap": "...I did that. Çok sessiz oldular.",
+       "iliski": -1,
+       "bahsis": 0
+      }
+     ]
+    },
+    {
+     "acilis": "Büyük haber! Ev tuttum burada. Balkondan deniz görünüyor. Yani, eğilince.",
+     "soru": "Bugün bir turist bana yol sordu. Ne dedim, tahmin et!",
+     "secenekler": [
+      {
+       "t": "“Düz git, sor.”",
+       "cevap": "EVET! Düz git, orada sorarsın! Ben de bilmiyorum ama kesin konuştum!",
+       "iliski": 2,
+       "bahsis": 300
+      },
+      {
+       "t": "“Hallederiz.”",
+       "cevap": "Hallederiz dedim, koluna girdim, çay içtik. Hâlâ yolu bilmiyor.",
+       "iliski": 2,
+       "bahsis": 300
+      },
+      {
+       "t": "“Çok uzak, yürünmez.”",
+       "cevap": "Üç yüz metreydi! Now I am İstanbullu, değil mi?",
+       "iliski": 2,
+       "bahsis": 300
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "kilit": {
+  "_not": "Kademeli açılış (src/sim/kilit.ts): ilk vardiya bitene kadar kapalı bölümler.",
+  "rozet": "1. vardiyayı tamamla",
+  "oda": "Oda, ilk vardiyanı tamamlayınca açılır. Önce şehri bir tanı.",
+  "plaka": "Plaka piyasası ilk vardiyadan sonra açılır.",
+  "doviz": "Döviz bürosu ilk vardiyadan sonra açılır.",
+  "acildi": "Yeni bölümler açıldı: Oda, plaka ve döviz."
  }
 }

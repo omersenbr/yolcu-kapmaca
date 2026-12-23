@@ -7,6 +7,7 @@ import { ORN, WPN, setOrn, setWpn } from '../sim/state';
 import { T, esc, rnd } from '../sim/util';
 import { wIcon } from '../dialog/portraits';
 import * as S from '../sim/shop';
+import { kilitli } from '../sim/kilit';
 import * as K from '../sim/career';
 import { career, saveCareer } from './career';
 import { toast } from './hud';
@@ -65,12 +66,13 @@ export function paintShop() {
     const ready = S.chestReady(now);
     const d = S.dealId(now);
     const kur = c ? K.fx(c) : null;
-    const step = ECO.magaza.kurAdim;
+    const step = ECO.magaza.kurAdim,
+      kapali = kilitli(c);
     body = `<div class="chest ${ready ? 'ready' : ''}" id="chest"><div class="chimg">${CHEST_SVG()}</div><div><b>${esc(U().sandikBaslik)}</b><small>${esc(ready ? U().sandikNot : U().sandikYarin)}</small>
       <button class="sbtn buy" data-sandik ${ready ? '' : 'disabled'}>${esc(ready ? U().sandikAc : U().sandikYarin)}</button></div></div>
       <h4>${esc(U().firsatBaslik)}</h4>${d ? `<small class="shint">${esc(T(U().firsatNot, { indirim: ECO.magaza.firsatIndirim }))}</small><div class="sgrid one">${card(S.itemById(d)!, now, true)}</div>` : `<small class="shint">${esc(U().firsatYok)}</small>`}
-      ${kur ? `<h4>${esc(U().kurBaslik)}</h4><small class="shint">${esc(T(U().kurNot, { kur: kur.alis.toFixed(2) }))}</small>
-      <div class="kurrow"><button class="sbtn" data-kur="al" ${c!.kasa >= step * kur.alis ? '' : 'disabled'}>${esc(T(U().kurAl, { usd: step }))}</button><button class="sbtn" data-kur="sat" ${c!.dolar >= step ? '' : 'disabled'}>${esc(T(U().kurSat, { usd: step }))}</button></div>` : ''}`;
+      ${kur ? `<h4>${esc(U().kurBaslik)}</h4><small class="shint">${esc(kapali ? DLG.kilit.doviz : T(U().kurNot, { kur: kur.alis.toFixed(2) }))}</small>
+      <div class="kurrow"><button class="sbtn" data-kur="al" ${!kapali && c!.kasa >= step * kur.alis ? '' : 'disabled'}>${esc(T(U().kurAl, { usd: step }))}</button><button class="sbtn" data-kur="sat" ${!kapali && c!.dolar >= step ? '' : 'disabled'}>${esc(T(U().kurSat, { usd: step }))}</button></div>` : ''}`;
   } else {
     const order = { siradan: 0, nadir: 1, efsane: 2 } as Record<string, number>;
     const list = S.catalog(tab).sort(

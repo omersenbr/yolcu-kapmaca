@@ -207,5 +207,26 @@ eq(kararOde(c, 'tag', 'avukat') ? kasa2 - c.kasa : -1, 2500, 'avukat sigortası 
 c.kasa = 100;
 eq(kararOde(c, 'taxi', 'cay') ? 1 : 0, 0, 'kasa yetmezse karar alınmaz');
 
+// müdavim hikâyesi ve yorum yanıtı
+const eski2 = K.newCareer(t0) as any;
+delete eski2.mudavimBolum;
+c = K.migrate(eski2);
+eq(Object.keys(c.mudavimBolum).length, 0, 'eski kayda hikâye alanı eklenir');
+K.endShift(c, 5000, 'time', 'tag', t0, 0, bos({ bolum: { nuri: 4, kaan: 2 } }));
+eq(c.mudavimBolum.nuri * 10 + c.mudavimBolum.kaan, 42, 'hikâye bölümleri kaydedildi');
+K.endShift(c, 5000, 'baglandi', 'tag', t0, 0, bos({ bolum: { hans: 4 } }));
+eq(c.mudavimBolum.hans, 3, 'ikramiyesi yanan son bölüm yeniden oynanır');
+c.yorumlar.taxi = [
+  { y: 2, ad: 'A', metin: 'm', semt: 'Şişli' },
+  { y: 5, ad: 'B', metin: 'm' },
+  { y: 5, ad: 'C', metin: 'm', etiket: 'kopru' },
+  { y: 1, ad: 'D', metin: 'm' },
+];
+eq(K.yorumYanitla(c, 'taxi', 0, 'yapici', 'x')!.semt === 'Şişli' ? c.itibar['Şişli'] : -1, ECO.puan.yanitItibar, 'yapıcı yanıt semt itibarı verir');
+eq(K.yorumYanitla(c, 'taxi', 0, 'espri', 'x') === null ? 1 : 0, 1, 'aynı yoruma ikinci yanıt yok');
+eq(K.yorumYanitla(c, 'taxi', 1, 'espri', 'x') === null ? 1 : 0, 1, 'etiketsiz 5 yıldıza yanıt yok');
+eq(K.yorumYanitla(c, 'taxi', 2, 'espri', 'x')!.xp ? 1 : 0, 1, 'özel etiketli yoruma yanıt, XP');
+eq(K.yorumYanitla(c, 'taxi', 3, 'yapici', 'x')!.xp ? 1 : 0, 1, 'semti yazılmamış eski yorumda XP');
+
 console.log(fail ? `\n${fail} test başarısız` : '\nKariyer hesapları doğru');
 process.exit(fail ? 1 : 0);

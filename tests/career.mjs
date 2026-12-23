@@ -15,7 +15,7 @@ await page.addInitScript(() => {
   if (!sessionStorage.getItem('yk-test')) {
     localStorage.clear();
     localStorage.setItem('yk-name', 'Test Reis');
-    localStorage.setItem('yk-geri-sayim', '0'); localStorage.setItem('yk-ogretici', '0');
+    localStorage.setItem('yk-geri-sayim', '0'); localStorage.setItem('yk-ogretici', '0'); localStorage.setItem('yk-hepsi-acik', '1');
     sessionStorage.setItem('yk-test', '1');
   }
 });

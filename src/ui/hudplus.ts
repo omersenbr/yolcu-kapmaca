@@ -87,6 +87,10 @@ export function openPause() {
   G.paused = true;
   $('pauseOv').hidden = false;
 }
+/** oyun akarken molayı açar; sorgu, dövüş, reklam, harita ya da geri sayım sürüyorsa dokunmaz (yasam.ts) */
+export function molaDene() {
+  if (G && !G.over && !G.paused && !G.busy && $('comic').hidden && $('pauseOv').hidden) openPause();
+}
 export function closePause() {
   $('pauseOv').hidden = true;
   if (G && pausedByMe && !G.busy && $('comic').hidden) G.paused = false;
@@ -98,11 +102,6 @@ export function initHudPlus(toMenu: () => void) {
     $('pauseOv').hidden = true;
     pausedByMe = false;
     toMenu();
-  });
-  // telefon başka uygulamaya geçince mola: oyuncu dönünce kaldığı yerden sürer
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) return;
-    if (G && !G.over && !G.paused && !G.busy && $('comic').hidden && $('pauseOv').hidden) openPause();
   });
   // mini harita: dokununca tam şehir haritası açılır (işaret konur)
   initNavMap();

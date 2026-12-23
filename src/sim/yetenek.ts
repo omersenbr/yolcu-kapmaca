@@ -35,23 +35,47 @@ export function yetenek(): boolean {
   }
   return ok;
 }
-function sikistir() {
+const yakin = (a: Ent[]) => a.sort((x, y) => dist(x, G.player) - dist(y, G.player));
+/** sıkıştırılacak Tag */
+function hedefBul(): Ent | undefined {
   const Y = ECO.yetenek.taxi,
-    P = G.player,
-    yakin = (a: Ent[]) => a.sort((x, y) => dist(x, P) - dist(y, P));
+    P = G.player;
   // önce açığa çıkmış ya da kovalanan Tag, yoksa oyuncunun gözünün önünde yolcu taşıyan
   const tag = G.ents.filter((e) => e.kind === 'tag' && !e.isPlayer && !(e.stun > 0) && dist(e, P) <= Y.menzil),
-    kovalanan = new Set(G.ents.filter((e) => e.chase && e.target).map((e) => e.target)),
-    hedef =
-      yakin(tag.filter((e) => e.revealed > 0 || kovalanan.has(e)))[0] ||
-      yakin(tag.filter((e) => e.carry && dist(e, P) <= Y.gorus))[0];
-  if (!hedef) return hayir(M().hedefYok);
-  const ekip = yakin(
+    kovalanan = new Set(G.ents.filter((e) => e.chase && e.target).map((e) => e.target));
+  return (
+    yakin(tag.filter((e) => e.revealed > 0 || kovalanan.has(e)))[0] ||
+    yakin(tag.filter((e) => e.carry && dist(e, P) <= Y.gorus))[0]
+  );
+}
+/** çağrılacak boş taksiler */
+function ekipBul(): Ent[] {
+  const Y = ECO.yetenek.taxi;
+  return yakin(
     G.ents.filter(
       (e) =>
-        e.kind === 'taxi' && !e.isPlayer && !e.seat && !e.carry && !e.chase && !(e.stun > 0) && dist(e, P) <= Y.menzil,
+        e.kind === 'taxi' && !e.isPlayer && !e.seat && !e.carry && !e.chase && !(e.stun > 0) && dist(e, G.player) <= Y.menzil,
     ),
   ).slice(0, Y.adet);
+}
+/** yetenek şu an işe yarar mı (düğme buna göre yanar). Görünmeyen çevirmeleri ve plaka sonucunu ele vermez */
+export function yetenekIseYarar(): boolean {
+  if (!G || G.proto || G.over || G.out) return false;
+  if (G.role === 'taxi') return !!hedefBul() && ekipBul().length > 0;
+  if (G.role === 'police') return true;
+  const Y = ECO.yetenek.tag;
+  return G.ents.some(
+    (e) =>
+      !e.isPlayer &&
+      !(e.stun > 0) &&
+      (onPlayer(e) || ((e.kind === 'taxi' || e.kind === 'police') && dist(e, G.player) <= Y.yakin)),
+  );
+}
+function sikistir() {
+  const Y = ECO.yetenek.taxi,
+    hedef = hedefBul();
+  if (!hedef) return hayir(M().hedefYok);
+  const ekip = ekipBul();
   if (!ekip.length) return hayir(M().taksiYok);
   for (const e of ekip) {
     startChase(e, hedef);

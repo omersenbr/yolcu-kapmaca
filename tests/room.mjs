@@ -16,7 +16,7 @@ await page.addInitScript(() => {
   localStorage.clear();
   localStorage.setItem('yk-name', 'Test Reis');
   localStorage.setItem('yk-geri-sayim', '0');
-  localStorage.setItem('yk-ogretici', '0');
+  localStorage.setItem('yk-ogretici', '0'); localStorage.setItem('yk-hepsi-acik', '1');
 });
 await page.goto(url);
 await page.waitForFunction(() => !document.getElementById('loading'), null, { timeout: 30000 });
