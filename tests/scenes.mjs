@@ -80,6 +80,47 @@ const kotuYol = await page.evaluate(async () => {
   return k;
 });
 if (kotuYol) errors.push(kotuYol + ' hatalı navigasyon yolu');
+// Faz 2: dönüş oku, telsiz bandı, fiş = kasa, kişiye özel manşet
+const faz2 = await page.evaluate(async () => {
+  const mv = await import('/src/sim/movement.ts'), fx = await import('/src/render/surusfx.ts'), { isRoad, DIRS } = await import('/src/sim/grid.ts');
+  const tz = await import('/src/ui/telsiz.ts'), { kasa, ozet } = await import('/src/sim/fis.ts'), $ = (i) => document.getElementById(i);
+  const y = window.__yk, G = y.G, P = G.player, bekle = (ms) => new Promise((r) => setTimeout(r, ms)), h = [];
+  G.busy = G.paused = false;
+  $('comic').hidden = true;
+  G.ents = [P]; G.pax = []; G.checks = []; G.invuln = 99;
+  for (let i = 0; i < 60 && !P.moving; i++) { mv.setWant(DIRS.find((d) => isRoad(Math.round(P.x) + d[0], Math.round(P.y) + d[1]))); await bekle(50); }
+  // yan yola istek: ok çıkar, dönünce ya da süresi dolunca kaybolur
+  let ok = false;
+  for (let i = 0; i < 80 && !ok; i++) { mv.setWant([P.dir[1], P.dir[0]]); const t = fx.turnHint(); ok = !!t && t.donus && isRoad(t.x + t.to[0], t.y + t.to[1]); if (!ok) await bekle(50); }
+  if (!ok) h.push('dönüş oku çıkmadı');
+  await bekle(1500);
+  if (fx.turnHint()) h.push('dönüş oku kalkmadı');
+  // DUR: istenen yön aracın yanında bekler
+  G.brake = true;
+  await bekle(1300);
+  mv.setWant([P.dir[1], P.dir[0]]);
+  await bekle(1200);
+  const d = fx.turnHint();
+  if (!d || d.donus) h.push('DUR’da bekleyen yön oku yok');
+  // telsiz: oyun durmadan görünür, 3,5 sn sonra kapanır
+  tz.telsiz('dalga', { etkinlik: 'Konser çıkışı', semt: 'Kadıköy' });
+  await bekle(250);
+  if ($('telsiz').hidden || !/Kadıköy/.test($('telsizTxt').textContent) || G.paused) h.push('telsiz bandı çıkmadı: ' + $('telsizTxt').textContent);
+  for (let i = 0; i < 100 && !$('telsiz').hidden; i++) await bekle(100);
+  if (!$('telsiz').hidden) h.push('telsiz bandı kapanmadı');
+  kasa('yolculuk', 1234); kasa('ceza', -300); ozet('radarCeza'); ozet('radarCeza');
+  const top = Object.values(G.fis).reduce((a, b) => a + b, 0);
+  if (top !== G.money) h.push(`fiş ${top}, kasa ${G.money}`);
+  y.end('time');
+  await bekle(1600);
+  if (!/TEST REİS/.test($('endHead').textContent)) h.push('özel manşet yok: ' + $('endHead').textContent);
+  const say = (t) => (/−/.test(t) ? -1 : 1) * +t.replace(/\D/g, '');
+  const satir = [...document.querySelectorAll('#fisRows li b')].map((b) => say(b.textContent));
+  if (satir.includes(0) || satir.reduce((a, b) => a + b, 0) !== say($('endMoney').textContent)) h.push('fiş satırları NET KÂR etmiyor: ' + satir + ' / ' + $('endMoney').textContent);
+  return h;
+});
+errors.push(...faz2);
+await page.screenshot({ path: `${out}/14-fis.png` });
 console.log(errors.length ? 'HATALAR:\n' + errors.join('\n') : 'Konsol hatası yok');
 await browser.close();
 process.exit(errors.length ? 1 : 0);

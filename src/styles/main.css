@@ -5811,3 +5811,48 @@ body.rol-tag .telsiz {
   padding: 9px 10px 10px;
   font-size: 22px;
 }
+/* kupür başlığı sıkı: ekran görüntüsüne fiş, manşet ve düğmeler birlikte sığsın */
+.kupur .newsbox {
+  line-height: 1;
+  padding-top: 7px;
+  text-align: center;
+}
+.kupur .newsbox img {
+  display: none;
+}
+.kupur .newsbox b,
+.kupur .newsbox span {
+  position: static;
+  display: block;
+  height: auto;
+}
+.kupur .newsbox b {
+  margin: 0 10px;
+  padding: 3px 0 2px;
+  border-top: 3px double #1b1a17;
+  border-bottom: 3px double #1b1a17;
+  font-size: 20px;
+}
+.kupur .newsbox span {
+  margin: 6px 10px 0;
+  padding: 4px 0 3px;
+  background: #c42b2b;
+  border: 2px solid #1b1a17;
+  font-size: 18px;
+}
+#end .kupur .manset {
+  color: #1b1a17;
+  line-height: 1.08;
+}
+#end #endBest {
+  margin: 4px 0 8px;
+  text-align: center;
+  font: 700 13px/1.3 'Grandstander', system-ui, sans-serif;
+}
+#end #endWhy {
+  font-family: 'Grandstander', system-ui, sans-serif;
+  font-weight: 700;
+}
+.telsizli .toast {
+  top: 106px;
+}

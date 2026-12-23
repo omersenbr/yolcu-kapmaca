@@ -13,7 +13,8 @@ const INK = '#1B1A17';
 const H = () => ECO.surusHissi;
 
 /* ---- kamera: nitroda çok hafif uzaklaşma ---- */
-export const nitroZoom = () => (G && !G.proto && G.nitro > 0 && !G.cine && !G.paused && !reduce ? 1 - H().nitroUzaklasma : 1);
+export const nitroZoom = () =>
+  G && !G.proto && G.nitro > 0 && !G.cine && !G.paused && !reduce ? 1 - H().nitroUzaklasma : 1;
 
 /* ---- bekleyen yön ---- */
 /** okun yeri ve yönü; bekleyen yön yoksa null. donus: kavşakta kıvrılan ok, değilse aracın yanında düz ok */

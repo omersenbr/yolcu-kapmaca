@@ -59,6 +59,12 @@ await page.screenshot({ path: `${out}/02-vardiya-sonu.png` });
 const endTxt = await page.$eval('#end .card', (e) => e.innerText.replace(/\s+/g, ' '));
 check(/Vardiya bitti/.test(endTxt) && /Vardiya ücreti \/ kira ?−₺1\.500/.test(endTxt) && /NET (KÂR|ZARAR)/.test(endTxt), 'gün sonu dökümünde çırak vardiya ücreti ₺1.500');
 console.log('   ' + endTxt.slice(0, 200));
+const fisTop = () => page.evaluate(() => { const G = window.__yk.G, say = (t) => (/−/.test(t) ? -1 : 1) * +t.replace(/\D/g, '');
+  return [G.money, Object.values(G.fis).reduce((x, y) => x + y, 0), [...document.querySelectorAll('#fisRows li b')].reduce((x, b) => x + say(b.textContent), 0), say(document.getElementById('endMoney').textContent)]; });
+{
+  const [para, fis, satir, net] = await fisTop();
+  check(para === fis && satir === net, `fiş kasayla aynı (₺${para}), satırların toplamı net (₺${net})`);
+}
 
 // kariyere dön, kasaya para koyup araç al, kaydın kalıcılığını dene
 await page.click('#swap');
@@ -98,6 +104,10 @@ if (tagFrames < 0) console.log('   TAKILDI:', JSON.stringify(await page.evaluate
 await page.evaluate(() => window.__fake.step(40, 1000 / 30));
 const tagEnd = await page.$eval('#end .card', (e) => e.innerText.replace(/\s+/g, ' '));
 console.log('   ' + tagEnd.slice(0, 220));
+{
+  const [para, fis, satir, net] = await fisTop();
+  check(para === fis && satir === net, `Tag fişi kasayla aynı (₺${para}), satırların toplamı net (₺${net})`);
+}
 {
   // pay ve komisyon pozitif kazançtan alınır; kazanç yoksa (zarar ya da bağlanma) satır çıkmaz
   const brut = /bağlandı/.test(tagEnd) ? 0 : await page.evaluate(() => window.__yk.G.money);
