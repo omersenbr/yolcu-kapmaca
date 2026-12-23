@@ -1,5 +1,5 @@
 /* ================= 2.5D VE 3D GÖRÜNÜM AYARLARI =================
-   Oyuncu Profil sayfasından seçer; cihazda saklanır (yk-gorunum: 2.5d | ustten | 3d, yk-iso-yakin).
+   Oyuncu Profil sayfasından seçer; cihazda saklanır (yk-gorunum: 2.5d | ustten | 3d, yk-yakin).
    Kamera sabittir ve dönmez (kullanıcı kararı): bütün çizimler 45° açı ve 2:1 eğimle çizildi, iki görünüm de
    tam o açıdan bakar. yakin: yakınlık çarpanı. */
 import { load, save } from '../sim/storage';
@@ -10,6 +10,9 @@ const num = (key: string, def: number, lo: number, hi: number) => {
 };
 export type Gorunum = '2.5d' | 'ustten' | '3d';
 const mod0 = load('yk-gorunum', '2.5d');
+const VARSAYILAN = 0.85;
+/** önceki sürümün kaydı: 1,15 eski varsayılandı (oyuncunun seçimi değil), yeni geniş görünüme geçer */
+const eski = num('yk-iso-yakin', 1.15, 0.6, 2);
 export const isoCfg = {
   mod: (mod0 === 'ustten' || mod0 === '3d' ? mod0 : '2.5d') as Gorunum,
   /** harita ekranda dönük mü (2.5D ve 3D): yön verme ve mini harita kamera açısını izler */
@@ -18,12 +21,12 @@ export const isoCfg = {
   },
   egim: 0.5,
   aci: 45,
-  yakin: num('yk-iso-yakin', 1.15, 0.7, 2),
+  yakin: num('yk-yakin', eski === 1.15 ? VARSAYILAN : eski, 0.6, 2),
 };
 export function setIso(patch: { mod?: Gorunum; yakin?: number }) {
   Object.assign(isoCfg, patch);
   save('yk-gorunum', isoCfg.mod);
-  save('yk-iso-yakin', isoCfg.yakin);
+  save('yk-yakin', isoCfg.yakin);
 }
 
 /** parmak kaydırması → harita yönü. Harita 2.5D ve 3D’de ekranda “aci” kadar dönük durur: kaydırma ekranda görünen
