@@ -9,6 +9,7 @@ npm run dev        # http://localhost:5173 (yerel ağdan telefonla da açılır)
 npm run build      # dist/ (tip denetimi + paket)
 npm test           # dev sunucusu açıkken: duman testi + sahne testi (Playwright)
 npm run test:derinlik  # günün kararı, trafik, yetenek, mikro olay, bakım, itibar (npm test içinde de koşar)
+npm run test:yasayan   # müdavim hikâyesi, yorum yanıtı, kilitler, geri tuşu, reklam, taşınabilir kayıt (npm test içinde de koşar)
 npm run test:parity  # prototiple kare kare eşitlik (tohumlu rastgelelik + sanal saat)
 npm run test:perf    # kare süresi ölçümü; --proto ile prototip, --cpu 4 ile telefon benzetimi, --profile ile sıcak noktalar
 python3 scripts/build_atlas.py  # araç atlası (assets/atlas/cars.webp) ve manifest’teki atlas koordinatları

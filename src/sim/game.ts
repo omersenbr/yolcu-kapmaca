@@ -40,6 +40,8 @@ export interface ShiftOpts {
   hava?: string;
   /** kariyer: müdavimlerle ilişki (kimlik → puan) */
   mudavim?: Record<string, number>;
+  /** kariyer: müdavim hikâyesinde tamamlanan bölüm (kimlik → 0–4) */
+  mudavimBolum?: Record<string, number>;
   /** kariyer: günün dolar kuru (turist doları için) */
   kur?: number;
   /** kariyer Tag’ci: sürülen aracın seviyesi (0–4) */
@@ -66,6 +68,7 @@ export function newGame(role, shift?: ShiftOpts, room?: RoomOpts) {
           kur: shift.kur,
           hava: shift.hava,
           mudavimRel: shift.mudavim || {},
+          mudavimBolum: { ...shift.mudavimBolum },
           stats: newStats(),
           combo: 0,
         }

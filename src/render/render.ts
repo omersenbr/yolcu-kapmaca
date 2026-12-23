@@ -13,6 +13,7 @@ import { onPlayer } from '../sim/ai';
 import { drawRemotes, drawRoom } from './remotes';
 import { resetIsoLm } from './isoView';
 import { smoothRemotes } from '../net/mp';
+import { drawAmbiyans } from './gece';
 import { drawAracAlti, drawDuman, drawJams, drawTarama } from './yolfx';
 import { drawBrakeLights, drawSkids, drawSpeedLines, drawTurnArrow, nitroZoom } from './surusfx';
 // </auto-imports>
@@ -204,6 +205,11 @@ export function render(t, dt) {
         }
       }
     }
+    drawAmbiyans(t, {
+      p: (x, y, z) => [px(x), px(y) - z * TS * 0.5],
+      S: TS,
+      inView: (x, y) => Math.abs(px(x) - cx) < hw + TS * 3 && Math.abs(px(y) - cy) < hh + TS * 3,
+    });
     if (G.hava && G.hava !== 'acik') drawWeather(G.hava, t, cx - hw, cy - hh, hw * 2, hh * 2);
     drawTurnArrow(t);
     for (const f of G.fx) {

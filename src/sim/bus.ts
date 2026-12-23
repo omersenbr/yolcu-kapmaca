@@ -17,6 +17,7 @@ export type SceneName =
   | 'turfDialog'
   | 'taxiCatchTag'
   | 'rideEvent'
+  | 'hikayeOlay'
   | 'paxChat'
   | 'sonraOlay'
   | 'posKrizi'

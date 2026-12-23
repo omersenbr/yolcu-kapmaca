@@ -349,7 +349,8 @@ export function drawMiniNav() {
   for (const p of G.pax)
     if (p.state === 'wait' && Math.abs(p.x - P.x) + Math.abs(p.y - P.y) < MINI_R * 1.5) {
       const [X, Y] = toS(p.x, p.y);
-      if (p.look.tourist) dot(c, X, Y, 2.6 * DPR, '#ffd43b');
+      if (p.mudavim) mudavimYildiz(c, X, Y, 5.5 * DPR);
+      else if (p.look.tourist) dot(c, X, Y, 2.6 * DPR, '#ffd43b');
       else dot(c, X, Y, 1.7 * DPR, '#ffc20e', '#6b4e00');
     }
   for (const e of G.ents) {
@@ -459,6 +460,22 @@ const toScr = (x: number, y: number) => {
   const r = mcv.getBoundingClientRect();
   return [(r.width / 2 + (x - V.x) * V.z) * DPR, (r.height / 2 + (y - V.y) * V.z) * DPR];
 };
+/** kariyer: bekleyen müdavim (kendi semtinde, haritada yıldız) */
+function mudavimYildiz(c: CanvasRenderingContext2D, x: number, y: number, r: number) {
+  c.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + (i * Math.PI) / 5,
+      k = i % 2 ? r * 0.48 : r;
+    c.lineTo(x + Math.cos(a) * k, y + Math.sin(a) * k);
+  }
+  c.closePath();
+  c.lineJoin = 'round';
+  c.fillStyle = '#ff4fa0';
+  c.strokeStyle = '#141414';
+  c.lineWidth = Math.max(1.5, r * 0.28);
+  c.stroke();
+  c.fill();
+}
 function paintMap() {
   if (!open || !G || !fullCv) return;
   const c = mc,
@@ -538,6 +555,12 @@ function paintMap() {
       const [X, Y] = toScr(LMK[n][0] + 0.5, LMK[n][1] + 0.5);
       dot(c, X, Y, 3 * DPR, '#7a5cff', '#141414');
       label(n, X, Y + 11 * DPR, 11, '#4b3aa8');
+    }
+  for (const p of G.pax)
+    if (p.mudavim && p.state === 'wait') {
+      const [X, Y] = toScr(p.x + 0.5, p.y + 0.5);
+      mudavimYildiz(c, X, Y, 8 * DPR);
+      label(p.look.name, X, Y + 14 * DPR, 13, '#b3155f');
     }
   if (nav.mark) {
     const [X, Y] = toScr(nav.mark[0] + 0.5, nav.mark[1] + 0.5);

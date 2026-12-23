@@ -6,8 +6,8 @@ import { DLG } from '../sim/content';
 import * as tagScenes from '../dialog/tagScenes';
 import * as taxiScenes from '../dialog/taxiScenes';
 import { endGame } from './endscreen';
-import { posKrizi, rideEvent, sonraOlay } from '../dialog/rideEvents';
-import { yetenekSuren } from '../sim/yetenek';
+import { posKrizi, hikayeOlay, rideEvent, sonraOlay } from '../dialog/rideEvents';
+import { yetenekKare } from './yetenekDugme';
 import { paxChat } from '../dialog/paxChat';
 import { policeArrest, policeStop } from '../dialog/policeScenes';
 import { juice } from './juice';
@@ -29,6 +29,7 @@ const SCENES = {
   tagVsTaxi: tagScenes.tagVsTaxi,
   stingDialog: tagScenes.stingDialog,
   rideEvent,
+  hikayeOlay,
   sonraOlay,
   posKrizi,
   paxChat,
@@ -64,12 +65,7 @@ export function initBindings() {
       const db = $('driveBtn');
       db.classList.toggle('go', !!G.brake);
       $('driveLbl').textContent = G.brake ? DLG.arayuz.sur : DLG.arayuz.dur;
-      // rol yeteneği: bekleme sayacı, sürerken yanar
-      const yb = $('yetBtn'),
-        suren = yetenekSuren();
-      yb.disabled = G.yetenekCD > 0 && !suren;
-      yb.classList.toggle('acik', suren > 0);
-      $('yetLbl').textContent = G.yetenekCD > 0 ? Math.ceil(suren || G.yetenekCD) + ' sn' : DLG.yetenek[G.role].dugme;
+      yetenekKare();
       $('intelBtn').classList.toggle('on', G.intelT > 0);
       $('fuelBtn').classList.toggle('on', G.freeFuel > 0);
       const c = G.player.carry;

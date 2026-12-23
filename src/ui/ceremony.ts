@@ -51,6 +51,10 @@ export function countdown() {
 /** bugün yapılanlardan kişiye özel manşet: listede koşulu tutan ilk satır (öncelik sırası dosyada) */
 export function ozelManset(why: string): string | null {
   if (!G || !G.ozet) return null;
+  if (why === 'time' && G.hikayeManset)
+    return T(pick(DLG.mudavimHikaye[G.hikayeManset].manset), {
+      ad: (UNAME || DLG.fis.adsiz[G.role]).toLocaleUpperCase('tr-TR'),
+    });
   const o = DLG.toren.ozelMansetler.liste.find(
     (m: any) => (m.neden || ['time']).includes(why) && (!m.rol || m.rol === G.role) && (G.ozet as any)[m.sayac] >= m.en,
   );

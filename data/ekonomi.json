@@ -344,7 +344,8 @@
     "eskiAracCeza": 0.5,
     "yorumSon": 40,
     "_yorumNot": "yorum ihtimali: yolculuğa özel yorum (uzatma, köprü, turist, şikayet) çıkma payı",
-    "ozelYorum": 0.45
+    "ozelYorum": 0.45,
+    "yanitItibar": 3
   },
   "kombo": {
     "_not": "Şikayetsiz teslimatlar arası en fazla pencereSaat oyun saati geçerse kombo büyür; her adım ücrete +%5, en fazla +%25.",
@@ -365,7 +366,13 @@
     "artis": 1,
     "sikayetCeza": 2,
     "alt": -5,
-    "ust": 10
+    "ust": 10,
+    "hikaye": {
+      "_not": "Müdavim hikâyesi (src/sim/hikaye.ts): bölüm yolcu bu kadar kare götürülünce açılır; ilişki enAzIliski altındaysa açılmaz. ikramiye: 4. bölümün tek seferlik ödülü (₺).",
+      "mesafe": 3,
+      "enAzIliski": 0,
+      "ikramiye": 7500
+    }
   },
   "cokOyunculu": {
     "_not": "Ortak oturum (ilk adım). Sunucu: server/index.mjs. Ekip sınırı sunucuda (3).",
@@ -490,7 +497,7 @@
   },
   "meta": {
     "_not": "Kalıcı ilerleme: şoför seviyesi (XP) ve kademeli başarımlar. xp: sayaç başına puan. seviyeXP: seviye n için gereken toplam XP = taban * n^us. Ödüller kariyer cüzdanına (tl kasa, usd dolar).",
-    "xp": { "teslim": 12, "sisti": 6, "kazik": 8, "kavgaKazan": 30, "savus": 3, "kombo": 5, "yildiz5": 6, "gunBitti": 40, "acil": 25, "kilPayi": 4, "olay": 5 },
+    "xp": { "teslim": 12, "sisti": 6, "kazik": 8, "kavgaKazan": 30, "savus": 3, "kombo": 5, "yildiz5": 6, "gunBitti": 40, "acil": 25, "kilPayi": 4, "olay": 5, "hikaye": 30, "yanit": 6 },
     "taban": 120,
     "us": 1.45,
     "seviyeOdul": { "tl": 2500, "usd": 3, "usdHer": 5, "usdBuyuk": 20 },
@@ -591,7 +598,9 @@
     "yanlisDarp": 300,
     "yakalama": 50,
     "yakalamaYardimli": 80,
-    "bosDayak": 100
+    "bosDayak": 100,
+    "avukatCeza": 250,
+    "torpilCeza": 250
   },
   "surusHissi": {
     "_not": "Sürüş hissi (yalnız görünüm ve ses; src/render/surusfx.ts, src/ui/juice.ts). okKare: dönüş oku en çok kaç kare ilerideki kavşağa konur; frenEsik: fren sesi için en az hız oranı.",
@@ -682,7 +691,8 @@
     "tag": {
       "bekleme": 30,
       "sure": 6,
-      "kopma": 2.5
+      "kopma": 2.5,
+      "yakin": 7
     },
     "police": {
       "bekleme": 25,
@@ -783,5 +793,20 @@
     "bahsisOran": 0.1,
     "menzil": 2,
     "genisMenzil": 4
+  },
+  "reklam": {
+    "_not": "Ödüllü reklam (src/dialog/adProvider.ts). simuleSn: gerçek reklam yokken sayaç. admobOdullu: AdMob ödüllü reklam birimi kimliği (Capacitor); boşken simüle çalışır. beklemeSn: reklam bu sürede açılmazsa vazgeçilir.",
+    "simuleSn": 5,
+    "admobOdullu": "",
+    "beklemeSn": 12
+  },
+  "gece": {
+    "_not": "Gece ışıkları ve şehir ambiyansı (src/render/gece.ts). esik: gece bu değeri geçince. bina: pencere yanan bina payı, enFazlaBina: ekranda en çok; marti, mesale: ekranda en çok kaç tane; caySn: bu kadar durunca çay bardağı çıkar.",
+    "esik": 0.2,
+    "bina": 0.45,
+    "enFazlaBina": 26,
+    "marti": 3,
+    "mesale": 4,
+    "caySn": 1
   }
 }

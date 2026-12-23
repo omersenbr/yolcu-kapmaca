@@ -25,6 +25,8 @@ export interface ShiftStats {
   /** bu vardiyada yolcuların bıraktığı yorumlar (vardiya sonunda kariyere eklenir) */
   yorumlar?: Yorum[];
   mudavim: Record<string, number>;
+  /** müdavim hikâyelerinde varılan bölüm (hikaye.ts) */
+  bolum?: Record<string, number>;
   /** semt itibarındaki değişim (itibar.ts) */
   itibar?: Record<string, number>;
   /** vardiya sonunda aracın hasarı (bakim.ts) */
@@ -39,7 +41,15 @@ export interface Yorum {
   fem?: boolean;
   metin: string;
   gun?: number;
+  /** varış semti (yapıcı yanıt o semtin itibarını artırır) */
+  semt?: string;
+  /** yolculuğa özel yorumun türü (dialoglar.json → yorumlar.ozel anahtarı) */
+  etiket?: string;
+  /** sürücünün yanıtı ve türü */
+  yanit?: string;
+  yanitTur?: YanitTur;
 }
+export type YanitTur = 'espri' | 'yapici' | 'ters';
 export const newStats = (): ShiftStats => ({
   teslim: 0,
   temiz: 0,
@@ -136,14 +146,16 @@ function review(p: Pax, y: number, sikayet: boolean): Yorum {
   const Y = DLG.yorumlar,
     O = Y.ozel,
     role = G.role === 'tag' ? 'tag' : 'taxi',
-    ozel: string[] = [];
-  if (sikayet) ozel.push(...O[role + 'Sikayet']);
-  else if (role === 'taxi' && !p.fixed && !p.scam && (p.driven || 0) / Math.max(1, p.m) > 1.35) ozel.push(...O.taxiUzatma);
-  if (p.look.tourist) ozel.push(...O.turist);
-  if (p.cross && y >= 3) ozel.push(...O.kopru);
-  const pool = ozel.length && Math.random() < ECO.puan.ozelYorum ? ozel : Y[role][String(y)];
-  const metin = T(rnd(pool), { semt: p.dest || '', sabi: DLG.surucuHitap.sabi, Sabi: DLG.surucuHitap.Sabi });
-  return { y, ad: p.look.name || '', prof: p.look.prof, pidx: p.look.pidx, fem: !!p.look.fem, metin };
+    ozel: [string, string][] = [],
+    ekle = (k: string) => ozel.push(...O[k].map((m: string) => [k, m]));
+  if (sikayet) ekle(role + 'Sikayet');
+  else if (role === 'taxi' && !p.fixed && !p.scam && (p.driven || 0) / Math.max(1, p.m) > 1.35) ekle('taxiUzatma');
+  if (p.look.tourist) ekle('turist');
+  if (p.cross && y >= 3) ekle('kopru');
+  const [etiket, ham] =
+    ozel.length && Math.random() < ECO.puan.ozelYorum ? rnd(ozel) : [undefined, rnd(Y[role][String(y)]) as string];
+  const metin = T(ham, { semt: p.dest || '', sabi: DLG.surucuHitap.sabi, Sabi: DLG.surucuHitap.Sabi });
+  return { y, ad: p.look.name || '', prof: p.look.prof, pidx: p.look.pidx, fem: !!p.look.fem, metin, semt: district(p.dx, p.dy), etiket };
 }
 
 /** verilmiş yıldızı sonradan değiştirir (unutulan eşya): y yeni yıldız, yoksa eksi kadar düşer; yorum da değişir */
@@ -155,7 +167,7 @@ export function yildizDegis(no: number, y: number | null, yorum: string, eksi = 
   S.puanlar[no] = yeni;
   S.besYildiz += (yeni >= 5 ? 1 : 0) - (eski >= 5 ? 1 : 0);
   const r = S.yorumlar && S.yorumlar[no];
-  if (r) Object.assign(r, { y: yeni, metin: rnd(DLG.yorumlar.ozel[yorum]) });
+  if (r) Object.assign(r, { y: yeni, metin: rnd(DLG.yorumlar.ozel[yorum]), etiket: yorum });
 }
 
 /** 1–5 yıldız: Tag’de süre/sabır, takside yol uzatma; şikayet 1; olay kartı etkisi; eski araç cezası */

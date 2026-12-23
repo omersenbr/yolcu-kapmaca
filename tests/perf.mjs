@@ -17,7 +17,7 @@ const page = await browser.newPage({ viewport: { width: 390, height: 844 }, devi
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 await page.addInitScript(fakeClock);
-await page.addInitScript(() => { localStorage.setItem('yk-name', 'Test Reis'); localStorage.setItem('yk-diff', 'orta'); localStorage.setItem('yk-geri-sayim', '0'); localStorage.setItem('yk-ogretici', '0'); });
+await page.addInitScript(() => { localStorage.setItem('yk-name', 'Test Reis'); localStorage.setItem('yk-diff', 'orta'); localStorage.setItem('yk-geri-sayim', '0'); localStorage.setItem('yk-ogretici', '0'); localStorage.setItem('yk-hepsi-acik', '1'); });
 await page.goto(url);
 await page.waitForFunction(() => !document.getElementById('loading'), null, { timeout: 30000 });
 await page.waitForTimeout(2500);
@@ -27,6 +27,8 @@ await page.waitForTimeout(150);
 await page.evaluate(() => window.__fake.step(1, 1000));
 await page.evaluate((sd) => window.__fake.reseed(sd), SEED);
 await page.click(`#start .role[data-role="${ROLE}"]`);
+// --saat 22: ölçüm o saatte (gece ışıkları)
+if (arg('saat')) await page.evaluate((h) => { window.__yk.G.startH = h; }, +arg('saat'));
 // ısınma: harita parçaları ilk kez çizilirken
 await page.evaluate(() => window.__fake.step(60, 1000 / 30));
 if (CPU > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: CPU });

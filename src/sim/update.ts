@@ -11,6 +11,7 @@ import { spawnPax } from './passengers';
 import { randFar } from './pathfinding';
 import { bus } from './bus';
 import { maybeRideEvent } from './ridelife';
+import { hikayeHazir } from './hikaye';
 import { nearMiss, rushTick } from './rush';
 import { policeCollide, roomTick, roomWorld } from './room';
 import { kasa } from './fis';
@@ -152,6 +153,11 @@ export function update(dt) {
     const c = P.carry;
     if (G.role === 'tag' && c && c.look.sting && !G.busy && c.rideT > 3.5) {
       cinematic(P.x, P.y, 0.5, 'stingDialog', c);
+    }
+    // müdavimin sıradaki hikâye bölümü (kariyer); o yolculukta başka olay kartı açılmaz
+    if (c && !G.busy && hikayeHazir(c)) {
+      c.olayBakildi = true;
+      cinematic(P.x, P.y, 0.4, 'hikayeOlay', c);
     }
     // yolculuk sırasında bir kez olay kartı (müzik, simitçi, kestirme...); prototipte yok
     if (c && !G.proto && !G.busy && maybeRideEvent(c)) cinematic(P.x, P.y, 0.4, 'rideEvent', c);

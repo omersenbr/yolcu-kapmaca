@@ -4,7 +4,7 @@
    ECO.tempo.cevrimdisiBirikimSaat kadar birikir; “kasayı topla” ile tahsil edilir. */
 import { ECO } from './content';
 import { clamp } from './util';
-import type { ShiftStats, Yorum } from './ridelife';
+import type { ShiftStats, YanitTur, Yorum } from './ridelife';
 import { sanayiUcreti, vardiyaKiri, yikamaUcreti } from './bakim';
 import type { Bakim } from './bakim';
 import { kararMods } from './karar';
@@ -47,6 +47,8 @@ export interface Career {
   yorumlar: Record<Role, Yorum[]>;
   /** müdavimlerle ilişki */
   mudavim: Record<string, number>;
+  /** müdavim hikâyesinde tamamlanan bölüm (0–4; 4: hatıra kazanıldı) */
+  mudavimBolum: Record<string, number>;
   /** günlük görevler (gerçek gün) */
   gorevler: { gun: string; liste: { id: string; ilerleme: number; tamam: boolean }[] };
   /** semt itibarı: semt adı → −100..+100 (yazılmayan semt 0) */
@@ -91,6 +93,7 @@ export function migrate(c: Career) {
   if (!c.puanlar) c.puanlar = [];
   if (!c.yorumlar) c.yorumlar = { taxi: [], tag: [] };
   if (!c.mudavim) c.mudavim = {};
+  if (!c.mudavimBolum) c.mudavimBolum = {};
   if (!c.itibar) c.itibar = {};
   if (!c.emanet) c.emanet = yeniEmanet();
   if (!c.gorevler) c.gorevler = { gun: '', liste: [] };
@@ -127,6 +130,7 @@ export function newCareer(now: number): Career {
     puanlar: [],
     yorumlar: { taxi: [], tag: [] },
     mudavim: {},
+    mudavimBolum: {},
     itibar: {},
     emanet: yeniEmanet(),
     gorevler: { gun: '', liste: [] },
@@ -321,6 +325,8 @@ export function endShift(
       c.yorumlar[role] = c.yorumlar[role].concat(stats.yorumlar.map((r) => ({ ...r, gun }))).slice(-P.yorumSon);
     }
     for (const id in stats.mudavim) c.mudavim[id] = clamp((c.mudavim[id] || 0) + stats.mudavim[id], M.alt, M.ust);
+    // son bölümün ikramiyesi kazançla birlikte gittiyse (hapis, bağlanma) o bölüm yeniden oynanır
+    for (const id in stats.bolum) c.mudavimBolum[id] = why === 'time' ? stats.bolum[id] : Math.min(stats.bolum[id], 3);
     const g = applyTasks(c, stats, brut, role);
     gorevOdul = g.odul;
     gorevler = g.tamam;
@@ -601,4 +607,21 @@ function applyTasks(c: Career, stats: ShiftStats, brut: number, role: Role) {
   }
   c.kasa += odul;
   return { odul, tamam };
+}
+
+/* ---- yolcu yorumuna sürücü yanıtı ---- */
+/** yanıt verilebilir mi: düşük yıldızlı ya da yolculuğa özel yorum, henüz yanıtsız */
+export const yanitlanir = (r: Yorum) => !r.yanit && (r.y <= 3 || !!r.etiket);
+/** yanıtı yoruma kalıcı işler. Dönen ödül: yapıcı yanıt semtin itibarını artırır, espri (ve semti bilinmeyen eski yorum) XP verir */
+export function yorumYanitla(c: Career, role: Role, i: number, tur: YanitTur, metin: string) {
+  const r = c.yorumlar[role][i];
+  if (!r || !yanitlanir(r)) return null;
+  r.yanit = metin;
+  r.yanitTur = tur;
+  if (tur === 'ters') return { semt: '', xp: false };
+  if (tur === 'yapici' && r.semt && r.semt !== 'Köprü') {
+    c.itibar[r.semt] = clamp((c.itibar[r.semt] || 0) + ECO.puan.yanitItibar, -100, 100);
+    return { semt: r.semt, xp: false };
+  }
+  return { semt: '', xp: true };
 }

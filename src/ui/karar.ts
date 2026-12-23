@@ -45,11 +45,13 @@ function bitir(id: string | null, basla = true) {
   $('kararOv').hidden = true;
   if (basla && f) f(id);
 }
+/** pencereyi kapat, vardiya başlamasın (Vazgeç düğmesi, geri tuşu) */
+export const kararVazgec = () => bitir(null, false);
 export function initKarar() {
   $('kararlar').addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest('button[data-karar]') as HTMLButtonElement;
     if (b && !b.disabled) bitir(b.dataset.karar);
   });
   $('kararDuz').addEventListener('click', () => bitir(null));
-  $('kararX').addEventListener('click', () => bitir(null, false));
+  $('kararX').addEventListener('click', kararVazgec);
 }

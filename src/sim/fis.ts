@@ -28,6 +28,7 @@ export const yeniOzet = () => ({
   tagYakala: 0,
   polisAtlat: 0,
   esyaIade: 0,
+  hikayeSon: 0,
 });
 export type Ozet = ReturnType<typeof yeniOzet>;
 export function ozet(ad: keyof Ozet) {

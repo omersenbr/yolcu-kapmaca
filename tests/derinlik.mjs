@@ -18,7 +18,7 @@ async function open(ad, kayit = {}) {
   await page.addInitScript((k) => {
     if (sessionStorage.getItem('t')) return;
     localStorage.clear();
-    Object.entries({ 'yk-name': 'Test Reis', 'yk-geri-sayim': '0', 'yk-ogretici': '0', ...k }).forEach(([a, b]) => localStorage.setItem(a, b));
+    Object.entries({ 'yk-name': 'Test Reis', 'yk-geri-sayim': '0', 'yk-ogretici': '0', 'yk-hepsi-acik': '1', ...k }).forEach(([a, b]) => localStorage.setItem(a, b));
     sessionStorage.setItem('t', '1');
   }, kayit);
   await page.goto(url);

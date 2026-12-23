@@ -10,7 +10,7 @@ import { burstSVG, face } from './portraits';
 import { fight } from '../fight/fight';
 import { ASIA, DAT, DISTS, ZONES, district, zoneAt } from '../sim/grid';
 import { endGame } from '../ui/endscreen';
-import { toast } from '../ui/hud';
+import { toast, updHud } from '../ui/hud';
 import { clearChases, startChase } from '../sim/ai';
 import { board, fx } from '../sim/game';
 import { FN, LOOK, MN } from '../sim/passengers';
@@ -632,14 +632,18 @@ export async function taxiVsPolice(sivil) {
   }
   ui.meter.hidden = true;
   if (res === 'pretext') await sayL(O.pretext, v);
-  if (await rescue('torpil', S.torpil, v, () => castBase('smile'))) {
-    G.debt = 2;
-    G.debtName = v.torpil;
+  const son = await rescue('torpil', S.torpil, v, () => castBase('smile'));
+  if (son) {
+    if (son === 'temiz') {
+      G.debt = 2;
+      G.debtName = v.torpil;
+      toast(T(S.torpil.debt, v));
+    }
     clearChases();
     G.fightT = 0;
     G.invuln = 3;
     closePanel();
-    toast(T(S.torpil.debt, v));
+    updHud();
     return;
   }
   ui.cast.innerHTML = `<div class="stamp">${esc(O.stamp)}</div>`;

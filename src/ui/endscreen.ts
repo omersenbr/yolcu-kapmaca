@@ -27,6 +27,7 @@ export function endGame(why) {
   $('nitroBtn').hidden = true;
   $('driveBtn').hidden = true;
   $('yetBtn').hidden = true;
+  $('yetTip').hidden = true;
   $('talkBtn').hidden = true;
   $('taskCard').hidden = true;
   $('acilBox').hidden = true;

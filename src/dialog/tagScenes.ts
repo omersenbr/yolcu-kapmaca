@@ -188,12 +188,15 @@ export async function tagVsPolice(sivil) {
     return;
   }
   const L = S.lawyer;
-  if (await rescue('lawyer', L, v, () => castBase('nervous'))) {
-    kasa('masraf', -L.fee);
+  const son = await rescue('lawyer', L, v, () => castBase('nervous'));
+  if (son) {
+    if (son === 'temiz') {
+      kasa('masraf', -L.fee);
+      toast(T(L.feeToast, { ücret: L.fee }));
+    }
     clearChases();
     G.invuln = 3;
     closePanel();
-    toast(T(L.feeToast, { ücret: L.fee }));
     updHud();
     return;
   }

@@ -14,6 +14,7 @@ import { kasa } from '../sim/fis';
 import { deliver } from '../sim/game';
 import { iadeBasla, okut, posSonuc } from '../sim/mikro';
 import type { SonraOlay } from '../sim/mikro';
+import { bolumBitir, bolumNo, hikayeOf } from '../sim/hikaye';
 import { taximeter } from '../sim/passengers';
 import { nav } from '../ui/navmap';
 
@@ -68,6 +69,38 @@ export async function rideEvent(p: Pax) {
     (x.masraf ? ' ' + T(DLG.kariyer.olayMasraf, { masraf: x.masraf }) : '');
   await say(L.name, T(tr ? tr.cevap[xi] : x.cevap, v) + ek);
   closePanel();
+}
+
+/* ================= MÜDAVİM HİKÂYESİ (sim/hikaye.ts): müdavim önce anlatır, sonra sorar ================= */
+export async function hikayeOlay(p: Pax) {
+  const id = p.mudavim,
+    D = DLG.mudavimHikaye,
+    H = hikayeOf(id),
+    no = bolumNo(id),
+    b = H.bolumler[no],
+    v = baseVars(p),
+    L = p.look,
+    kim = (m: string, y: string) => [
+      { svg: face(ben(), m), name: DLG.sahne.ad.sen },
+      { svg: face(L, y), name: L.name },
+    ];
+  bus.stat('hikaye');
+  openPanel('pax', T(D.baslik, { ad: L.name, n: no + 1 }), kim('neutral', 'neutral'));
+  await say(L.name, T(b.acilis, v));
+  const ch = await ask(
+      L.name,
+      T(b.soru, v),
+      b.secenekler.map((x) => ({ t: T(x.t, v), x })),
+    ),
+    x = ch.x || b.secenekler[b.secenekler.length - 1],
+    odul = bolumBitir(p, x);
+  setCast(x.iliski >= 0 ? kim('smile', 'smile') : kim('nervous', 'angry'));
+  await say(L.name, T(x.cevap, v) + (x.bahsis ? ' ' + T(DLG.kariyer.olayBahsis, { bahsis: x.bahsis }) : ''));
+  closePanel();
+  if (odul) {
+    bus.juice('hatira');
+    bus.toast(T(D.kazandin, { hatira: H.hatira.ad, ad: L.name, odul: odul.toLocaleString('tr-TR') }));
+  } else bus.toast(D.devam);
 }
 
 /* ================= MİKRO OLAYLAR (sim/mikro.ts): etiketli kartlar, teslimin hemen öncesi ve sonrası ================= */
