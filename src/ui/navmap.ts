@@ -45,13 +45,15 @@ export const MARK = COL.mark,
 
 /** işaret (oyuncunun koyduğu hedef) */
 export const nav: { mark: number[] | null; iade?: boolean } = { mark: null };
-let miniSized = false;
+let miniSized = false,
+  miniDpr = 0;
 function sizeMini() {
   const r = mini.getBoundingClientRect();
   if (!r.width) return;
   mini.width = Math.round(r.width * DPR);
   mini.height = Math.round(r.height * DPR);
   miniSized = true;
+  miniDpr = DPR;
 }
 export function navReset() {
   nav.iade = false;
@@ -294,7 +296,7 @@ export function drawMiniNav() {
   ensure();
   if (!fullCv || !G) return;
   markTick();
-  if (!miniSized) sizeMini();
+  if (!miniSized || miniDpr !== DPR) sizeMini();
   const w = mini.width,
     h = mini.height,
     c = mctx;

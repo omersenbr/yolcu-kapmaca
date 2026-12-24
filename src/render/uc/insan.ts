@@ -36,6 +36,7 @@ function konturMal(im: HTMLImageElement) {
       transparent: true,
       alphaTest: 0.3,
       side: T.DoubleSide,
+      forceSinglePass: true, // yoksa her karede iki kez çizilir ve malzeme yeniden kurulur
       toneMapped: false,
     });
     m.onBeforeCompile = (s) => {

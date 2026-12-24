@@ -48,6 +48,7 @@ function setSceneBg(url: string | null) {
 export function panelScene(): boolean {
   const token = ++sceneToken;
   try {
+    yuzey.tazele();
     // katmanların piksel oranı farklı olabilir (3D): her biri kendi boyundan kırpılır
     const g0 = yuzey.katmanlar[0],
       W = g0.clientWidth,

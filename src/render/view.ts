@@ -12,7 +12,11 @@ export function setCtx(c: CanvasRenderingContext2D) {
   ctx = c;
 }
 /** o an görünen tuvaller, alttan üste (3D görünümde WebGL + yazı katmanı): panel arka planı ve sayfa çevirme bunları yakalar */
-export const yuzey = { katmanlar: [cv] as HTMLCanvasElement[] };
+export const yuzey = {
+  katmanlar: [cv] as HTMLCanvasElement[],
+  /** katmanlar okunmadan hemen önce çağrılır: 3D tuval içeriğini saklamaz, son kareyi yeniden çizer */
+  tazele: () => {},
+};
 /* TS: bir karenin piksel boyu; ekran boyuna göre 28–52 arası */
 export let TS = 34,
   VW = 300,
@@ -28,12 +32,22 @@ export function rr(c, x, y, w, h, r) {
   c.arcTo(x, y, x + w, y, r);
   c.closePath();
 }
+let dprSinir = 2;
+function tuvalBoyu() {
+  DPR = Math.min(window.devicePixelRatio || 1, dprSinir);
+  cv.width = Math.max(1, Math.round(VW * DPR));
+  cv.height = Math.max(1, Math.round(VH * DPR));
+}
+/** 2D tuvallerin piksel oranı sınırı (kalite.ts). Harita parçaları yeniden çizilmez, eldekiler ölçeklenir */
+export function dprAyarla(n: number) {
+  if (n === dprSinir) return;
+  dprSinir = n;
+  tuvalBoyu();
+}
 export function resize() {
   VW = stage.clientWidth;
   VH = stage.clientHeight;
-  DPR = Math.min(window.devicePixelRatio || 1, 2);
-  cv.width = Math.max(1, Math.round(VW * DPR));
-  cv.height = Math.max(1, Math.round(VH * DPR));
+  tuvalBoyu();
   TS = Math.round(Math.max(28, Math.min(52, Math.min(VW / 10, VH / 14.5))));
   buildMap();
 }
