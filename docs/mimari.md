@@ -87,3 +87,9 @@ Dokular: `scripts/buyut_hd.py` çizimleri iki kat (evleri 1,5, eski küçük bin
 Hacim (`uc/hacim.ts` → `kabart`): dış hatta uzaklıktan yuvarlak kesit çıkar, kalınlık çizimin bakış doğrultusunda eklenir; bu yüzden varsayılan açıda görüntü değişmez. Ön yüz çizimin kendi saydamlığıyla kesilir, arkası ve kenar boşluğu iç kabukla kapanır. Köşe yönü (`normal`) olan parçalar `resimMal` içinde iki kademeli gölge alır. Gölge `golgeMal` + `golgeIz` ile modelin seyrek ağının yere yatırılmış hâlidir. `dizinle` aynı köşeleri birleştirir. Yolcular `insan.ts` → `insanModel`; karede en çok iki figür kurulur, uzun süre görünmeyen bırakılır.
 
 Çözünürlük: `olcekAyar()` 60 karelik ortanca süreye bakar; 24 ms’yi aşarsa `uc.enAzOlcek`’e kadar iner, inmek işe yaramıyorsa (ekran 30 kare/sn ile sınırlıysa) geri çıkar.
+
+## Gece ışıkları ve akıcı çizim
+
+- `src/render/uc/isik.ts`: neon ışıklar tek çizim çağrısında, "screen" karışımıyla eklenen dörtgenler (çekirdek, hale, yer ışığı). Tam ekran bloom geçişi yoktur; telefonda her karede ekranı birkaç kez yeniden çizmek pahalıdır.
+- `src/render/akis.ts`: araçların çizim konumuna yay gibi sönen sapma eklenir, kare bitince gerçek konum geri konur. `src/sim/` bundan habersizdir; eşitlik testi etkilenmez.
+- `scripts/canlandir.py` bina mürekkebini koyulaştırır, `scripts/pencere_bul.py` camların yerini manifest’e yazar. Yeni bina çizimi gelince ikisi de bir kez çalıştırılır.

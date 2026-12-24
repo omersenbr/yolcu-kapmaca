@@ -10,6 +10,7 @@ import ARSA from '../../../data/arsa3d.json';
 import { MANIFEST } from '../../sim/content';
 import { BAK_C, BAK_S, type Kabart, dizinle, kabart } from './hacim';
 import { type Parca, cozuldu, golgeMal, okunur, resimMal } from './malzeme';
+import { evIsik } from './isik';
 
 /** kutu: ön alt köşe (u, v), sol ve sağ uçların u’su, ön üst köşenin v’si; çatı isteğe bağlı */
 interface Kutu {
@@ -707,6 +708,53 @@ function camlar(y: Yapici, P: number[][]) {
     for (const t of [0, 1, 2, 0, 2, 3]) y.kose(y.nokta(q[t][0], q[t][1], d[t]), q[t], 10 + i);
   });
 }
+/** yanan camların halesi ve evin önüne düşen ışık (isik.ts → evIsik) */
+function camIsigi(y: Yapici, P: number[][]): Parca {
+  const p: number[] = [],
+    uv: number[] = [],
+    tip: number[] = [],
+    dort = (q: V[], no: number) => {
+      for (const t of [0, 1, 2, 0, 2, 3]) {
+        p.push(...q[t]);
+        uv.push(t === 1 || t === 2 ? 1 : -1, t > 1 ? 1 : -1);
+        tip.push(no);
+      }
+    };
+  P.forEach(([u, v, w, h, s], i) => {
+    const E = s < 0 ? y.iz.ez : y.iz.ex,
+      d = Math.max(y.onde(u, v), y.kenarda(u, v)) + 0.09,
+      // hale camın dört yanına eşit taşar
+      tx = 1 + (1.5 * Math.max(w, h * 0.7)) / w,
+      ty = 1 + (1.5 * Math.max(w, h * 0.7)) / h;
+    dort(
+      [
+        [-0.5, 0.5],
+        [0.5, 0.5],
+        [0.5, -0.5],
+        [-0.5, -0.5],
+      ].map(([a, b]) => {
+        const x = a * w * tx;
+        return y.nokta(u + x, v + b * h * ty + (x * E[1]) / E[0], d);
+      }),
+      10 + i,
+    );
+  });
+  // yerde: kameraya bakan iki cephenin önü
+  dort(
+    [
+      [-1.05, 1.05],
+      [0.85, 1.05],
+      [0.85, -0.85],
+      [-1.05, -0.85],
+    ].map(([a, b]) => [a, 0.05, b]),
+    9,
+  );
+  const g = new T.BufferGeometry();
+  g.setAttribute('position', new T.Float32BufferAttribute(p, 3));
+  g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
+  g.setAttribute('aTip', new T.Float32BufferAttribute(tip, 1));
+  return { geo: g, mal: evIsik, malSaydam: evIsik, sira: 9 };
+}
 /** ekranda sağ-sol ayna: (x, z) → (−z, −x) */
 export function aynala(g: T.BufferGeometry) {
   const p = g.attributes.position.array as Float32Array,
@@ -872,8 +920,9 @@ export function evModel(cat: string, i: number): Model | null {
     taban: koseler(y.iz),
     pencere: b && E ? [E.x + 1, E.y + 1, E.x + E.w - 1, E.y + E.h - 1] : undefined,
   });
-  if (K && S.pencere && S.pencere[i]) camlar(y, S.pencere[i]);
-  return model([{ geo: y.bitir(), ...resimMal(b || im) }], bekle, im);
+  const cam = K && S.pencere && S.pencere[i];
+  if (cam) camlar(y, cam);
+  return model([{ geo: y.bitir(), ...resimMal(b || im) }, ...(cam && cam.length ? [camIsigi(y, cam)] : [])], bekle, im);
 }
 
 /* ---- simge yapılar: çizimin arsası, haritadaki alana sığan en büyük parça; gerekirse aynalı ---- */
@@ -930,6 +979,133 @@ const KASA: Record<string, number[]> = {
   uzun: [0.28, -0.28, -0.1, 0.3, 0.5, 0.45, 0.66, 0.35],
 };
 const TIPI: Record<string, string> = { taxi3: 'yuksek', tag1: 'hatch', tag3: 'hatch', tag4: 'yuksek', tag5: 'uzun' };
+/** lambaların çizimdeki yeri (piksel): önde iki far, arkada iki stop, tavanda taksi tabelası ya da tepe lambası */
+const LAMBA: Record<string, [number[][], number[][]]> = {
+  taxi1: [
+    [
+      [14, 122],
+      [74, 150],
+      [138, 34],
+    ],
+    [
+      [13, 105],
+      [79, 140],
+      [137, 24],
+    ],
+  ],
+  taxi2: [
+    [
+      [15, 120],
+      [74, 150],
+      [138, 34],
+    ],
+    [
+      [13, 105],
+      [77, 142],
+      [134, 28],
+    ],
+  ],
+  taxi3: [
+    [
+      [14, 145],
+      [74, 176],
+      [123, 63],
+    ],
+    [
+      [8, 102],
+      [89, 145],
+      [139, 20],
+    ],
+  ],
+  police1: [
+    [
+      [14, 122],
+      [72, 151],
+      [144, 35],
+    ],
+    [
+      [11, 104],
+      [78, 143],
+      [136, 27],
+    ],
+  ],
+  police2: [
+    [
+      [14, 122],
+      [75, 153],
+      [148, 35],
+    ],
+    [
+      [14, 114],
+      [77, 147],
+      [147, 27],
+    ],
+  ],
+  sivil: [
+    [
+      [15, 125],
+      [74, 156],
+    ],
+    [
+      [14, 119],
+      [82, 153],
+    ],
+  ],
+  tag1: [
+    [
+      [17, 130],
+      [74, 161],
+    ],
+    [
+      [15, 105],
+      [88, 142],
+    ],
+  ],
+  tag2: [
+    [
+      [16, 120],
+      [74, 151],
+    ],
+    [
+      [12, 108],
+      [74, 147],
+    ],
+  ],
+  tag3: [
+    [
+      [12, 130],
+      [79, 162],
+    ],
+    [
+      [13, 105],
+      [77, 134],
+    ],
+  ],
+  tag4: [
+    [
+      [11, 136],
+      [81, 171],
+    ],
+    [
+      [11, 97],
+      [77, 131],
+    ],
+  ],
+  tag5: [
+    [
+      [12, 136],
+      [81, 170],
+    ],
+    [
+      [12, 118],
+      [84, 154],
+    ],
+  ],
+};
+const lambalar = new Map<string, V[]>();
+/** lambaların araç modelindeki yeri (görünüm: o/a ön/arka çizim, y ayna); model kurulmadan boştur */
+export const lambaYeri = (ad: string, arka: boolean, ayna: boolean) =>
+  lambalar.get(ad + (arka ? 'a' : 'o') + (ayna ? 'y' : 'd'));
 export const aracVar = (ad: string) => !!MANIFEST.cars_iso.araclar[ad];
 export function aracIz(A: { w: number; h: number }) {
   const c = MANIFEST.cars_iso.refGenislik / (1.3 * Math.SQRT2); // 2.5D’deki boy
@@ -1015,6 +1191,14 @@ export function aracModel(ad: string, arka: boolean, ayna: boolean): Parca[] | n
     [X(t0), H, -w1],
   ]);
   cephe(y, maske(im, 0, 0, A.w, A.h, im.naturalWidth, im.naturalHeight), A.w, A.h, 10, { tip: 3 });
+  if (LAMBA[ad])
+    lambalar.set(
+      ad + (arka ? 'a' : 'o') + (ayna ? 'y' : 'd'),
+      LAMBA[ad][arka ? 1 : 0].map(([u, v]) => {
+        const [a, b, c] = y.nokta(u, v, Math.max(y.onde(u, v), y.kenarda(u, v)));
+        return ayna ? [-c, b, -a] : [a, b, c];
+      }),
+    );
   const g = y.bitir();
   const { mal, malArac } = resimMal(im);
   return [{ geo: ayna ? aynala(g) : g, mal, malSaydam: malArac }];

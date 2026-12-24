@@ -98,12 +98,30 @@ function hiss(dur: number, vol: number, f0: number, f1: number, q: number, at = 
   src.connect(f).connect(g).connect(a.destination);
   src.start(t);
 }
+/** yazar kasa “çın”; kombo arttıkça tizleşir (en çok ×1,6) */
+export function paraSfx(kombo = 1) {
+  if (muted) return;
+  const k = Math.min(1.6, 1 + 0.1 * Math.max(0, kombo - 1));
+  tone('triangle', 1320 * k, 1320 * k, 0.09, 0.12);
+  tone('triangle', 1760 * k, 1760 * k, 0.16, 0.1, 0.06);
+}
 export function sfx(name: string) {
   if (muted) return;
   switch (name) {
-    case 'para': // yazar kasa “çın”
-      tone('triangle', 1320, 1320, 0.09, 0.12);
-      tone('triangle', 1760, 1760, 0.16, 0.1, 0.06);
+    case 'para':
+      paraSfx();
+      break;
+    case 'kapi': // tok kapı kapanması
+      thud(0.55);
+      tone('triangle', 120, 55, 0.13, 0.16);
+      thud(0.16, 0.07); // kilit dili
+      break;
+    case 'tik': // düğme
+      tone('triangle', 880, 640, 0.045, 0.05);
+      break;
+    case 'kagit': // sayfa hışırtısı
+      hiss(0.42, 0.16, 1500, 5200, 0.8);
+      hiss(0.14, 0.1, 3800, 2200, 1.1, 0.4);
       break;
     case 'iyi': // damga + yükselen iki nota
       thud(0.35);

@@ -491,6 +491,20 @@ export function buyPlateWithCredit(c: Career) {
   return true;
 }
 
+/** rolün sıradaki somut hedefi: ne, kaça; hepsi tamamsa null (gün sonu ekranı) */
+export function sonrakiHedef(c: Career, role: Role): { ne: string; seviye?: number; fiyat: number } | null {
+  if (role === 'tag') {
+    const a = ECO.tag.araclar.find((q) => !c.tag.araclar.some((x) => x.seviye === q.seviye));
+    return a ? { ne: 'tagArac', seviye: a.seviye, fiyat: a.fiyat } : null;
+  }
+  if (!c.araclar.length) return { ne: 'eski', fiyat: carPrice('eski') };
+  // kredi borcu varken plaka alınamaz
+  if (c.plakaPay <= 0 && c.borc <= 0) return { ne: 'hisse', fiyat: sharePrice(c) };
+  if (!c.araclar.some((a) => a.tip === 'yeni')) return { ne: 'yeni', fiyat: carPrice('yeni') };
+  if (c.plakaPay < 1 && c.borc <= 0) return { ne: 'plaka', fiyat: creditInfo(c).pesinat };
+  return null;
+}
+
 /* ---- döviz bürosu ---- */
 export function fx(c: Career) {
   const m = ECO.doviz.makas / 2;

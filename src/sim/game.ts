@@ -252,6 +252,12 @@ export function arrive(e) {
   }
   board(e, p);
 }
+/** oyuncunun aracına yolcu bindi ya da indi: kapı sesi ve kısa yaylanma (render/akis.ts → yaylanma) */
+function kapi(e) {
+  if (G.proto) return;
+  e.yayT = ECO.surusHissi.yaySn;
+  bus.juice('kapi');
+}
 export function board(e, p) {
   if (p.claim && p.claim !== e) p.claim.targetP = null;
   p.state = 'ride';
@@ -265,6 +271,7 @@ export function board(e, p) {
     pickDest(p, zz && zz.w >= 2 ? 'long' : 'any');
   }
   const P = G.player;
+  if (e.isPlayer) kapi(e);
   if (e.isPlayer) rideStart(p);
   if (e.isPlayer) maybeRush(p);
   if (e.isPlayer) {
@@ -300,6 +307,7 @@ export function deliver(e) {
       seatDeliver(e, p, e.kind === 'tag' ? Math.round(p.fare || taximeter(p.m, p.cross)) : taximeter(p.m, p.cross));
     return;
   }
+  kapi(e);
   if (G.room) G.room.me.teslim++;
   rushDeliver(p);
   if (G.role === 'tag') {

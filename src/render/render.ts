@@ -1,6 +1,7 @@
 // <auto-imports>
 import { img, ready } from '../core/assets';
-import { MANIFEST } from '../sim/content';
+import { reduce } from '../core/dom';
+import { ECO, MANIFEST } from '../sim/content';
 import { G, hourNow } from '../sim/state';
 import { clamp, mixHex } from '../sim/util';
 import { COLS, RADARS, ROWS } from '../sim/grid';
@@ -446,7 +447,38 @@ export function drawFx(f) {
 }
 
 /** ekran kenarı işaretleri ve sahne kararması; toS: dünya pikseli → ekran */
+/** kovalanırken ekran kenarında nabız: polis kırmızı-mavi, taksici kırmızı (saniyede 3’ten az yanıp söner) */
+function kovalamaNabzi() {
+  if (G.proto || G.over || G.cine || G.paused) return;
+  let polis = false,
+    kovalayan = false;
+  for (const e of G.ents)
+    if (onPlayer(e)) {
+      kovalayan = true;
+      if (e.kind === 'police') polis = true;
+    }
+  if (!kovalayan) return;
+  const V = ECO.surusHissi.kovalama,
+    f = (G.clock * V.hz) % 1,
+    // kalp atışı: hızlı çıkar, yavaş iner
+    n = reduce ? 0.45 : f < 0.18 ? f / 0.18 : 1 - (f - 0.18) / 0.82,
+    mavi = polis && !reduce && Math.floor(G.clock * V.hz) % 2 === 1,
+    a = V.az + (V.cok - V.az) * n,
+    renk = mavi ? '28,100,255' : '230,30,30',
+    grd = ctx.createRadialGradient(0, 0, 0.72, 0, 0, 1.3);
+  grd.addColorStop(0, `rgba(${renk},0)`);
+  grd.addColorStop(0.45, `rgba(${renk},${a * 0.55})`);
+  grd.addColorStop(1, `rgba(${renk},${a})`);
+  // ekranın biçimine uyan elips: dar telefonda yan kenarlar da boyanır
+  ctx.save();
+  ctx.translate(VW / 2, VH / 2);
+  ctx.scale(VW / 2, VH / 2);
+  ctx.fillStyle = grd;
+  ctx.fillRect(-1, -1, 2, 2);
+  ctx.restore();
+}
 export function drawMarks(toS: (wx: number, wy: number) => number[]) {
+  kovalamaNabzi();
   const mark = (wx, wy, col) => {
     const [sx, sy] = toS(wx, wy);
     if (sx > 0 && sx < VW && sy > 0 && sy < VH) return;

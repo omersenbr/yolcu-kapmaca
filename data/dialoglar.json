@@ -2902,6 +2902,14 @@
   "girisOdul": "Günlük giriş ödülü: {seri}. gün serisi, +₺{odul}",
   "vardiyaBitti": "Vardiya bitti",
   "sonucKasa": "Kasan: ₺{kasa}",
+  "hedef": {
+   "metin": "Sonraki hedef: {hedef} (₺{kalan} kaldı)",
+   "hazir": "Sonraki hedef: {hedef}. Hazır!",
+   "eski": "Eski taksi",
+   "hisse": "1/8 plaka hissesi",
+   "yeni": "Yeni taksi",
+   "plaka": "Tam plaka peşinatı"
+  },
   "sonrakiVardiya": "Sonraki vardiya",
   "kariyereDon": "Kariyere dön",
   "hapis": "Nezarette geçen vardiya: kazanç gitti, kefalet kasadan.",

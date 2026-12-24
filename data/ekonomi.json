@@ -523,7 +523,9 @@
   "surus": {
     "_not": "DUR/SÜR düğmesi (yalnız yeni sürüm): DUR'a basınca araç bu kadar saniyede yavaşlayıp durur, SÜR'e basınca bu kadar saniyede tam hıza çıkar.",
     "durmaSn": 0.9,
-    "kalkisSn": 1.6
+    "kalkisSn": 1.6,
+    "_koseNot": "koseKare: kavşağın ortasına bu kadar kare kala (ya da geçince) verilen dönüş hemen uygulanır.",
+    "koseKare": 0.25
   },
   "acil": {
     "_not": "Acil yolcu (prototipte yok): binen yolcunun bir kısmı acele eder. sure: normal sabrın oranı; ikramiye = taban + kare başı + kalan saniye başı. kilPayi: nitro açıkken başka araca sürtünmeden geçme ödülü.",
@@ -603,12 +605,18 @@
     "torpilCeza": 250
   },
   "surusHissi": {
-    "_not": "Sürüş hissi (yalnız görünüm ve ses; src/render/surusfx.ts, src/ui/juice.ts). okKare: dönüş oku en çok kaç kare ilerideki kavşağa konur; frenEsik: fren sesi için en az hız oranı.",
+    "_not": "Sürüş hissi (yalnız görünüm ve ses; src/render/surusfx.ts, src/ui/juice.ts). okKare: dönüş oku en çok kaç kare ilerideki kavşağa konur; frenEsik: fren sesi için en az hız oranı. yaySn: yolcu binince/inince yaylanma süresi. kovalama: ekran kenarı nabzı (hz: saniyede atış, 3’ü geçmesin; az–cok: opaklık).",
     "okKare": 5,
     "frenEsik": 0.3,
     "lastikIziSn": 0.6,
     "nitroUzaklasma": 0.07,
-    "nitroTitresimMs": 20
+    "nitroTitresimMs": 20,
+    "yaySn": 0.28,
+    "kovalama": {
+      "hz": 1.6,
+      "az": 0.08,
+      "cok": 0.42
+    }
   },
   "telsiz": {
     "_not": "Telsiz bandı (src/ui/telsiz.ts), saniye. ilkSn: gün başında ilk muhabbete kadar; araMin–araMax: muhabbetler arası; bekleSn: sahne açıkken gelen anons en çok bu kadar bekler; anonsSonrasiSn: anonstan sonra muhabbete en az ara.",
@@ -814,11 +822,12 @@
     "murek": 2
   },
   "uc": {
-    "_not": "3D görünüm (src/render/three.ts). boy, boySimge, boyArac: çizimden kurulan evlerin, simge yapıların ve araçların yükseklik çarpanı (1: çizimdeki gibi), saydam: önü kapatan binanın opaklığı, enCokOlcek/enAzOlcek: WebGL piksel oranı sınırları (yavaş cihazda kendiliğinden düşer; düşürmek hızlandırmıyorsa geri alınır)",
+    "_not": "3D görünüm (src/render/three.ts). boy, boySimge, boyArac: çizimden kurulan evlerin, simge yapıların ve araçların yükseklik çarpanı (1: çizimdeki gibi), saydam: önü kapatan binanın opaklığı, geceRengi: gece şehrin üstüne çarpılan renk (koyulaştıkça ışıklar parlar), enCokOlcek/enAzOlcek: WebGL piksel oranı sınırları (yavaş cihazda kendiliğinden düşer; düşürmek hızlandırmıyorsa geri alınır)",
     "boy": 1,
     "boySimge": 1,
     "boyArac": 1,
     "saydam": 0.3,
+    "geceRengi": "#626db0",
     "enCokOlcek": 2.5,
     "enAzOlcek": 1.5
   },

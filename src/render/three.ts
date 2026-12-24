@@ -8,7 +8,7 @@
 import * as T from 'three';
 import { img, ready } from '../core/assets';
 import { ECO, MANIFEST } from '../sim/content';
-import { COLS, LMK, MAP, RADARS, ROWS, isTunnel } from '../sim/grid';
+import { COLS, LMK, MAP, RADARS, ROWS, isTunnel, tch } from '../sim/grid';
 import { G, ORN } from '../sim/state';
 import { hsh } from '../sim/util';
 import { onPlayer } from '../sim/ai';
@@ -32,14 +32,16 @@ import { drawBadge, drawRoom } from './remotes';
 import { kirli } from '../sim/bakim';
 import { drawAracAlti, drawDuman, drawJams, drawTarama, gizliAlfa } from './yolfx';
 import { drawSkids, drawSpeedLines, drawTurnArrow, izSayisi, nitroZoom, turnHint } from './surusfx';
-import { LED, drawAmbiyans, geceMi, isikNoktalari, ledAdim, martiYerleri } from './gece';
+import { akisBasla, akisBitir, frenIsigi, yay, yaylanma } from './akis';
+import { LED, drawAmbiyans, ledAdim, martiYerleri } from './gece';
 import { BRIDGES, INSET, cableZ, routeTo } from './iso';
 import { drawCloud, drawFx, drawHomeStand, drawMarks, drawWaves, drawWeather, light } from './render';
 import { isoCfg, lmState } from './isoView';
 import { DPR, TS, VH, VW, cam, ctx, playerScr, px, setCtx } from './view';
 import { Kume, type Parca, U, dokusu, keskin, okunanSil, resimBirak } from './uc/malzeme';
-import { duba, kanat, kopru, marti, ok, radar, tunel, vapur, yssBacak } from './uc/modeller';
+import { duba, kanat, kopru, lamba, marti, ok, radar, tunel, vapur, yssBacak } from './uc/modeller';
 import { BAK_S, dizinle } from './uc/hacim';
+import { Isiklar, evIsik, isikRengi } from './uc/isik';
 import { type Insan, insanModel, insanResim } from './uc/insan';
 import {
   type Model,
@@ -49,6 +51,7 @@ import {
   evModel,
   evPlan,
   hazirMi,
+  lambaYeri,
   simgeModel,
   simgePlan,
   simgeVar,
@@ -58,7 +61,7 @@ import { modelVar, modelYukle } from './uc/glb';
 const C = () => ECO.uc;
 const NAV = '#3cff7a',
   NAV_INK = '#0b5a23';
-const Y = { golge: 0.04, cikartma: 0.046, rota: 0.05, far: 0.055 };
+const Y = { golge: 0.04, cikartma: 0.046, rota: 0.05 };
 
 /* ---- tuvaller ---- */
 let kurulu = false,
@@ -122,7 +125,7 @@ const kumeler = new Map<string, { dolu: Kume; saydam: Kume; golge: Kume; bos: bo
 const golgeP = (p: Parca[] | null): Parca[] =>
   (p || []).flatMap((q) => (q.golge ? [{ geo: q.golgeGeo || q.geo, mal: q.golge }] : []));
 const parcalar = new Map<string, Parca[]>();
-const KODLA = { vapur, radar, duba, ok, tunel, marti, kanat };
+const KODLA = { lamba, vapur, radar, duba, ok, tunel, marti, kanat };
 /** görseli henüz inmeyen model null döner, sonraki karelerde yeniden denenir */
 function modelKur(ad: string): Parca[] | null {
   const [tur, no, gor] = ad.split(':');
@@ -274,7 +277,7 @@ function modelleriYukle() {
 let glbTaksi = false;
 
 /* ---- düz işaret kümeleri (yerde): gölge, far, halka ---- */
-let golgeSabit: Kume, golgeOynak: Kume, farlar: Kume, halkalar: Kume, haleler: Kume, turistHalka: Kume;
+let golgeSabit: Kume, golgeOynak: Kume, isiklar: Isiklar, halkalar: Kume, haleler: Kume, turistHalka: Kume;
 function duzGeo(nokta: number[][], yuz: number[][]): T.BufferGeometry {
   const g = new T.BufferGeometry();
   g.setAttribute(
@@ -315,30 +318,7 @@ function isaretleriKur() {
     });
   golgeSabit = new Kume(sahne, [{ geo: golge, mal }], false, 1);
   golgeOynak = new Kume(sahne, [{ geo: golge, mal }], false, 2);
-  const koni = (a: number, b: number, L: number) => [
-      [-a, 0, 0.5],
-      [a, 0, 0.5],
-      [b, 0, L],
-      [-b, 0, L],
-    ],
-    k = [...koni(0.17, 0.62, 2.6), ...koni(0.13, 0.32, 1.95)];
-  farMal = duzMal({ color: '#fff0a0', opacity: 0.4 });
-  farlar = new Kume(
-    sahne,
-    [
-      {
-        geo: duzGeo(k, [
-          [0, 1, 2],
-          [0, 2, 3],
-          [4, 5, 6],
-          [4, 6, 7],
-        ]),
-        mal: farMal,
-      },
-    ],
-    false,
-    6,
-  );
+  isiklar = new Isiklar(sahne, 9);
   const yat = (q: T.BufferGeometry) => q.rotateX(-Math.PI / 2);
   halkalar = new Kume(sahne, [{ geo: yat(new T.RingGeometry(0.62, 0.72, 36)), mal: duzMal({}) }], false, 5);
   haleler = new Kume(sahne, [{ geo: yat(new T.CircleGeometry(0.5, 24)), mal: duzMal({ opacity: 0.45 }) }], false, 5);
@@ -351,7 +331,6 @@ function isaretleriKur() {
   tg.setAttribute('position', new T.Float32BufferAttribute(p, 3));
   turistHalka = new Kume(sahne, [{ geo: tg, mal: duzMal({ color: '#ffc20e' }) }], false, 5);
 }
-let farMal: T.MeshBasicMaterial;
 
 /* ---- zemin: harita parçaları dokuya çevrilir, tuvalleri bırakılır ---- */
 const zemin = new Map<number, { m: T.Mesh; son: number }>();
@@ -527,7 +506,11 @@ function yapilar(k: number): Yapi[] {
         agac ? [[-0.14, -0.14, 0.14, 0.14, 0.5]] : evPlan(sl.cat, no).kutular,
       ),
     );
-    if (agac) o[o.length - 1].kutular = [];
+    if (agac) {
+      const y = o[o.length - 1],
+        r = sl.s * 0.22;
+      y.kutular = [[y.x - r, y.z - r, y.x + r, y.z + r, sl.s * 0.95]]; // tepesi: yalnız oyuncunun ve varışın önündeyken solar
+    }
   }
   parcaYapi.set(k, o);
   return o;
@@ -619,10 +602,10 @@ function yapilariCiz(dt: number, t: number) {
     for (let i = 2; i <= 3; i++) n.push([P.x + d[0] * i, 0.1, P.y + d[1] * i]);
     if (P.carry) {
       const r = routeTo(Math.round(P.x), Math.round(P.y), P.carry.dx, P.carry.dy);
-      for (let i = 2; i < Math.min(r.length, 9); i += 2) n.push([r[i][0], 0.1, r[i][1]]);
+      for (let i = 2; i < Math.min(r.length, 6); i += 2) n.push([r[i][0], 0.1, r[i][1]]);
     }
     for (const p of G.pax)
-      if ((p.state === 'wait' || p.state === 'talk') && Math.abs(p.x - P.x) + Math.abs(p.y - P.y) < 8)
+      if ((p.state === 'wait' || p.state === 'talk') && Math.abs(p.x - P.x) + Math.abs(p.y - P.y) < 4.5)
         n.push([p.x, 0.4, p.y]);
   }
   const hiz = Math.min(1, dt * 7),
@@ -633,7 +616,7 @@ function yapilariCiz(dt: number, t: number) {
     if (
       yakin &&
       n.some(
-        (q, i) => (i < simgeN || !y.model.startsWith('simge')) && y.kutular.some((k) => orter(k, q[0], q[1], q[2])),
+        (q, i) => (i < simgeN || !/^(simge|agac)/.test(y.model)) && y.kutular.some((k) => orter(k, q[0], q[1], q[2])),
       )
     )
       y.tut = t + 0.25; // titremesin
@@ -651,7 +634,7 @@ function yapilariCiz(dt: number, t: number) {
     for (const [ad, k] of kumeler) if (!ad.startsWith('arac') && !OYNAK.has(ad)) (k.dolu.basla(), k.golge.basla());
     golgeSabit.basla();
     for (const y of gorunenYapi) {
-      if (!y.saydam) kumeOf(y.model).dolu.ekle(y.m, null, 1, y.tohum);
+      if (!y.saydam) kumeOf(y.model).dolu.ekle(y.m, null, 1, y.tohum, 0, +y.model.startsWith('simge'));
       if (y.model.startsWith('agac')) kumeOf(y.model).golge.ekle(golgeIz(y.m), null);
       else for (const g of y.golge) golgeSabit.ekle(g, null);
     }
@@ -659,6 +642,14 @@ function yapilariCiz(dt: number, t: number) {
       if (Math.abs((b.a[0] + b.b[0]) / 2 - CX) < 45 && Math.abs((b.a[1] + b.b[1]) / 2 - CZ) < 45)
         kumeOf('kopru:' + i).dolu.ekle(m4.identity(), null);
     });
+    gorunenLamba = gorunenler.flatMap(lambalar);
+    for (const l of gorunenLamba) {
+      kumeOf('lamba').dolu.ekle(
+        m4.compose(v3.set(l.x, 0.02, l.z), q4.setFromAxisAngle(YON, Math.atan2(-l.dz, l.dx)), s3.setScalar(1)),
+        null,
+      );
+      golgeSabit.ekle(golgeM(l.x, l.z, 0.05, 0.05, 1.25, m4), null);
+    }
     for (const [x, z] of TUNEL_AGZI)
       if (Math.abs(x - CX) < 45 && Math.abs(z - CZ) < 45) kumeOf('tunel').dolu.ekle(m4.makeTranslation(x, 0, z), null);
     for (const [x, z] of RADARS)
@@ -670,7 +661,8 @@ function yapilariCiz(dt: number, t: number) {
     golgeSabit.bitir();
   }
   for (const [ad, k] of kumeler) if (!ad.startsWith('arac')) k.saydam.basla();
-  for (const y of gorunenYapi) if (y.saydam) kumeOf(y.model).saydam.ekle(y.m, null, y.alfa, y.tohum);
+  for (const y of gorunenYapi)
+    if (y.saydam) kumeOf(y.model).saydam.ekle(y.m, null, y.alfa, y.tohum, 0, +y.model.startsWith('simge'));
   for (const [ad, k] of kumeler) if (!ad.startsWith('arac')) k.saydam.bitir();
 }
 /** Avrasya Tüneli’nin iki ağzı (üstten görünümdeki yerleri) */
@@ -682,13 +674,16 @@ const TUNEL_AGZI = [
 const OYNAK = new Set(['vapur', 'duba', 'ok', 'marti', 'kanat', 'kanat:sol']);
 
 /* ---- araçlar ---- */
-const acilar = new WeakMap<object, number>();
+const acilar = new WeakMap<object, number>(),
+  donusHizi = new WeakMap<object, number>();
 function yonAci(e: any, d: number[], dt: number) {
   const h = Math.atan2(d[0], d[1]);
   let a = acilar.get(e);
   if (a === undefined) a = h;
-  const f = ((((h - a + Math.PI) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) - Math.PI;
-  a += f * Math.min(1, dt * 13);
+  const f = ((((h - a + Math.PI) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) - Math.PI,
+    [o, u] = yay(-f, donusHizi.get(e) || 0, 17, dt); // yumuşak girer, yumuşak biter
+  donusHizi.set(e, u);
+  a = a + f + o;
   acilar.set(e, a);
   return a;
 }
@@ -713,14 +708,152 @@ function aracEkle(
     ayna = on === sag,
     // modelin çizildiği yön: ön −x, arka +x, aynaları +z ve −z
     kendi = on ? (ayna ? 0 : -Math.PI / 2) : ayna ? Math.PI : Math.PI / 2;
-  m4.compose(v3.set(x, 0.03, y), q4.setFromAxisAngle(YON, glb ? a : a - kendi), s3.set(1, glb ? 1 : C().boyArac, 1));
+  const [sx, sy] = yaylanma(e);
+  m4.compose(
+    v3.set(x, 0.03, y),
+    q4.setFromAxisAngle(YON, glb ? a : a - kendi),
+    s3.set(sx, (glb ? 1 : C().boyArac) * sy, sx),
+  );
   kumeOf(`arac:${ad}:${glb ? '' : (on ? 'o' : 'a') + (ayna ? 'y' : 'd')}`).saydam.ekle(m4, null, alfa, 0, fren, siren);
   q4.setFromAxisAngle(YON, a);
   const s = Math.abs(Math.sin(a)),
     c = Math.abs(Math.cos(a));
   golgeOynak.ekle(golgeM(x, y, 1.0 * s + 0.5 * c, 1.0 * c + 0.5 * s, 0.45, m4), null);
-  if (night > 0.2 && !isTunnel(Math.round(x), Math.round(y)))
-    farlar.ekle(m4.compose(v3.set(x, Y.far, y), q4, s3.set(1, 1, e.isPlayer ? 1.25 : 1)), null);
+  aracIsik(
+    ad,
+    on,
+    ayna,
+    x,
+    y,
+    a,
+    a - kendi,
+    isTunnel(Math.round(x), Math.round(y)) ? alfa * 0.5 : alfa,
+    fren,
+    siren,
+    night,
+    !!e.isPlayer,
+  );
+}
+/* ---- araç ışıkları: far, stop, taksi tabelası, tepe lambası ---- */
+const FAR = isikRengi('#ffe9b0'),
+  STOP = isikRengi('#ff1f1a'),
+  TABELA = isikRengi('#ffb81f'),
+  KIRMIZI = isikRengi('#ff2030'),
+  MAVI = isikRengi('#2a6bff'),
+  SOKAK = isikRengi('#ffb04a'),
+  ALEV = isikRengi('#ff7a1f');
+function aracIsik(
+  ad: string,
+  on: boolean,
+  ayna: boolean,
+  x: number,
+  z: number,
+  a: number, // gidiş yönü
+  don: number, // çizimin dönüklüğü
+  alfa: number,
+  fren: number,
+  siren: number,
+  night: number,
+  oyuncu: boolean,
+) {
+  if (night < 0.02 && !fren && !siren) return;
+  const L = lambaYeri(ad, !on, ayna);
+  if (!L) return;
+  const dx = Math.sin(a),
+    dz = Math.cos(a),
+    c = Math.cos(don),
+    s = Math.sin(don),
+    yer = (q: number[]) => [x + q[0] * c + q[2] * s, 0.03 + q[1], z - q[0] * s + q[2] * c],
+    n = night * alfa;
+  for (const q of L.slice(0, 2)) {
+    const [X, H, Z] = yer(q);
+    if (on) {
+      isiklar.hale(X, H, Z, 0.5, FAR, n);
+      isiklar.demet(X, H, Z, dx, dz, 0.34, oyuncu ? 1.9 : 1.4, FAR, n * 0.42);
+    } else {
+      const g = Math.max(n * 0.7, fren * alfa);
+      isiklar.hale(X, H, Z, 0.36 + fren * 0.22, STOP, g);
+    }
+  }
+  if (n > 0.02) {
+    isiklar.farIzi(
+      x + dx * 0.46,
+      z + dz * 0.46,
+      dx,
+      dz,
+      oyuncu ? 1 : 0.85,
+      oyuncu ? 3.9 : 2.7,
+      FAR,
+      n * (oyuncu ? 0.8 : 0.6),
+    );
+    if (ad.startsWith('taxi') && L[2]) {
+      const [X, H, Z] = yer(L[2]);
+      isiklar.hale(X, H, Z, 0.34, TABELA, n * 0.75, 0.42);
+    }
+  }
+  // stop lambalarının asfalttaki kızıllığı
+  const kz = Math.max(n * 0.42, fren * alfa * (0.35 + 0.45 * night));
+  isiklar.gol(x - dx * 0.78, z - dz * 0.78, 0.7, 0.85, STOP, kz, dx, dz);
+  if (siren && L[2]) {
+    const [X, H, Z] = yer(L[2]),
+      kir = Math.floor(U.zaman.value * 6) % 2 === 0,
+      r = kir ? KIRMIZI : MAVI,
+      k = kir ? 0.13 : -0.13,
+      g = (0.55 + 0.45 * night) * alfa;
+    isiklar.hale(X - dz * k, H, Z + dx * k, 0.75, r, g);
+    isiklar.gol(x - dz * k * 4, z + dx * k * 4, 1.9, 1.9, r, g * 0.5);
+  }
+}
+/* ---- sokak lambaları: caddede sık, ara sokakta seyrek, otoyolda iki yanda ---- */
+interface Lamba {
+  x: number;
+  z: number;
+  /** kolun yola dönük yönü */
+  dx: number;
+  dz: number;
+}
+const parcaLamba = new Map<number, Lamba[]>();
+function lambalar(k: number): Lamba[] {
+  let o = parcaLamba.get(k);
+  if (o) return o;
+  parcaLamba.set(k, (o = []));
+  const c0 = (k % CHX) * CHT,
+    r0 = Math.floor(k / CHX) * CHT,
+    yol = (c: number, r: number) => 'AKTcs'.includes(tch(c, r));
+  for (let r = r0; r < Math.min(ROWS, r0 + CHT); r++)
+    for (let c = c0; c < Math.min(COLS, c0 + CHT); c++) {
+      const t = tch(c, r),
+        ara = ({ c: 3, s: 4, A: 5 } as Record<string, number>)[t];
+      if (!ara) continue;
+      const dik = yol(c, r - 1) && yol(c, r + 1) && !yol(c - 1, r) && !yol(c + 1, r),
+        yat = yol(c - 1, r) && yol(c + 1, r) && !yol(c, r - 1) && !yol(c, r + 1);
+      if (!dik && !yat) continue;
+      const n = dik ? r : c;
+      if (n % ara !== (t === 's' ? 2 : 1) || (t === 's' && hsh(c * 3 + 1, r * 5 + 2) > 0.45)) continue;
+      const y = Math.floor(n / ara) % 2 ? 1 : -1, // yanlar sırayla
+        u = t === 'A' ? 1.4 : 0.47;
+      if (t === 'A' && tch(c + (dik ? y : 0), r + (dik ? 0 : y)) !== 'e') continue;
+      o.push(dik ? { x: c + u * y, z: r, dx: -y, dz: 0 } : { x: c, z: r + u * y, dx: 0, dz: -y });
+    }
+  return o;
+}
+let gorunenLamba: Lamba[] = [];
+function sehirIsiklari(t: number, night: number) {
+  if (night < 0.02) return;
+  for (const l of gorunenLamba) {
+    const X = l.x + l.dx * 0.33,
+      Z = l.z + l.dz * 0.33;
+    isiklar.hale(X, 1.245, Z, 0.68, SOKAK, night);
+    isiklar.gol(l.x + l.dx * 0.42, l.z + l.dz * 0.42, 1.5, 1.5, SOKAK, night * 0.72);
+  }
+  // simge yapılar: çevresine altın ışık vurur
+  for (const q of simgeler())
+    if (Math.abs(q.x - CX) < 24 && Math.abs(q.z - CZ) < 24)
+      isiklar.gol(q.x, q.z, q.w * 0.85, q.h * 0.85, SOKAK, night * 0.4);
+  for (const [x, z] of RADARS)
+    if (inView(x, z))
+      isiklar.hale(x + 0.66, 1.29, z - 0.56, 0.2, KIRMIZI, night * (0.35 + 0.65 * (Math.sin(t * 5) > 0 ? 1 : 0)));
+  kopruIsiklari(t, night);
 }
 const RENK: Record<string, T.Color> = {};
 const rk = (h: string) => (RENK[h] ||= new T.Color(h));
@@ -729,7 +862,7 @@ function halka(x: number, y: number, r: string, s = 1) {
 }
 function araclariCiz(t: number, dt: number, night: number) {
   for (const [ad, k] of kumeler) if (ad.startsWith('arac')) k.saydam.basla();
-  for (const k of [golgeOynak, farlar, halkalar, haleler, turistHalka]) k.basla();
+  for (const k of [golgeOynak, halkalar, haleler, turistHalka]) k.basla();
   for (const ad of OYNAK) kumeOf(ad).dolu.basla();
   const ft = G ? G.clock : t;
   for (const [x0, span, y, sp, ph] of [
@@ -772,7 +905,7 @@ function araclariCiz(t: number, dt: number, night: number) {
         e.y,
         yonAci(e, e.dir || [0, -1], dt),
         alfa,
-        e.isPlayer && G.brake ? 1 : 0,
+        frenIsigi(e),
         e.kind === 'police' && e.chase ? 1 : 0,
         night,
       );
@@ -815,6 +948,8 @@ function araclariCiz(t: number, dt: number, night: number) {
         m.quaternion.setFromUnitVectors(YON, v3.set(-d[0], 0, -d[1]));
         m.scale.set(w, L, w);
       }
+      isiklar.hale(P.x - d[0] * 0.72, 0.2, P.y - d[1] * 0.72, 0.6 + u * 0.25, ALEV, 0.7);
+      isiklar.gol(P.x - d[0] * 0.95, P.y - d[1] * 0.95, 0.9, 1.1, ALEV, 0.55, d[0], d[1]);
     } else alev[0].visible = alev[1].visible = false;
   }
 }
@@ -869,7 +1004,11 @@ function gizliMi(p: any) {
     const bx = p.x + kamYon.x * 0.3,
       bz = p.y + kamYon.z * 0.3;
     o = gorunenYapi.filter(
-      (y) => Math.abs(y.x - bx) < 14 && Math.abs(y.z - bz) < 14 && y.kutular.some((k) => orter(k, bx, 0.8, bz)),
+      (y) =>
+        Math.abs(y.x - bx) < 14 &&
+        Math.abs(y.z - bz) < 14 &&
+        !y.model.startsWith('agac') &&
+        y.kutular.some((k) => orter(k, bx, 0.8, bz)),
     );
     onundeki.set(p, o);
   }
@@ -908,7 +1047,7 @@ function yolculariCiz(t: number): any[] {
         q4.setFromAxisAngle(YON, don),
         s3.set(sz * (1 - zip * 0.04), sz * (1 + zip * 0.05), sz),
       );
-      f.govde.ekle(m4, null);
+      f.govde.ekle(m4, null, 1, 0, 0, 0.6); // gece de seçilsin
       f.golge.ekle(golgeIz(m4, Y.rota), null);
       f.kontur.ekle(m4, null);
     }
@@ -1131,7 +1270,6 @@ function ustCiz(t: number, L: { night: number }, pax: any[], hedef: ReturnType<t
     ekran();
     ctx.clearRect(0, 0, VW, VH);
     if (!G) return;
-    if (geceMi(L.night)) kopruIsiklari(t, L.night);
     for (const p of pax) {
       if (!gizliMi(p)) continue;
       // bina arkasında: yerine halka ve pin
@@ -1143,7 +1281,21 @@ function ustCiz(t: number, L: { night: number }, pax: any[], hedef: ReturnType<t
       drawPin(a, b, S);
     }
     paxOpts.part = 'labels';
-    for (const p of pax) dik(p.x + kamYon.x * 0.3, p.y + kamYon.z * 0.3, 0.3, () => drawPax(p, t));
+    // yakındaki yolcunun etiketi öncelikli; en çok iki turist etiketi, onlar da üst üste binmez (ötekiler altın halkalı)
+    const uz = (p: any) => Math.abs(p.x - G.player.x) + Math.abs(p.y - G.player.y),
+      turist: [number, number][] = [];
+    for (const p of [...pax].sort((a, b) => uz(a) - uz(b))) {
+      const x = p.x + kamYon.x * 0.3,
+        y = p.y + kamYon.z * 0.3;
+      if (p.look.tourist) {
+        const [a, b] = proj(x, y, 0.3);
+        if (turist.length >= 2 || turist.some(([q, r]) => Math.abs(q - a) < S * 2.2 && Math.abs(r - b) < S * 0.6))
+          continue;
+        if (a < 0 || a > VW || b < 0 || b > VH) continue; // ekran dışındaki etiket hakkı yemesin
+        turist.push([a, b]);
+      }
+      dik(x, y, 0.3, () => drawPax(p, t));
+    }
     paxOpts.part = 'all';
     for (const e of G.ents) {
       if (!inView(e.x, e.y)) continue;
@@ -1198,16 +1350,20 @@ function ustCiz(t: number, L: { night: number }, pax: any[], hedef: ReturnType<t
     etiketler = [];
   }
 }
+const LEDR = LED.map(isikRengi);
 function kopruIsiklari(t: number, night: number) {
-  const n: [number, number][][] = [[], [], []],
+  const n: number[][][] = [[], [], []],
     ad = ledAdim(t);
   for (const br of BRIDGES) {
     const len = Math.hypot(br.b[0] - br.a[0], br.b[1] - br.a[1]),
       ux = (br.b[0] - br.a[0]) / len,
       uy = (br.b[1] - br.a[1]) / len;
     if (Math.abs((br.a[0] + br.b[0]) / 2 - CX) > 34 || Math.abs((br.a[1] + br.b[1]) / 2 - CZ) > 34) continue;
-    const at = (u: number, s: number, y: number) =>
-      proj(br.a[0] + ux * u - uy * s * 0.58, br.a[1] + uy * u + ux * s * 0.58, y);
+    const at = (u: number, s: number, y: number) => [
+      br.a[0] + ux * u - uy * s * 0.58,
+      y,
+      br.a[1] + uy * u + ux * s * 0.58,
+    ];
     for (const s of [-1, 1]) {
       if (br.tip === 'duz') for (let u = 0.7; u < len; u += 1.6) n[0].push(at(u, s, 0.92));
       else if (br.tip === 'yss')
@@ -1225,7 +1381,12 @@ function kopruIsiklari(t: number, night: number) {
       else for (let i = 1; i < 26; i++) n[(i + ad) % 3].push(at((len * i) / 26, s, cableZ(br, len, (len * i) / 26)));
     }
   }
-  n.forEach((q, i) => isikNoktalari(q, Math.max(1.5, S * 0.05), LED[i], night));
+  n.forEach((q, i) =>
+    q.forEach(([x, y, z], j) => {
+      isiklar.hale(x, y, z, 0.44, LEDR[i], night);
+      if (j % 2) isiklar.gol(x, z, 1, 1, LEDR[i], night * 0.45); // suda ve yolda yansıma
+    }),
+  );
 }
 
 /* ---- kurulum ---- */
@@ -1333,6 +1494,13 @@ const tintC = new T.Color(),
 let sureJs = 0,
   sureGl = 0;
 export function renderThree(t: number, dt: number) {
+  try {
+    kareCiz(t, dt);
+  } finally {
+    akisBitir(); // çizim yarıda kalsa da oyunun konumları bozulmaz
+  }
+}
+function kareCiz(t: number, dt: number) {
   const bas = performance.now();
   kareNo++;
   harcanan = 0;
@@ -1351,9 +1519,17 @@ export function renderThree(t: number, dt: number) {
     kam.setViewOffset(VW, VH, 0, -VH * 0.1, VW, VH);
   }
   // kamera: 2.5D ile aynı izleme, yaklaşma ve açı
-  const k = Math.min(1, dt * 7);
+  akisBasla(dt);
+  const k = 1 - Math.exp(-7 * dt);
   let tg = { x: COLS * TS * 0.55, y: ROWS * TS * 0.7 };
-  if (G) tg = G.focus ? { x: px(G.focus.x), y: px(G.focus.y) } : { x: px(G.player.x), y: px(G.player.y) - TS * 1.2 };
+  if (G)
+    tg = G.focus
+      ? { x: px(G.focus.x), y: px(G.focus.y) }
+      : {
+          // gidilen yöne biraz bakar: önü daha çok görünür
+          x: px(G.player.x + (G.player.dir ? G.player.dir[0] : 0) * 0.7),
+          y: px(G.player.y + (G.player.dir ? G.player.dir[1] : 0) * 0.7) - TS * 1.2,
+        };
   cam.z += ((G ? G.zoomT : 1) * nitroZoom() - cam.z) * k;
   cam.x += (tg.x - cam.x) * k;
   cam.y += (tg.y - cam.y) * k;
@@ -1380,6 +1556,7 @@ export function renderThree(t: number, dt: number) {
   // ışık: ekranın sol üstünden; gün saatinin rengi ışığa ve zemine çarpılır
   const L = light();
   tintC.set(L.tint || '#ffffff');
+  if (L.night) tintC.lerp(suC.set(C().geceRengi), L.night); // 3D’de gece daha koyu: ışıklar parlasın
   gunes.color.set('#fff3dc').multiply(tintC);
   gunes.intensity = Math.PI * 0.62;
   gok.color.set('#fff6e4').multiply(tintC);
@@ -1396,18 +1573,21 @@ export function renderThree(t: number, dt: number) {
   U.isik.value.copy(tintC);
   U.gece.value = L.night;
   U.zaman.value = t % 1000;
-  farMal.opacity = 0.42 * L.night;
+  evIsik.visible = L.night > 0.02;
   smoothRemotes(dt);
   zeminCiz(tintC);
   yapilariCiz(dt, t);
+  isiklar.basla();
   araclariCiz(t, dt, L.night);
+  sehirIsiklari(t, L.night);
   const pax = yolculariCiz(t),
     hedef = navCiz(t);
   yerCiz(t, tintC);
   aracAltiCiz(t);
   for (const [ad, q] of kumeler) if (ad.startsWith('arac')) q.saydam.bitir();
   for (const ad of OYNAK) kumeOf(ad).dolu.bitir();
-  for (const q of [golgeOynak, farlar, halkalar, haleler, turistHalka]) q.bitir();
+  for (const q of [golgeOynak, halkalar, haleler, turistHalka]) q.bitir();
+  isiklar.bitir();
   isit();
   const cizimBas = performance.now();
   R.render(sahne, kam);

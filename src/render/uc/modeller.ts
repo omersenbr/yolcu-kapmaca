@@ -206,6 +206,18 @@ export function radar(): Kur {
   k.yer.identity();
   return k;
 }
+/** sokak lambası: döküm ayak, ince direk, yola uzanan kol (+x) ve başlık */
+export function lamba(): Kur {
+  const k = new Kur(),
+    D = '#3d4650';
+  k.silindir(0, 0, 0, 0.055, 0.04, 0.1, D, { hat: 0.012 }, 8);
+  k.cubuk([0, 0.08, 0], [0, 1.2, 0], 0.02, D);
+  k.cubuk([0, 1.18, 0], [0.12, 1.29, 0], 0.017, D);
+  k.cubuk([0.11, 1.285, 0], [0.3, 1.3, 0], 0.017, D);
+  k.kutu(0.32, 1.265, 0, 0.17, 0.045, 0.085, D, { hat: 0.012 });
+  k.kutu(0.33, 1.248, 0, 0.13, 0.018, 0.06, '#f4e3b0', { tip: TIP.far });
+  return k;
+}
 /** martı gövdesi (gagası +z) */
 export function marti(): Kur {
   const k = new Kur();

@@ -1241,9 +1241,9 @@ export function sideFight(
       ctx.textBaseline = 'bottom';
       ctx.lineWidth = 4;
       ctx.strokeStyle = '#141414';
-      ctx.strokeText(name.toLocaleUpperCase('tr-TR'), right ? x + w : x, y - 1);
+      ctx.strokeText(name.toLocaleUpperCase('tr-TR'), right ? x + w - h * 0.7 : x, y - 1); // eğik yazının ucu taşmasın
       ctx.fillStyle = '#fff';
-      ctx.fillText(name.toLocaleUpperCase('tr-TR'), right ? x + w : x, y - 1);
+      ctx.fillText(name.toLocaleUpperCase('tr-TR'), right ? x + w - h * 0.7 : x, y - 1);
       // eğik çerçeve (dövüş oyunu çubuğu)
       const sk = h * 0.6;
       const path = () => {
