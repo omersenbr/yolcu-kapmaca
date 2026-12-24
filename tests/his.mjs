@@ -66,11 +66,23 @@ async function surus() {
   });
   check(y.yay > 0.2 && y.ses && y.son === 0, 'biniş: kapı sesi çaldı, yaylanma başladı ve bitti');
   check(y.oran[0] > 1.03 && y.oran[1] < 0.95 && y.dur[1] === 1, 'yaylanma: araç basılıp genişliyor, sonra eski hâline dönüyor');
+  // yavaş telefonda (kare 120 ms) oyun ağır çekime girmez
+  const ag = await p.evaluate(async () => {
+    const m = await im('main'), G = window.__yk.G, raf = window.requestAnimationFrame;
+    window.requestAnimationFrame = () => 0;
+    G.paused = false;
+    const c = G.clock;
+    m.loop(m.lastFrame + 120);
+    window.requestAnimationFrame = raf;
+    return G.clock - c;
+  });
+  check(Math.abs(ag - 0.12) < 0.001, `yavaş kare: 120 ms’lik karede oyun ${(ag * 1000).toFixed(0)} ms ilerledi`);
   // kovalama nabzı: ekranın sol alt kenarı kovalanırken renk değiştirir
   const n = await p.evaluate(async () => {
     const G = window.__yk.G, P = G.player, kose = async () => {
       let en = -99;
       for (let i = 0; i < 25; i++) {
+        G.paused = false; // bu arada açılan bir yolculuk olayı ölçümü durdurmasın
         await new Promise(requestAnimationFrame);
         const d = M.view.ctx.getImageData(2, 420, 6, 60).data;
         let f = 0;

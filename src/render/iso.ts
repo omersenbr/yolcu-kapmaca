@@ -1107,7 +1107,7 @@ function neonEntry(p, t): NeonEntry {
     key = look || p;
   let e = neonCache.get(key);
   // çizimli figür sabittir: yalnızca ölçek değişince yeniden üretilir (yakınlaşma sürerken eskisi esnetilir)
-  if (e && e.s === S && (look || neonFrame - e.f < NEON_STEP)) return e;
+  if (e && e.s === S && e.W === W && (look || neonFrame - e.f < NEON_STEP)) return e;
   if (e && look && neonFrame - e.f < 12 && Math.abs(S / e.s - 1) < 0.15) return e;
   if (!e) {
     if (neonCache.size >= NEON_MAX) neonCache.delete(neonCache.keys().next().value);

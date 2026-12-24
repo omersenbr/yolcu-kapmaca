@@ -35,6 +35,8 @@ export class Isiklar {
   private geo!: T.InstancedBufferGeometry;
   private mesh: T.Mesh;
   n = 0;
+  /** yere düşen ışık çizilsin mi (en hafif kademede kapalı) */
+  yerde = true;
   constructor(sahne: T.Object3D, sira: number) {
     const mal = new T.ShaderMaterial({
       ...isikKarisim,
@@ -145,7 +147,7 @@ void main() {
     this.ekle(HALE, x, y, z, 0, 0, en, boy, r, guc);
   }
   gol(x: number, z: number, en: number, boy: number, r: T.Color, guc: number, dx = 0, dz = 1) {
-    this.ekle(GOL, x, 0.058, z, dx, dz, en, boy, r, guc);
+    if (this.yerde) this.ekle(GOL, x, 0.058, z, dx, dz, en, boy, r, guc);
   }
   farIzi(x: number, z: number, dx: number, dz: number, en: number, boy: number, r: T.Color, guc: number) {
     this.ekle(IZ, x, 0.056, z, dx, dz, en, boy, r, guc);

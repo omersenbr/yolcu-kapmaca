@@ -25,6 +25,7 @@ const sec = (p, v) => p.evaluate((v) => { const s = document.getElementById('vie
 /** bir tuvalde kaç ayrı renk var (boş kare ayıklanır) */
 const renkSay = (p, sel) => p.evaluate((sel) => {
   const c = document.createElement('canvas'); c.width = c.height = 64;
+  window.__yk.tazele(); // 3D tuval kare bitince boşalır
   const g = c.getContext('2d'); g.drawImage(document.querySelector(sel), 0, 0, 64, 64);
   const d = g.getImageData(0, 0, 64, 64).data, s = new Set();
   for (let i = 0; i < d.length; i += 4) if (d[i + 3]) s.add((d[i] >> 4) * 256 + (d[i + 1] >> 4) * 16 + (d[i + 2] >> 4));
@@ -105,6 +106,7 @@ async function surus(ad, x, y) {
   await p.evaluate(() => { let n = 0; window.kare = () => n; const f = () => (n++, requestAnimationFrame(f)); f(); });
   let son = Date.now() + SURE * 1000, yol = 0, once = null, panel = 0, i = 0, enUcgen = 0, enDoku = 0, n0 = await p.evaluate(() => window.kare()), t0 = Date.now(), o;
   while (Date.now() < son) {
+    const adim = Date.now();
     // parmak: dört çapraz yön sırayla (45° kamerada dört ana yön)
     const [dx, dy] = [[60, -60], [60, 60], [-60, 60], [-60, -60]][(i++ * 7 + (i >> 2)) % 4];
     await p.mouse.move(180, 480); await p.mouse.down(); await p.mouse.move(180 + dx, 480 + dy, { steps: 3 }); await p.mouse.up();
@@ -116,10 +118,10 @@ async function surus(ad, x, y) {
       return { x: G.player.x, y: G.player.y, o: window.__yk.uc() };
     });
     // sorgu sürüş süresinden yemesin; birkaç panelden sonra yenisi açılmaz
-    if (r.panel) { son += 450; if (++panel === 6) await p.evaluate(() => { window.__yk.G.invuln = 999; }); }
+    if (r.panel) { son += Date.now() - adim + 450; if (++panel === 6) await p.evaluate(() => { window.__yk.G.invuln = 999; }); }
     if (r.o) {
       o = r.o; enUcgen = Math.max(enUcgen, o.ucgen); enDoku = Math.max(enDoku, o.doku);
-      if (once) { const d = Math.hypot(r.x - once.x, r.y - once.y); if (d < 6) yol += d; }
+      if (once) { const d = Math.hypot(r.x - once.x, r.y - once.y); if (d < 14) yol += d; }
       once = r;
     }
     if (r.bitti) break;

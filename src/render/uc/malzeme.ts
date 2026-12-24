@@ -157,7 +157,7 @@ export function resimMal(im: HTMLImageElement) {
   }
   // renk gölgelendiricide açılır: kart küçük boyları ışık uzayında ortalayınca ince mürekkep çizgileri soluyordu
   tx.colorSpace = T.NoColorSpace;
-  tx.anisotropy = 8;
+  tx.anisotropy = 2;
   tx.needsUpdate = true;
   const yap = (saydam: boolean, derin = false) => {
     // saydam: araçlar ve önü kapattığı için solan yapılar (tek katman olduğundan gerçek saydamlık temiz durur)
@@ -260,6 +260,7 @@ export function golgeMal(im: HTMLImageElement) {
     opacity: 0.3,
     depthWrite: false,
     side: T.DoubleSide,
+    forceSinglePass: true, // yoksa her karede iki kez çizilir ve malzeme yeniden kurulur
     toneMapped: false,
     stencilWrite: true,
     stencilRef: 0,

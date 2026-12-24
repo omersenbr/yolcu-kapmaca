@@ -1,13 +1,14 @@
 // <auto-imports>
 import { manifestFiles, preload } from './core/assets';
-import { setContent } from './sim/content';
+import { ECO, setContent } from './sim/content';
 import { $ } from './core/dom';
 import { G } from './sim/state';
 import { initInput } from './input/input';
 import { COLS, ROWS, initGrid } from './sim/grid';
 import { collectSprites, initPainter } from './map/painter';
 import { render } from './render/render';
-import { TS, cam, cv, resize, yuzey } from './render/view';
+import { TS, cam, cv, dprAyarla, resize, yuzey } from './render/view';
+import { kademe, kaliteBekle, kaliteKare } from './render/kalite';
 import { initHud } from './ui/hud';
 import { initMenu } from './ui/menu';
 import { initPathfinding } from './sim/pathfinding';
@@ -64,6 +65,7 @@ function ucHazir(): boolean {
     cv.hidden = ac;
     $('cv3d').hidden = $('cv3dust').hidden = !ac;
     yuzey.katmanlar = ac ? uc!.katmanlar() : [cv];
+    yuzey.tazele = ac ? uc!.tazele : () => {};
   }
   return ac;
 }
@@ -73,11 +75,29 @@ function ucKapat() {
   toast(DLG.gorunum.yok3d, true);
 }
 
+/** telefonun hızına göre görüntü kademesi; üstten görünüm (eşitlik testi) ve sabit çözünürlük isteyen testler hariç */
+let kaliteOyun = -1;
+function kaliteAyar(ms: number) {
+  if (!isoCfg.on || (G && G.proto) || localStorage.getItem('yk-3d-olcek')) return dprAyarla(2);
+  dprAyarla(kademe().dpr);
+  if ((G && (G.over || G.paused)) || document.hidden) return;
+  const oyun = G ? G.sessionId : 0;
+  if (kaliteOyun !== oyun) {
+    kaliteOyun = oyun;
+    kaliteBekle();
+  }
+  if (kaliteKare(ms)) dprAyarla(kademe().dpr);
+}
+
 export let lastFrame = performance.now();
 export function loop(now) {
-  const dt = Math.min(0.05, (now - lastFrame) / 1000);
+  const ms = now - lastFrame,
+    // yavaş telefonda oyun ağır çekime girmesin: geçen süre küçük adımlarla işlenir
+    dt = Math.max(0, Math.min(G && G.proto ? 0.05 : ECO.kalite.enCokDt, ms / 1000)),
+    adim = Math.max(1, Math.ceil(dt / 0.05 - 1e-6));
   lastFrame = now;
-  if (G && !G.over) update(dt);
+  for (let i = 0; i < adim && G && !G.over; i++) update(dt / adim);
+  kaliteAyar(ms);
   if (ucHazir()) uc!.renderThree(now / 1000, dt);
   else if (isoCfg.on) renderIso(now / 1000, dt);
   else render(now / 1000, dt);
@@ -133,6 +153,9 @@ export async function boot() {
       openPanel,
       LOOK,
       collectSprites,
+      /** görüntü kademesi (render/kalite.ts) */
+      kademe,
+      tazele: () => yuzey.tazele(),
       /** 3D görünümün ölçümleri (açıksa) */
       uc: () => (uc ? uc.olcum() : null),
       /** gün sonu ya da yakalanma (odada: nezaret/otopark) */

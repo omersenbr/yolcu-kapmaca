@@ -32,6 +32,7 @@ import { drawBadge, drawRoom } from './remotes';
 import { kirli } from '../sim/bakim';
 import { drawAracAlti, drawDuman, drawJams, drawTarama, gizliAlfa } from './yolfx';
 import { drawSkids, drawSpeedLines, drawTurnArrow, izSayisi, nitroZoom, turnHint } from './surusfx';
+import { kademe } from './kalite';
 import { akisBasla, akisBitir, frenIsigi, yay, yaylanma } from './akis';
 import { LED, drawAmbiyans, ledAdim, martiYerleri } from './gece';
 import { BRIDGES, INSET, cableZ, routeTo } from './iso';
@@ -74,6 +75,8 @@ let kurulu = false,
   gunes: T.DirectionalLight,
   gok: T.HemisphereLight;
 /** panel arka planı ve sayfa çevirme bu iki katmanı yakalar */
+/** son kareyi yeniden çizer: ekran karesi alınmadan hemen önce (tuval içeriği kare bitince silinir) */
+export const tazele = () => R.render(sahne, kam);
 export const katmanlar = (): HTMLCanvasElement[] => [cv3, ust];
 let bozuk = false;
 export const calisiyor = () => kurulu && !bozuk;
@@ -85,7 +88,8 @@ const ang = (isoCfg.aci * Math.PI) / 180,
 let S = 40,
   CX = 0,
   CZ = 0,
-  olcek = 0, // WebGL piksel oranı (yavaş telefonda kendiliğinden düşer)
+  olcek = 0, // WebGL piksel oranı (kalite.ts → kademe)
+  isikDuzey = 2, // gece ışıklarının ayrıntısı (kalite.ts)
   boyut = '';
 const fr = new T.Frustum(),
   PV = new T.Matrix4(),
@@ -290,7 +294,14 @@ function duzGeo(nokta: number[][], yuz: number[][]): T.BufferGeometry {
   return g;
 }
 const duzMal = (o: T.MeshBasicMaterialParameters) =>
-  new T.MeshBasicMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, toneMapped: false, ...o });
+  new T.MeshBasicMaterial({
+    transparent: true,
+    depthWrite: false,
+    side: T.DoubleSide,
+    forceSinglePass: true,
+    toneMapped: false,
+    ...o,
+  });
 function isaretleriKur() {
   // kutunun yere düşen gölgesi: taban + ışığın tersine kaymış tepe → altıgen (y = 1 köşeleri matrisin 2. sütunuyla kayar)
   const g = [
@@ -390,7 +401,7 @@ function zeminCiz(tint: T.Color) {
       yapilan++;
       const tx = new T.CanvasTexture(mapChunk(i, j));
       tx.colorSpace = T.SRGBColorSpace;
-      tx.anisotropy = 8;
+      tx.anisotropy = 2; // eğim 2:1: fazlası aynı görüntüyü pahalıya okur
       tx.minFilter = T.LinearMipmapLinearFilter;
       tx.wrapS = tx.wrapT = T.ClampToEdgeWrapping;
       tx.onUpdate = () => {
@@ -769,7 +780,7 @@ function aracIsik(
     const [X, H, Z] = yer(q);
     if (on) {
       isiklar.hale(X, H, Z, 0.5, FAR, n);
-      isiklar.demet(X, H, Z, dx, dz, 0.34, oyuncu ? 1.9 : 1.4, FAR, n * 0.42);
+      if (isikDuzey > 1) isiklar.demet(X, H, Z, dx, dz, 0.34, oyuncu ? 1.9 : 1.4, FAR, n * 0.42);
     } else {
       const g = Math.max(n * 0.7, fren * alfa);
       isiklar.hale(X, H, Z, 0.36 + fren * 0.22, STOP, g);
@@ -1397,9 +1408,8 @@ export function kur(): HTMLCanvasElement {
   ust = document.getElementById('cv3dust') as HTMLCanvasElement;
   R = new T.WebGLRenderer({
     canvas: cv3,
-    antialias: true,
+    antialias: kademe().uc >= 1.5, // en hafif kademelerde kenar yumuşatma da kapalı (sonraki açılışta geçerli)
     stencil: true,
-    preserveDrawingBuffer: true,
     powerPreference: 'high-performance',
   });
   R.toneMapping = T.NoToneMapping;
@@ -1446,49 +1456,6 @@ export function kur(): HTMLCanvasElement {
 }
 
 /* ---- kare ---- */
-let sonAn = 0,
-  sureler: number[] = [],
-  onceki = 0, // düşürmeden önceki kare süresi (0: deneme yok)
-  oncekiOlcek = 0,
-  kilitli = false, // çözünürlük hızı değiştirmiyor: dokunma
-  hizliTur = 0,
-  tavan = 9; // bu değerden yukarısı yavaş çıktı
-/** çözünürlüğü telefonun hızına göre ayarlar. 60 karelik turun ortanca süresine bakar: yavaşsa bir kademe düşürür;
-    düşürmek işe yaramadıysa (ekran 30 kareye sabit, darboğaz başka yerde) geri alır ve bırakır; uzun süre hızlıysa yükseltir */
-function olcekAyar() {
-  const n = performance.now(),
-    ms = n - sonAn;
-  sonAn = n;
-  if (kilitli || ms > 250 || kareNo < 180) return;
-  sureler.push(ms);
-  if (sureler.length < 60) return;
-  const orta = sureler.sort((x, y) => x - y)[30],
-    en = Math.min(window.devicePixelRatio || 1, C().enCokOlcek),
-    az = Math.min(en, C().enAzOlcek),
-    kur = (o: number) => {
-      olcek = o;
-      boyut = '';
-    };
-  sureler = [];
-  if (onceki) {
-    const yaramadi = orta > onceki * 0.88;
-    onceki = 0;
-    if (yaramadi) {
-      kur(oncekiOlcek);
-      kilitli = true;
-      return;
-    }
-  }
-  if (orta > 24 && olcek > az) {
-    hizliTur = 0;
-    onceki = orta;
-    oncekiOlcek = tavan = olcek;
-    kur(Math.max(az, olcek * 0.82));
-  } else if (orta < 18 && ++hizliTur > 8 && olcek < en && olcek / 0.82 < tavan * 0.99) {
-    hizliTur = 0;
-    kur(Math.min(en, olcek / 0.82));
-  }
-}
 const tintC = new T.Color(),
   suC = new T.Color();
 let sureJs = 0,
@@ -1505,9 +1472,8 @@ function kareCiz(t: number, dt: number) {
   kareNo++;
   harcanan = 0;
   const sabit = +(localStorage.getItem('yk-3d-olcek') || 0); // testler ve ekran görüntüleri için
-  if (!olcek) olcek = Math.min(window.devicePixelRatio || 1, C().enCokOlcek);
-  if (sabit) olcek = sabit;
-  else olcekAyar();
+  olcek = sabit || Math.min(window.devicePixelRatio || 1, kademe().uc);
+  isikDuzey = sabit ? 2 : kademe().isik;
   const b = [VW, VH, DPR, olcek].join();
   if (b !== boyut) {
     boyut = b;
@@ -1573,11 +1539,12 @@ function kareCiz(t: number, dt: number) {
   U.isik.value.copy(tintC);
   U.gece.value = L.night;
   U.zaman.value = t % 1000;
-  evIsik.visible = L.night > 0.02;
+  evIsik.visible = L.night > 0.02 && isikDuzey > 1;
   smoothRemotes(dt);
   zeminCiz(tintC);
   yapilariCiz(dt, t);
   isiklar.basla();
+  isiklar.yerde = isikDuzey > 0;
   araclariCiz(t, dt, L.night);
   sehirIsiklari(t, L.night);
   const pax = yolculariCiz(t),

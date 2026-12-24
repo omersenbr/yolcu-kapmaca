@@ -37,6 +37,7 @@ async function player(ad) {
 }
 const A = await player('Ali'), B = await player('Berk'), C = await player('Cem');
 await A.waitForTimeout(2500);
+await Promise.all([A, B, C].map((p) => p.waitForFunction(() => window.__yk.mp.remotes.size === 2, null, { timeout: 15000 }).catch(() => 0)));
 const seen = await Promise.all([A, B, C].map((p) => p.evaluate(() => window.__yk.mp.remotes.size)));
 check(seen.every((n) => n === 2), `her oyuncu diğer ikisini görüyor (${seen.join(', ')})`);
 const ekip = await A.evaluate(() => window.__yk.G.stand.name);
@@ -44,7 +45,7 @@ check(ekip === DURAK, `ekip = seçilen durak (${ekip})`);
 
 // B’yi A’nın yanına getir, A sorguya girsin
 const pos = await A.evaluate(() => { const P = window.__yk.G.player; P.x = Math.round(P.x); P.y = Math.round(P.y); P.moving = false; window.__yk.G.invuln = 999; return [P.x, P.y]; });
-await B.evaluate(([x, y]) => { const P = window.__yk.G.player; P.x = x; P.y = y; P.tx = x; P.ty = y; P.moving = false; window.__yk.G.invuln = 999; }, pos);
+await B.evaluate(([x, y]) => { const P = window.__yk.G.player; P.x = x; P.y = y; P.tx = x; P.ty = y; P.moving = false; window.__yk.G.invuln = 999; window.__yk.G.brake = true; window.__yk.G.thr = 0; }, pos);
 await A.evaluate(() => { const y = window.__yk; y.G.busy = true; y.G.paused = true; y.taxiScenes.turfDialog(y.G.stand); });
 await B.waitForTimeout(1500);
 const durumA = await B.evaluate(() => [...window.__yk.mp.remotes.values()].find((r) => r.ad === 'Ali')?.durum);
