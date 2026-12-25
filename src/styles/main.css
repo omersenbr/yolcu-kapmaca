@@ -215,6 +215,10 @@ body {
 #cv3dust[hidden] {
   display: none;
 }
+/* 3D çizimde kenar pikselleri yarı saydam kalır: arkadan sayfanın rengi sızmasın */
+#cv3d {
+  background: #000;
+}
 /* 3D görünümün yazı katmanı: dokunuşlar alttaki tuvale geçer */
 #cv3dust {
   pointer-events: none;

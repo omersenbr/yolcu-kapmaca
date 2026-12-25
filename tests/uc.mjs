@@ -134,6 +134,30 @@ async function surus(ad, x, y) {
   console.log(`  ${ad}: sahne hazırlığı ${o.js} ms, WebGL gönderimi ${o.gl} ms; yazılımla çizimde ${kare.toFixed(1)} kare/sn`);
   await p.close();
 }
+/** kalite kademesinin kararları, çizimsiz: kare süresi kademenin ve geçen sürenin işlevi */
+async function kademeler() {
+  const p = await ac('kademe');
+  const o = await p.evaluate(async () => {
+    const K = await import('/src/render/kalite.ts?deneme'), kos = (ad, f, sn) => {
+      K.kaliteMod(ad);
+      let t = 0, degisim = 0;
+      while (t < sn * 1000) { const ms = f(K.kademe().uc, t / 1000); t += ms; if (K.kaliteKare(ms)) degisim++; }
+      return { uc: K.kademe().uc, degisim };
+    };
+    const v = (ms) => Math.max(1, Math.ceil(ms / 16.7)) * 16.7; // ekran yenilemesine yuvarlanır
+    return {
+      acilis: kos('a', (uc, t) => (t < 9 ? 70 : 16.7), 90),
+      sinir: kos('b', (uc) => v(9 * uc * uc), 180),
+      islemci: kos('c', () => 80, 60),
+      tekrar: (kos('d', () => 80, 60), kos('e', () => 16.7, 20), kos('d', () => 80, 5)),
+    };
+  });
+  check(o.acilis.uc === 2.5, `açılışta takılan telefon sonra tam netliğe döner (${o.acilis.uc})`);
+  check(o.sinir.uc >= 1 && o.sinir.uc < 1.5 && o.sinir.degisim < 14, `sınırdaki telefon gidip gelmez: 3 dakikada ${o.sinir.degisim} değişim`);
+  check(o.islemci.uc === 0.85, 'çok yavaş cihaz en hafif kademeye iner');
+  check(o.tekrar.uc === 0.85, 'görünümün kademesi hatırlanır, öteki görünümünkine karışmaz');
+  await p.close();
+}
 /** çözünürlük ayarı sahte saatle: kare süresi (ms) çözünürlüğün işlevi */
 async function netlik(ad, sure, uygun) {
   // karar pencere boyuna bağlı değil: küçük pencere yazılımla çizimde testi hızlandırır
@@ -157,9 +181,10 @@ async function netlik(ad, sure, uygun) {
   await p.close();
 }
 await Promise.all([
+  kademeler(),
   netlik('hızlı telefon', '16.7', (o) => o === 2.5),
   netlik('ekran 30 kareye sabit', '33.3', (o) => o === 2.5),
-  netlik('yavaş telefon', '6 * o * o + 4', (o) => o >= 1.5 && o < 2.4),
+  netlik('yavaş telefon', '6 * o * o + 4', (o) => o >= 1.4 && o < 2.4),
 ]);
 // geçiş ve sürüşler birbirinden bağımsız sayfalar
 await Promise.all([gecis().then(webglYok), surus('Sultanahmet', 121, 169), surus('Kız Kulesi', 143, 161)]);

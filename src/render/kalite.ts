@@ -13,42 +13,56 @@ export interface Kademe {
   /** gece ışıkları: 2 hepsi, 1 far demeti ve cam halesi yok, 0 yalnız lambaların kendisi */
   isik: number;
 }
-const K = () => ECO.kalite;
-let no = -1,
+const K = () => ECO.kalite,
+  son = () => K().kademeler.length - 1,
+  sinir = (n: number) => Math.max(0, Math.min(son(), n));
+let mod = '', // görünüm (2.5d | 3d): her birinin kademesi ayrı
+  no = 0,
   sureler: number[] = [],
   toplam = 0,
   bekle = 0, // kademe değişince ya da oyun açılınca ölçülmeyen süre (ms)
   hizli = 0, // kesintisiz akıcı geçen süre (ms)
-  tavan = 0, // bundan güzeli yavaş çıktı
+  deneme = 0, // bir üst kademeye çıkalı geçen süre (ms)
+  ara = 0, // yükselmeden önce beklenecek akıcı süre; yükseliş tutmadıkça iki katına çıkar
   dusus: { no: number; orta: number } | null = null, // düşüşün başladığı kademe
   sabit = false; // ekran 30 kareye sabit: kademe düşürmek bir şey değiştirmiyor
-const sinir = (n: number) => Math.max(0, Math.min(K().kademeler.length - 1, n));
 
-export function kademeNo(): number {
-  if (no < 0) {
-    no = sinir(+(load('yk-kalite', '0') || 0) || 0);
-    bekle = K().isinmaMs;
-    tavan = Math.max(0, no - 1); // bir üst kademe her açılışta bir kez yeniden denenebilir
-  }
-  return no;
+/** görünüm değişince o görünümün kademesine geçer */
+export function kaliteMod(m: string) {
+  if (m === mod) return;
+  mod = m;
+  no = sinir(+(load('yk-kalite-' + m, '0') || 0) || 0);
+  ara = K().yukselMs;
+  deneme = 1e9;
+  dusus = null;
+  sabit = false;
+  kaliteBekle();
 }
-export const kademe = (): Kademe => K().kademeler[kademeNo()];
+export const kademeNo = () => no;
+export const kademe = (): Kademe => K().kademeler[no];
 function gec(n: number) {
   no = sinir(n);
-  save('yk-kalite', String(no));
+  save('yk-kalite-' + mod, String(no));
   bekle = K().dinlenMs;
   hizli = 0;
 }
 /** yeni oyun: şehir ilk kez kurulurken geçen yavaş kareler sayılmaz */
 export function kaliteBekle() {
-  kademeNo();
   bekle = Math.max(bekle, K().isinmaMs);
   sureler = [];
   toplam = 0;
+  hizli = 0;
+}
+/** çizilen piksel, kare süresiyle orantılı azalsın diye inilecek kademe (en az bir, en çok üç basamak) */
+function hedef(orta: number) {
+  const L = K().kademeler,
+    alan = L[no].uc ** 2 * (K().hedefMs / orta);
+  let n = no + 1;
+  while (n < son() && n < no + 3 && L[n].uc ** 2 > alan) n++;
+  return n;
 }
 /** her karede çağrılır; kademe değiştiyse true */
 export function kaliteKare(ms: number): boolean {
-  kademeNo();
   if (sabit || ms > 1000) return false; // sekme arkadaydı
   if (bekle > 0) {
     bekle -= ms;
@@ -63,24 +77,36 @@ export function kaliteKare(ms: number): boolean {
     sure = toplam;
   sureler = [];
   toplam = 0;
+  deneme += sure;
   if (orta > K().yavasMs) {
     hizli = 0;
     if (!dusus) dusus = { no, orta };
-    // iki kademe düştü ama süre hep tam 33 ms: telefon güç tasarrufunda, ekran 30 karede. Güzel görünüme dön
-    else if (no - dusus.no >= 2 && Math.abs(orta - 33.3) < 1.2 && cok < 36 && Math.abs(dusus.orta - 33.3) < 1.2) {
+    // piksel yarıdan aza indi ama süre hep tam 33 ms: telefon güç tasarrufunda, ekran 30 karede. Güzel görünüme dön
+    else if (
+      K().kademeler[no].uc ** 2 < K().kademeler[dusus.no].uc ** 2 * 0.45 &&
+      Math.abs(orta - 33.3) < 1.2 &&
+      cok < 36 &&
+      Math.abs(dusus.orta - 33.3) < 1.2
+    ) {
       sabit = true;
       gec(dusus.no);
       return true;
     }
-    if (no >= K().kademeler.length - 1) return false;
-    tavan = no + 1;
-    gec(no + (orta > K().cokYavasMs ? 2 : 1));
+    if (no >= son()) return false;
+    // yeni çıkılan kademe yavaş geldi: bir sonraki deneme daha geç
+    if (deneme < K().denemeMs) {
+      ara *= 2;
+      gec(no + 1);
+    } else gec(hedef(orta));
+    deneme = 1e9;
     return true;
   }
   dusus = null;
   hizli = orta < K().hizliMs ? hizli + sure : 0;
-  if (hizli > K().yukselMs && no > tavan) {
+  // açılıştaki ya da geçici takılma kademeyi kalıcı düşürmesin: akıcı gittikçe bir üstü yeniden denenir
+  if (hizli >= ara && no > 0) {
     gec(no - 1);
+    deneme = 0;
     return true;
   }
   return false;

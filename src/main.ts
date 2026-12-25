@@ -8,7 +8,7 @@ import { COLS, ROWS, initGrid } from './sim/grid';
 import { collectSprites, initPainter } from './map/painter';
 import { render } from './render/render';
 import { TS, cam, cv, dprAyarla, resize, yuzey } from './render/view';
-import { kademe, kaliteBekle, kaliteKare } from './render/kalite';
+import { kademe, kaliteBekle, kaliteKare, kaliteMod } from './render/kalite';
 import { initHud } from './ui/hud';
 import { initMenu } from './ui/menu';
 import { initPathfinding } from './sim/pathfinding';
@@ -77,16 +77,19 @@ function ucKapat() {
 
 /** telefonun hızına göre görüntü kademesi; üstten görünüm (eşitlik testi) ve sabit çözünürlük isteyen testler hariç */
 let kaliteOyun = -1;
+/** 3D’de 2D tuval yalnız yazı ve simge taşır: piksel oranı düşmesi az kazandırır, okunurluğu bozar */
+const kaliteDpr = () => dprAyarla(ucAcik ? Math.max(1.5, kademe().dpr) : kademe().dpr);
 function kaliteAyar(ms: number) {
+  kaliteMod(isoCfg.mod);
   if (!isoCfg.on || (G && G.proto) || localStorage.getItem('yk-3d-olcek')) return dprAyarla(2);
-  dprAyarla(kademe().dpr);
+  kaliteDpr();
   if ((G && (G.over || G.paused)) || document.hidden) return;
   const oyun = G ? G.sessionId : 0;
   if (kaliteOyun !== oyun) {
     kaliteOyun = oyun;
     kaliteBekle();
   }
-  if (kaliteKare(ms)) dprAyarla(kademe().dpr);
+  if (kaliteKare(ms)) kaliteDpr();
 }
 
 export let lastFrame = performance.now();

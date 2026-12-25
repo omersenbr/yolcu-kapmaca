@@ -830,19 +830,22 @@
     "geceRengi": "#626db0"
   },
   "kalite": {
-    "_not": "Telefonun hızına göre görüntü kademesi (src/render/kalite.ts). kademeler: en güzelden en hafife; uc: 3D piksel oranı, dpr: 2D tuvallerin piksel oranı sınırı, isik: gece ışıkları (2 hepsi, 1 far demeti ve cam halesi yok, 0 yalnız lambalar). olcMs: ölçüm süresi; ortanca kare süresi yavasMs üstündeyse bir, cokYavasMs üstündeyse iki kademe düşer; yukselMs boyunca hizliMs altındaysa bir kademe çıkar. isinmaMs, dinlenMs: oyun başında ve kademe değişince ölçülmeyen süre. enCokDt: tek karede işlenen en uzun oyun süresi (sn).",
+    "_not": "Telefonun hızına göre görüntü kademesi (src/render/kalite.ts). kademeler: en güzelden en hafife; uc: 3D piksel oranı, dpr: 2D tuvallerin piksel oranı sınırı, isik: gece ışıkları (2 hepsi, 1 far demeti ve cam halesi yok, 0 yalnız lambalar). olcMs: ölçüm süresi; ortanca kare süresi yavasMs üstündeyse hedefMs’ye yetecek kademeye iner; yukselMs boyunca hizliMs altındaysa bir kademe çıkar, çıktığı kademe denemeMs içinde yavaş gelirse bekleme iki katına çıkar. isinmaMs, dinlenMs: oyun başında ve kademe değişince ölçülmeyen süre. enCokDt: tek karede işlenen en uzun oyun süresi (sn).",
     "kademeler": [
       { "uc": 2.5, "dpr": 2, "isik": 2 },
-      { "uc": 2, "dpr": 2, "isik": 2 },
-      { "uc": 1.5, "dpr": 1.5, "isik": 1 },
-      { "uc": 1.15, "dpr": 1.25, "isik": 1 },
+      { "uc": 2.1, "dpr": 2, "isik": 2 },
+      { "uc": 1.75, "dpr": 1.75, "isik": 2 },
+      { "uc": 1.45, "dpr": 1.5, "isik": 2 },
+      { "uc": 1.2, "dpr": 1.25, "isik": 1 },
+      { "uc": 1, "dpr": 1.1, "isik": 1 },
       { "uc": 0.85, "dpr": 1, "isik": 0 }
     ],
     "olcMs": 1000,
     "yavasMs": 23,
-    "cokYavasMs": 42,
+    "hedefMs": 17,
     "hizliMs": 18,
-    "yukselMs": 20000,
+    "yukselMs": 8000,
+    "denemeMs": 10000,
     "isinmaMs": 2500,
     "dinlenMs": 400,
     "enCokDt": 0.2
