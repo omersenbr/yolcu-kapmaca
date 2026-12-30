@@ -1,5 +1,5 @@
 // <auto-imports>
-import { DLG } from './content';
+import { DLG, ECO } from './content';
 import { load, save } from './storage';
 import type { Game } from './types';
 // </auto-imports>
@@ -42,7 +42,9 @@ export function tagLevel(xp?: number) {
   if (xp === undefined && G && G.tagLevel !== undefined) return G.tagLevel;
   const L = DLG.tagLevels.levels;
   let k = 0;
-  for (let i = 0; i < L.length; i++) if ((xp === undefined ? TAGXP : xp) >= L[i].xp) k = i;
+  // prototip eşikleri dialoglar.json’da; yeni sürümde Tag’ci daha hızlı yükselir
+  const esik = (i: number) => (G && G.proto ? L[i].xp : ECO.tag.seviyeTeslim[i]);
+  for (let i = 0; i < L.length; i++) if ((xp === undefined ? TAGXP : xp) >= esik(i)) k = i;
   return k;
 }
 export const TL = () => DLG.tagLevels.levels[tagLevel()];

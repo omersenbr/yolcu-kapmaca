@@ -72,7 +72,7 @@ Bu sürelerin çoğu piksel boyama (raster); GPU’lu telefonda çok daha ucuzdu
 
 Eşitlik notu: performans değişikliklerinden sonra oyun durumu prototiple her karede hâlâ birebir aynı. Görüntüde ekranın ~%0,2’si kadar, gözle görülmeyen fark kalıyor: araç kenarlarında atlas örneklemesi ve 8 karelik parça birleşim çizgilerinde ≤8/255 yoğunluk farkı.
 
-## 3D görünüm (deneme)
+## 3D görünüm (varsayılan)
 
 `main.ts` → `ucHazir()` görünüm `3d` ise `src/render/three.ts`’i indirir, tuvalleri değiştirir ve `renderThree(t, dt)` çağırır. Kare sırası: kamera → zemin parçaları (kare başına ~6 ms sınırıyla dokuya çevrilir, ana bellekteki tuval bırakılır) → yapılar (görünen parçalar ya da saydamlaşan bina değişince kümeler yeniden dizilir) → araçlar, gölgeler, farlar → yolcular (`THREE.Sprite`, bina arkasında pembe siluet) → rota şeridi → yer çıkartması (kilit trafik, dalga, dönüş oku gibi yere yapışan 2D çizimler tek dokuda) → WebGL çizimi → üst tuval (yazılar, balonlar, hava).
 

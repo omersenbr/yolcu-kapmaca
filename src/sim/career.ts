@@ -15,17 +15,21 @@ export type Role = 'taxi' | 'tag';
 export interface TagCar extends Partial<Bakim> {
   seviye: number;
   blokaj: number;
+  /** fiyatın araç bakiyesinden ödenen kısmı: satınca nakde dönmez, bakiyeye geri gider */
+  destek?: number;
 }
 export interface Career {
   v: 1;
   kasa: number;
   dolar: number;
+  /** yalnız araç alırken geçen bakiye (ilk gün hediyesi) */
+  aracBakiye: number;
   /** oynanan vardiya sayısı */
   vardiya: number;
   /** takvim günü (0 = ilk Pazartesi); iki vardiyada bir ilerler */
   gun: number;
   cirakKalan: number;
-  araclar: ({ tip: CarTier } & Partial<Bakim>)[];
+  araclar: ({ tip: CarTier; destek?: number } & Partial<Bakim>)[];
   plakaPay: number;
   borc: number;
   /** gerçek gün başına kredi taksiti */
@@ -85,6 +89,7 @@ export interface ShiftResult {
 const yeniEmanet = (): Career['emanet'] => ({ taxi: { kir: 0, hasar: 0 }, tag: { kir: 0, hasar: 0 } });
 /** eski kayıtları yeni alanlarla tamamla */
 export function migrate(c: Career) {
+  if (!c.aracBakiye) c.aracBakiye = 0;
   if (!c.tag) c.tag = { araclar: [] };
   if (!c.plakaFiyat) c.plakaFiyat = ECO.taksi.plakaSatis;
   if (c.manset === undefined) c.manset = '';
@@ -110,6 +115,7 @@ export function newCareer(now: number): Career {
     v: 1,
     kasa: 0,
     dolar: 0,
+    aracBakiye: 0,
     vardiya: 0,
     gun: 0,
     cirakKalan: ECO.taksi.cirakIndirimi.gun * 2,
@@ -425,7 +431,7 @@ export function dailyReward(c: Career, now: number) {
   const yesterday = day(now - 86400e3);
   const seri = c.sonGiris === yesterday ? c.seri + 1 : 1;
   const L = ECO.gelir.gunlukGiris;
-  return { seri, odul: L[(seri - 1) % L.length] + (c.sonGiris === '' ? ECO.gelir.ilkGunBonus : 0), today };
+  return { seri, odul: L[(seri - 1) % L.length], bakiye: c.sonGiris === '' ? ECO.gelir.ilkGunBonus : 0, today };
 }
 export function claimDaily(c: Career, now: number) {
   const r = dailyReward(c, now);
@@ -433,21 +439,36 @@ export function claimDaily(c: Career, now: number) {
   c.seri = r.seri;
   c.sonGiris = r.today;
   c.kasa += r.odul;
+  c.aracBakiye += r.bakiye;
   return r;
 }
 
 /* ---- satın almalar ---- */
+/** araç alırken kasadan çıkacak tutar: önce araç bakiyesi düşer */
+export const aracNakit = (c: Career, fiyat: number) => Math.max(0, fiyat - c.aracBakiye);
+/** aracı öder; bakiyeden karşılanan kısmı döndürür */
+function aracOde(c: Career, fiyat: number) {
+  const destek = Math.min(c.aracBakiye, fiyat);
+  c.aracBakiye -= destek;
+  c.kasa -= fiyat - destek;
+  return destek;
+}
+/** satış parası: bakiyeyle ödenmiş kısım bakiyeye, kalanı kasaya (bakiye al-sat ile nakde çevrilemez) */
+function aracIade(c: Career, tutar: number, destek = 0) {
+  const geri = Math.min(destek, tutar);
+  c.aracBakiye += geri;
+  c.kasa += tutar - geri;
+}
 export const carPrice = (tip: CarTier) => (tip === 'yeni' ? ECO.filo.yeniTaksi : ECO.filo.eskiTaksi);
 export const sharePrice = (c: Career) => c.plakaFiyat / 8;
 /** satarken alınan fiyat (bayi alış fiyatı) */
 export const shareSellPrice = (c: Career) => Math.round(sharePrice(c) * (1 - ECO.piyasa.satisMakasi));
 export function canBuyCar(c: Career, tip: CarTier) {
-  return c.araclar.length < carSlots(c) && c.kasa >= carPrice(tip);
+  return c.araclar.length < carSlots(c) && c.kasa >= aracNakit(c, carPrice(tip));
 }
 export function buyCar(c: Career, tip: CarTier) {
   if (!canBuyCar(c, tip)) return false;
-  c.kasa -= carPrice(tip);
-  c.araclar.push({ tip });
+  c.araclar.push({ tip, destek: aracOde(c, carPrice(tip)) });
   return true;
 }
 export const canBuyShare = (c: Career) => c.borc <= 0 && c.kasa >= sharePrice(c);
@@ -494,13 +515,16 @@ export function buyPlateWithCredit(c: Career) {
 /** rolün sıradaki somut hedefi: ne, kaça; hepsi tamamsa null (gün sonu ekranı) */
 export function sonrakiHedef(c: Career, role: Role): { ne: string; seviye?: number; fiyat: number } | null {
   if (role === 'tag') {
-    const a = ECO.tag.araclar.find((q) => !c.tag.araclar.some((x) => x.seviye === q.seviye));
-    return a ? { ne: 'tagArac', seviye: a.seviye, fiyat: a.fiyat } : null;
+    // bir üst seviye: takasla ödenecek fark (en iyi araç otoparkta olsa da hedef görünür)
+    const en = Math.max(-1, ...c.tag.araclar.map((a) => a.seviye)),
+      seviye = en + 1;
+    if (seviye >= ECO.tag.araclar.length) return null;
+    return { ne: 'tagArac', seviye, fiyat: aracNakit(c, en < 0 ? tagCarPrice(0) : takasFarki(en)) };
   }
-  if (!c.araclar.length) return { ne: 'eski', fiyat: carPrice('eski') };
+  if (!c.araclar.length) return { ne: 'eski', fiyat: aracNakit(c, carPrice('eski')) };
   // kredi borcu varken plaka alınamaz
   if (c.plakaPay <= 0 && c.borc <= 0) return { ne: 'hisse', fiyat: sharePrice(c) };
-  if (!c.araclar.some((a) => a.tip === 'yeni')) return { ne: 'yeni', fiyat: carPrice('yeni') };
+  if (!c.araclar.some((a) => a.tip === 'yeni')) return { ne: 'yeni', fiyat: aracNakit(c, carPrice('yeni')) };
   if (c.plakaPay < 1 && c.borc <= 0) return { ne: 'plaka', fiyat: creditInfo(c).pesinat };
   return null;
 }
@@ -527,25 +551,42 @@ export function sellDollars(c: Career, usd: number) {
 /* ---- Tag garajı ---- */
 export const tagCarPrice = (seviye: number) => tagSpec(seviye).fiyat;
 export const canBuyTagCar = (c: Career, seviye: number) =>
-  c.tag.araclar.length < ECO.tag.filoLimiti && c.kasa >= tagCarPrice(seviye);
+  c.tag.araclar.length < ECO.tag.filoLimiti && c.kasa >= aracNakit(c, tagCarPrice(seviye));
 export function buyTagCar(c: Career, seviye: number) {
   if (!canBuyTagCar(c, seviye)) return false;
-  c.kasa -= tagCarPrice(seviye);
-  c.tag.araclar.push({ seviye, blokaj: 0 });
+  c.tag.araclar.push({ seviye, blokaj: 0, destek: aracOde(c, tagCarPrice(seviye)) });
+  return true;
+}
+/** bir üst seviyeye geçerken, eski araç sayıldıktan sonra kalan fark */
+const takasFarki = (seviye: number) => tagCarPrice(seviye + 1) - Math.round(tagCarPrice(seviye) * ECO.tag.takasOrani);
+/** takas: sürülen aracı verip bir üst seviyeyi almak (fiyat: üste ödenecek fark); üstü yoksa null */
+export function takasBilgi(c: Career, now: number) {
+  const i = tagCarIndex(c, now),
+    a = c.tag.araclar[i];
+  if (!a || a.seviye >= ECO.tag.araclar.length - 1) return null;
+  const seviye = a.seviye + 1,
+    fiyat = takasFarki(a.seviye);
+  return { i, eski: a.seviye, seviye, fiyat, ok: c.kasa >= aracNakit(c, fiyat) };
+}
+export function takasEt(c: Career, now: number) {
+  const t = takasBilgi(c, now);
+  if (!t || !t.ok) return false;
+  const eski = c.tag.araclar[t.i].destek || 0;
+  c.tag.araclar[t.i] = { seviye: t.seviye, blokaj: 0, destek: eski + aracOde(c, t.fiyat) };
   return true;
 }
 /** ikinci el satış: alış fiyatının bir kısmı (ECO.kariyer.ikinciElOrani) */
 export function sellTagCar(c: Career, i: number, now: number) {
   const a = c.tag.araclar[i];
   if (!a || a.blokaj > now) return false;
-  c.kasa += Math.round(tagCarPrice(a.seviye) * ECO.kariyer.ikinciElOrani);
+  aracIade(c, Math.round(tagCarPrice(a.seviye) * ECO.kariyer.ikinciElOrani), a.destek);
   c.tag.araclar.splice(i, 1);
   return true;
 }
 export function sellCar(c: Career, i: number) {
   const a = c.araclar[i];
   if (!a) return false;
-  c.kasa += Math.round(carPrice(a.tip) * ECO.kariyer.ikinciElOrani);
+  aracIade(c, Math.round(carPrice(a.tip) * ECO.kariyer.ikinciElOrani), a.destek);
   c.araclar.splice(i, 1);
   return true;
 }

@@ -108,7 +108,7 @@ const SEAT_FILL: Record<string, [string, string]> = {
   tag: ['#5fd068', '#fff'],
   police: ['#3b6fd8', '#fff'],
 };
-/** at: etiketin çizileceği yer (2.5D’de ekrana dik, aracın üstünde); verilmezse üstten görünüm */
+/** at: etiketin çizileceği yer (3D’de ekrana dik, aracın üstünde); verilmezse üstten görünüm */
 export function drawRoom(
   t: number,
   inView: (x: number, y: number) => boolean,

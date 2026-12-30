@@ -64,10 +64,10 @@ export function dark() {
   return mq.matches;
 }
 export let pal: any = PAL.light;
-/** 2.5D görünüm: ayakta çizilen simge yapılar zemin parçalarına basılmaz (değişince buildMap) */
+/** 3D görünüm: ayakta çizilen simge yapılar zemin parçalarına basılmaz (değişince buildMap) */
 export const painterOpts: { skipLm: null | ((name: string) => boolean); skipCat: null | ((cat: string) => boolean) } = {
   skipLm: null,
-  /** 2.5D görünümde ayakta çizilen atlaslar zemine basılmaz */
+  /** 3D görünümde ayakta çizilen atlaslar zemine basılmaz */
   skipCat: null,
 };
 /* ---- harita çizimi: parça parça (8×8 kare), sadece görünen ve hemen çevresindeki bölgeler;
@@ -343,7 +343,7 @@ export function paintRegion(m, c0, r0, c1, r1) {
         key = IMN[n] || n,
         L = LMD[key];
       if (x0 + w < c0 - 2 || x0 > c1 + 2 || y0 + h < r0 - 2 || y0 > r1 + 2) continue;
-      if (painterOpts.skipLm && painterOpts.skipLm(n)) continue; // 2.5D: ayakta duran çizim var
+      if (painterOpts.skipLm && painterOpts.skipLm(n)) continue; // 3D: ayakta duran çizim var
       if (!L) {
         if (n === 'Dolmabahçe Sarayı') {
           m.fillStyle = pal.shadow;
@@ -461,7 +461,7 @@ export function spr(
   rot?: number,
 ) {
   if (sprSink) {
-    // 2.5D görünüm: çizmek yerine yerleşimi topla (kare biriminde)
+    // 3D görünüm: çizmek yerine yerleşimi topla (kare biriminde)
     sprSink.push({ cat, i, x: x / TS, y: y / TS, s: s / TS, rot: rot || 0 });
     return;
   }
@@ -491,7 +491,7 @@ export interface SprSlot {
   rot: number;
 }
 let sprSink: SprSlot[] | null = null;
-/** bir bölgedeki bina/ağaç yerleşimleri (üstten çizimle birebir aynı seçimler); 2.5D görünüm bunları yükseltir */
+/** bir bölgedeki bina/ağaç yerleşimleri (üstten çizimle birebir aynı seçimler); 3D görünüm bunları yükseltir */
 export function collectSprites(c0: number, r0: number, c1: number, r1: number): SprSlot[] {
   sprSink = [];
   try {

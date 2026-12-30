@@ -1,5 +1,5 @@
 /* ================= SÜRÜŞ EFEKTLERİ: dönüş önizleme oku, fren lambası, lastik izi, nitro hız çizgileri =================
-   Çizimler harita pikselinde (px) yapılır; üstten görünümde doğrudan, 2.5D’de yere serili dönüşümle basılır.
+   Çizimler harita pikselinde (px) yapılır; üstten görünümde doğrudan, 3D’de yere serili dönüşümle basılır.
    Rastgele sayı kullanılmaz; prototip modunda (yk-prototip=1) hepsi kapalıdır. Sayılar ekonomi.json → surusHissi. */
 import { reduce } from '../core/dom';
 import { ECO } from '../sim/content';

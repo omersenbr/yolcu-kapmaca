@@ -53,7 +53,7 @@ eq(K.tagLevelFor(c, t0), ECO.tag.arkadasAracSeviye, 'arkadaşın aracı kompakt 
 // Tag: kendi aracı, bağlanma
 c.kasa = 1e6;
 K.buyTagCar(c, 0);
-eq(c.kasa, 1e6 - 350000, 'emektar hatchback ₺350 bin');
+eq(c.kasa, 1e6 - ECO.tag.araclar[0].fiyat, 'emektar hatchback kasadan ödendi');
 eq(K.shiftMods(c, 'tag', t0).fuelMul, 1.6, 'emektar çok yakar: benzin ×1,6');
 r = K.endShift(c, 10000, 'time', 'tag', t0);
 eq(r.arkadas, 0, 'kendi aracında arkadaş payı yok');
@@ -117,10 +117,47 @@ eq(+K.canSellShare(c), 1, '2 araç kiralık plakayla çalışabilir: hisse satı
 
 // günlük giriş serisi
 c = K.newCareer(t0);
-eq(K.claimDaily(c, t0).odul, ECO.gelir.gunlukGiris[0] + ECO.gelir.ilkGunBonus, 'ilk giriş: seri + ilk gün bonusu');
+eq(K.claimDaily(c, t0)!.odul, ECO.gelir.gunlukGiris[0], 'ilk giriş: nakit yalnız seri ödülü');
+eq(c.kasa, ECO.gelir.gunlukGiris[0], 'ilk gün hediyesi kasaya girmez');
+eq(c.aracBakiye, ECO.gelir.ilkGunBonus, 'ilk gün hediyesi araç bakiyesi');
 eq(K.claimDaily(c, t0) ? 1 : 0, 0, 'aynı gün ikinci ödül yok');
 eq(K.claimDaily(c, t0 + 86400e3).seri, 2, 'ertesi gün seri 2');
 eq(K.claimDaily(c, t0 + 4 * 86400e3).seri, 1, 'gün atlanırsa seri başa döner');
+eq(c.aracBakiye, ECO.gelir.ilkGunBonus, 'araç bakiyesi yalnız bir kez verilir');
+
+// araç bakiyesi: araç alırken düşer, sat-al ile nakde dönmez
+const BON = ECO.gelir.ilkGunBonus,
+  F0 = ECO.tag.araclar[0].fiyat,
+  F1 = ECO.tag.araclar[1].fiyat,
+  SAT = ECO.kariyer.ikinciElOrani;
+c = K.newCareer(t0);
+c.aracBakiye = BON;
+c.kasa = ECO.filo.eskiTaksi - BON - 1;
+eq(+K.canBuyCar(c, 'eski'), 0, 'bakiye + kasa yetmiyorsa araç alınamaz');
+c.kasa++;
+eq(+K.buyCar(c, 'eski'), 1, 'bakiye taksi alırken geçer');
+eq(c.kasa + c.aracBakiye, 0, 'önce bakiye, kalanı kasadan');
+K.sellCar(c, 0);
+eq(c.aracBakiye, BON, 'satınca bakiyeyle ödenen kısım bakiyeye döner');
+eq(c.kasa, ECO.filo.eskiTaksi * SAT - BON, 'kalan satış parası kasaya');
+c = K.newCareer(t0);
+c.aracBakiye = BON;
+c.kasa = 1e6;
+K.buyTagCar(c, 0);
+eq(c.kasa, 1e6 - (F0 - BON), 'bakiye Tag aracında da geçer');
+// takas: sürdüğün aracı ver, bir üstünü al
+eq(K.takasBilgi(c, t0)!.fiyat, F1 - F0 * ECO.tag.takasOrani, 'takas farkı: eski araç %90 değerinden');
+const k0 = c.kasa;
+K.takasEt(c, t0);
+eq(k0 - c.kasa, F1 - F0 * ECO.tag.takasOrani, 'takasta yalnız fark ödenir');
+eq(c.tag.araclar.length * 10 + c.tag.araclar[0].seviye, 11, 'tek araç, bir üst seviye');
+K.sellTagCar(c, 0, t0);
+eq(c.aracBakiye, BON, 'takastan sonra satışta da bakiye nakde dönmez');
+const eskiB = K.newCareer(t0) as any;
+delete eskiB.aracBakiye;
+eq(K.migrate(eskiB).aracBakiye, 0, 'eski kayda bakiye alanı eklenir');
+// Tag en üst seviyede bile aynı yolda taksiyi geçmez (tagLevels: en çok ×1,5)
+eq(+(ECO.tag.ucretCarpani * 1.5 < ECO.vardiya.ucretCarpani && ECO.tag.hizliUcret * 1.5 < 1), 1, 'Tag taksiden ucuz');
 
 // servet ve kilometre taşları
 c = K.newCareer(t0);
@@ -222,7 +259,11 @@ c.yorumlar.taxi = [
   { y: 5, ad: 'C', metin: 'm', etiket: 'kopru' },
   { y: 1, ad: 'D', metin: 'm' },
 ];
-eq(K.yorumYanitla(c, 'taxi', 0, 'yapici', 'x')!.semt === 'Şişli' ? c.itibar['Şişli'] : -1, ECO.puan.yanitItibar, 'yapıcı yanıt semt itibarı verir');
+eq(
+  K.yorumYanitla(c, 'taxi', 0, 'yapici', 'x')!.semt === 'Şişli' ? c.itibar['Şişli'] : -1,
+  ECO.puan.yanitItibar,
+  'yapıcı yanıt semt itibarı verir',
+);
 eq(K.yorumYanitla(c, 'taxi', 0, 'espri', 'x') === null ? 1 : 0, 1, 'aynı yoruma ikinci yanıt yok');
 eq(K.yorumYanitla(c, 'taxi', 1, 'espri', 'x') === null ? 1 : 0, 1, 'etiketsiz 5 yıldıza yanıt yok');
 eq(K.yorumYanitla(c, 'taxi', 2, 'espri', 'x')!.xp ? 1 : 0, 1, 'özel etiketli yoruma yanıt, XP');

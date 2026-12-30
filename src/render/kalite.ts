@@ -16,7 +16,7 @@ export interface Kademe {
 const K = () => ECO.kalite,
   son = () => K().kademeler.length - 1,
   sinir = (n: number) => Math.max(0, Math.min(son(), n));
-let mod = '', // görünüm (2.5d | 3d): her birinin kademesi ayrı
+let mod = '', // görünüm (3d | ustten): her birinin kademesi ayrı
   no = 0,
   sureler: number[] = [],
   toplam = 0,

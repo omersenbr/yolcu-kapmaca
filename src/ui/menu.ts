@@ -185,10 +185,9 @@ export function initMenu() {
   $('sfxLbl').textContent = TU.ayarEfekt;
   $('sfxOn').checked = !muted;
   $('sfxOn').addEventListener('change', () => setMuted(!$('sfxOn').checked));
-  // görünüm: 2.5D / üstten / 3D ve yakınlık (değişiklik anında arkadaki haritada görünür)
+  // görünüm: 3D ya da üstten, ve yakınlık (değişiklik anında arkadaki haritada görünür)
   const GV = DLG.gorunum;
   $('viewTitle').textContent = GV.baslik;
-  $('viewM25').textContent = GV.mod25;
   $('viewMUst').textContent = GV.modUst;
   $('viewZoomLbl').textContent = GV.yakin;
   $('viewM3d').textContent = GV.mod3d;

@@ -117,8 +117,6 @@ export function drawPerson(L, x, y, s, t, ph, waving) {
   ctx.arc(x + s * 0.045, y - s * 0.24, s * 0.018, 0, Math.PI * 2);
   ctx.fill();
 }
-/** 2.5D görünüm yolcunun yerdeki halkasını ve figürünü ayrı çizer (figüre neon hat çekmek için) */
-/** çizilecek parça: hepsi, yalnız yerdeki halka, yalnız figür (neon için), yalnız etiketler (balon, müdavim, turist) */
 /** bekleyen yolcunun boy çarpanı (yeni sürüm: uzak kamerada seçilsin) */
 export const yolcuBoy = (p) => (G.proto ? 1 : p.look.tourist ? ECO.yolcuCizim.turistBoy : ECO.yolcuCizim.boy);
 export const NEON = '#ff2fd0';
@@ -155,7 +153,8 @@ export function drawPinHalka(x: number, y: number, t: number) {
   ctx.strokeStyle = NEON;
   ctx.stroke();
 }
-export const paxOpts = { part: 'all' as 'all' | 'halo' | 'figure' | 'labels' };
+/** çizilecek parça: hepsi ya da yalnız etiketler (3D: balon, müdavim, turist) */
+export const paxOpts = { part: 'all' as 'all' | 'labels' };
 export function drawPax(p, t) {
   const boss = p.look.tourist,
     boy = yolcuBoy(p);
@@ -165,7 +164,7 @@ export function drawPax(p, t) {
       px(p.y) - TS * (boss ? 0.3 : 0.12) - (paxOpts.part === 'labels' ? TS * (boss ? 1.6 : 1.3) * (boy - 1) * 0.8 : 0),
     s = TS * (boss ? 1.45 : 1.05);
   const pulse = 0.5 + 0.5 * Math.sin(t * 4 + p.ph);
-  if (paxOpts.part === 'figure' || paxOpts.part === 'labels') {
+  if (paxOpts.part === 'labels') {
     /* halka yok */
   } else if (boss) {
     const cx0 = x + TS * 0.12,
@@ -196,7 +195,6 @@ export function drawPax(p, t) {
     ctx.ellipse(x + TS * 0.18, y + s * 0.4, TS * 0.5, TS * 0.22, 0, 0, Math.PI * 2);
     ctx.fill();
   }
-  if (paxOpts.part === 'halo') return;
   if (paxOpts.part !== 'labels') {
     const k = p.look.prof,
       pf = k && MANIFEST.passengers.map[k],
@@ -211,7 +209,6 @@ export function drawPax(p, t) {
       ctx.drawImage(im, (i % 4) * S, Math.floor(i / 4) * S, S, S, cx - sz / 2, cy - sz + bob, sz, sz);
     } else drawPerson(p.look, x, y, s, t, p.ph, true);
   }
-  if (paxOpts.part === 'figure') return;
   if (boss) {
     const bx = x,
       by = y - s * 0.72 - Math.sin(t * 3 + p.ph) * TS * 0.05;

@@ -23,7 +23,8 @@ const aktifVardiya = Math.floor(DAK / T.vardiyaDakika);
 const npcNet = (plakaBizim) => X.vardiyaUcreti - (plakaBizim ? 0 : F.plakaKiraVardiya) - F.aracBakimVardiya;
 // gerçek bir günde tahsil edilebilen NPC vardiyası (araç başına): birikim süresi / vardiya süresi
 const npcVardiya = Math.floor((Math.min(24, BIRIKIM) * 60) / T.vardiyaDakika);
-let kasa = G.ilkGunBonus,
+let kasa = 0,
+  bakiye = G.ilkGunBonus, // yalnız araç alırken geçer
   araclar = 0,
   plakaPay = 0,
   cirak = X.cirakIndirimi.gun * 2; // çıraklık vardiya sayısı
@@ -64,8 +65,9 @@ for (let g = 1; g <= GUN; g++) {
   }
   // satın alma politikası: önce ilk araç, sonra plaka hissesi / yeni araç (hangisi daha çok getirirse)
   for (;;) {
-    if (!araclar && kasa >= F.eskiTaksi) {
-      kasa -= F.eskiTaksi;
+    if (!araclar && kasa >= F.eskiTaksi - bakiye) {
+      kasa -= F.eskiTaksi - bakiye;
+      bakiye = 0;
       araclar++;
       kaydet('ilk kendi taksin (eski)', g);
       continue;
@@ -107,3 +109,34 @@ for (let g = 1; g <= GUN; g++) {
     );
 }
 console.log('\nKilometre taşları:\n' + olay.join('\n'));
+
+/* ---- Tag’ci: tek araçla takas ederek yükselme ---- */
+{
+  const TG = E.tag,
+    SV = JSON.parse(fs.readFileSync(new URL('../data/dialoglar.json', import.meta.url), 'utf8')).tagLevels.levels,
+    taksiCarpan = E.vardiya.ucretCarpani;
+  let kasa = 0,
+    bakiye = G.ilkGunBonus,
+    sv = -1;
+  const satir = [];
+  for (let g = 1; g <= 60 && sv < TG.araclar.length - 1; g++) {
+    // aynı iş, Tag ücretiyle: taksi brütü × ücret oranı
+    const s = sv < 0 ? TG.arkadasAracSeviye : sv,
+      b = ((brut * TG.ucretCarpani) / taksiCarpan) * SV[s].fare,
+      pay = TG.tagKomisyonu + (sv < 0 ? TG.arkadasPayi : 0);
+    kasa +=
+      aktifVardiya * (b * (1 - pay) - G.benzinVardiya * (sv < 0 ? 1 : TG.araclar[sv].benzin) + G.gorevVardiya) +
+      G.gunlukGiris[(g - 1) % 7];
+    for (;;) {
+      if (sv >= TG.araclar.length - 1) break;
+      const f = TG.araclar[sv + 1].fiyat - (sv < 0 ? 0 : TG.araclar[sv].fiyat * TG.takasOrani),
+        n = Math.max(0, f - bakiye);
+      if (kasa < n) break;
+      bakiye = Math.max(0, bakiye - f);
+      kasa -= n;
+      sv++;
+      satir.push(`${String(g).padStart(2)}. gün: ${SV[sv].ad}`);
+    }
+  }
+  console.log('\nTag’ci (tek araç, takasla):\n' + satir.join('\n'));
+}

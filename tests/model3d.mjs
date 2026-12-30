@@ -10,6 +10,8 @@ const browser = await pw.chromium.launch({
 });
 const page = await browser.newPage({ viewport: { width: 1600, height: 1000 } });
 page.on('pageerror', (e) => console.log('HATA', e.message));
+// arkada 3D oyun dönmesin: dokular ortak, iki çizici birbirini bozar
+await page.addInitScript(() => localStorage.setItem('yk-gorunum', 'ustten'));
 await page.goto(url);
 await page.waitForFunction(() => !document.getElementById('loading'));
 const son = await page.evaluate(

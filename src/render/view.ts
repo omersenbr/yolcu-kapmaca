@@ -6,7 +6,7 @@ export const stage = $('stage'),
   cv = $('cv'),
   mini = $('mini'),
   mctx = mini.getContext('2d');
-/** çizim yüzeyi; 2.5D görünüm bir figürü ayrı tuvale çizmek için geçici olarak değiştirir (setCtx) */
+/** çizim yüzeyi; 3D görünüm üstteki yazı katmanına çizmek için geçici olarak değiştirir (setCtx) */
 export let ctx: CanvasRenderingContext2D = cv.getContext('2d');
 export function setCtx(c: CanvasRenderingContext2D) {
   ctx = c;

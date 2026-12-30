@@ -86,7 +86,7 @@ const EV: Record<string, Kutle[][]> = {
 };
 /** eski yalıların çatı tepesi (v) */
 const YALI_TEPE = [139, 147, 149, 146, 151, 149, 148, 145, 141, 143, 147, 139, 142, 146, 145, 145];
-/* eski (küçük) çizimler: yeni çizimlerin ardından gelir, 2.5D’deki gibi arada bir görünür */
+/* eski (küçük) çizimler: yeni çizimlerin ardından gelir, arada bir görünür */
 const tekrar = (n: number, f: (i: number) => Kutle[]) => Array.from({ length: n }, (_, i) => f(i + 4)),
   bahceDuvari: Duvar = { duvar: [17, 'dort'] };
 EV.apartman.push(...tekrar(16, () => [kt(129, 248, 90, 168, 181)]));
@@ -806,7 +806,7 @@ export const evIz = (cat: string, i: number) => {
     w = S.w[i],
     alt = S.ch - 2 - (cat === 'agac' ? 0 : w * al(S.kaide, 0.05));
   // ağaçta gövdenin dibi yerin ortası
-  // 2.5D’deki boy: en geniş ağaç 1,15 kare
+  // en geniş ağaç 1,15 kare
   if (cat === 'agac') {
     const g = (Math.max(...S.w) * Math.SQRT2) / 1.15;
     return Iz.taban([S.cw / 2 - g / 2, alt - 6, S.cw / 2, alt - 6 + g / 4, S.cw / 2 + g / 2, alt - 6]);
@@ -1108,7 +1108,7 @@ export const lambaYeri = (ad: string, arka: boolean, ayna: boolean) =>
   lambalar.get(ad + (arka ? 'a' : 'o') + (ayna ? 'y' : 'd'));
 export const aracVar = (ad: string) => !!MANIFEST.cars_iso.araclar[ad];
 export function aracIz(A: { w: number; h: number }) {
-  const c = MANIFEST.cars_iso.refGenislik / (1.3 * Math.SQRT2); // 2.5D’deki boy
+  const c = MANIFEST.cars_iso.refGenislik / (1.3 * Math.SQRT2); // haritadaki boy
   return new Iz(A.w / 2, A.h * 0.62, [c, -c / 2], [c, c / 2], c * 1.2247);
 }
 export function aracTam(A: { w: number; h: number }) {

@@ -947,7 +947,7 @@
    ]
   },
   "lawyer": {
-   "offer": "📺 Reklam izle: Avukatını ara",
+   "offer": "Reklam izle: Avukatını ara",
    "skip": "Kabul et",
    "prompt": "Araç bağlanmak üzere. Son bir şansın var.",
    "chance": 0.65,
@@ -2367,7 +2367,7 @@
    ]
   },
   "torpil": {
-   "offer": "📺 Reklam izle: “Sen benim kim olduğumu biliyor musun?”",
+   "offer": "Reklam izle: “Sen benim kim olduğumu biliyor musun?”",
    "skip": "Kabul et",
    "prompt": "Nezarete gitmek üzeresin. Son bir şansın var.",
    "chance": 0.7,
@@ -2449,10 +2449,10 @@
   "olmadi": "Reklam yüklenemedi ya da yarıda kaldı. Hakkın duruyor."
  },
  "intel": {
-  "button": "📻",
+  "button": "Telsiz",
   "offer": "Reklam izle: telsizden yoğun bölgeleri öğren (60 sn)",
   "active": "Telsiz istihbaratı açık: yolcu dalgaları haritada işaretli.",
-  "wave": "📻 {etkinlik}: {semt} civarında yolcu dalgası!",
+  "wave": "{etkinlik}: {semt} civarında yolcu dalgası!",
   "events": [
    {
     "t": "Konser çıkışı",
@@ -2566,7 +2566,7 @@
   ]
  },
  "fuel": {
-  "button": "⛽",
+  "button": "Benzin",
   "offer": "Reklam izle: 60 saniye bedava benzin",
   "active": "Benzin kartı aktif: 60 saniye benzin bedava!"
  },
@@ -2900,6 +2900,13 @@
   "dolarSat": "100 $ sat",
   "yetersiz": "Kasada yeterli para yok.",
   "girisOdul": "Günlük giriş ödülü: {seri}. gün serisi, +₺{odul}",
+  "bakiyeGeldi": "Hoş geldin hediyesi: ₺{bakiye} araç bakiyesi. İlk arabanı alırken fiyattan düşer.",
+  "bakiyeBaslik": "Araç bakiyen",
+  "bakiyeMetin": "₺{bakiye}. Yalnız araç alırken geçer, fiyattan kendiliğinden düşer.",
+  "bakiyeKart": "Kasadan ₺{nakit}",
+  "takas": "{eski} ver, {yeni} al · ₺{fiyat}",
+  "tagAlindi": "Yeni Tag aracın garajda. En iyisini sen sürersin, ötekileri arkadaşların çalıştırır.",
+  "takasNot": "Eski aracın değerinin %{oran}’ı sayılır, üstünü ödersin.",
   "vardiyaBitti": "Vardiya bitti",
   "sonucKasa": "Kasan: ₺{kasa}",
   "hedef": {
@@ -4356,10 +4363,9 @@
  },
  "gorunum": {
   "baslik": "Görünüm",
-  "mod25": "2.5D (eğik kamera)",
   "modUst": "Üstten",
-  "mod3d": "3D (Deneme)",
-  "yok3d": "Bu cihazda 3D açılamadı, 2.5D ile devam.",
+  "mod3d": "3D",
+  "yok3d": "Bu cihazda 3D açılamadı, üstten görünümle devam.",
   "yakin": "Yakınlık"
  },
  "juice": {

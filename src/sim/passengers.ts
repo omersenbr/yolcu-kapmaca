@@ -1,6 +1,6 @@
 // <auto-imports>
 import { ECO, MANIFEST } from './content';
-import { G, demand, mods } from './state';
+import { G, TL, demand, mods } from './state';
 import { rnd } from './util';
 import { ASIA, DIRS, KIYI, MERKEZ, STREETS, TARIHI, WORK, ZONES, district, tch, zoneAt } from './grid';
 import { randNear } from './pathfinding';
@@ -286,6 +286,9 @@ export function taximeter(dist: number, cross: boolean) {
     k = mods().fareMul;
   return k === 1 ? base : Math.round(base * k);
 }
+/** Tag’ci oyuncunun alacağı ücret: araç seviyesiyle artar ama aynı yolda taksiyi geçmez (kariyerde çarpan mods’ta) */
+export const tagUcret = (p) =>
+  Math.round(p.fare * TL().fare * (G.proto || G.career || G.room ? 1 : ECO.tag.hizliUcret));
 export function pickDest(p, kind) {
   const rush = demand().rush;
   let best = null;

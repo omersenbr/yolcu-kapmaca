@@ -22,10 +22,9 @@ import * as tagScenes from './dialog/tagScenes';
 import * as taxiScenes from './dialog/taxiScenes';
 import * as rideEvents from './dialog/rideEvents';
 import { board } from './sim/game';
-import { renderIso } from './render/iso';
 import { juice, juiceFrame, surusFrame } from './ui/juice';
 import { hudFrame } from './ui/hudplus';
-import { isoCfg, setIso } from './render/isoView';
+import { isoCfg } from './render/isoView';
 import { toast } from './ui/hud';
 import { DLG } from './sim/content';
 import * as mp from './net/mp';
@@ -40,24 +39,24 @@ import dlgUrl from '/data/dialoglar.json?url';
 import manifestUrl from '/assets/manifest.json?url';
 import ecoUrl from '/data/ekonomi.json?url';
 
-/* ---- 3D görünüm: kod yalnız seçilince indirilir; hazır olana kadar ya da WebGL yoksa 2.5D çizilir ---- */
+/* ---- 3D görünüm: açılışta yüklenir; WebGL yoksa ya da çizim yarıda koparsa üstten görünüm çizilir ---- */
 let uc: typeof import('./render/three') | null = null,
-  ucBekle = false,
+  ucBekle: Promise<void> | null = null,
   ucAcik = false;
+function ucYukle(): Promise<void> {
+  return (ucBekle ||= import('./render/three')
+    .then((m) => {
+      m.kur();
+      uc = m;
+    })
+    .catch((e) => {
+      console.warn('3D açılamadı:', e && e.message);
+      ucKapat();
+    })
+    .finally(() => (ucBekle = null)));
+}
 function ucHazir(): boolean {
-  if (isoCfg.mod === '3d' && !uc && !ucBekle) {
-    ucBekle = true;
-    import('./render/three')
-      .then((m) => {
-        m.kur();
-        uc = m;
-      })
-      .catch((e) => {
-        console.warn('3D açılamadı:', e && e.message);
-        ucKapat();
-      })
-      .finally(() => (ucBekle = false));
-  }
+  if (isoCfg.mod === '3d' && !uc) void ucYukle();
   if (isoCfg.mod === '3d' && uc && !uc.calisiyor()) ucKapat();
   const ac = isoCfg.mod === '3d' && !!uc;
   if (ac !== ucAcik) {
@@ -70,8 +69,9 @@ function ucHazir(): boolean {
   return ac;
 }
 function ucKapat() {
-  setIso({ mod: '2.5d' });
-  $('viewMode').value = '2.5d';
+  isoCfg.mod = 'ustten'; // kaydedilmez: sonraki açılışta 3D yeniden denenir
+  $('viewMode').value = 'ustten';
+  $('viewIso').hidden = true;
   toast(DLG.gorunum.yok3d, true);
 }
 
@@ -102,7 +102,6 @@ export function loop(now) {
   for (let i = 0; i < adim && G && !G.over; i++) update(dt / adim);
   kaliteAyar(ms);
   if (ucHazir()) uc!.renderThree(now / 1000, dt);
-  else if (isoCfg.on) renderIso(now / 1000, dt);
   else render(now / 1000, dt);
   juiceFrame(dt);
   surusFrame(dt);
@@ -122,6 +121,7 @@ export async function boot() {
     ),
   );
   setContent(map, dlg, manifest, eco);
+  if (isoCfg.mod === '3d') void import('./render/three').catch(() => 0); // görsellerle birlikte insin
   initGrid(map);
   initPathfinding();
   await preload(manifestFiles(manifest), (n, t) => {
@@ -138,6 +138,7 @@ export async function boot() {
   resize();
   cam.x = COLS * TS * 0.55;
   cam.y = ROWS * TS * 0.7;
+  if (isoCfg.mod === '3d') await ucYukle();
   $('loading').remove();
   requestAnimationFrame(loop);
   // yalnızca geliştirme sunucusunda: otomatik testler için durum ve sahnelere erişim

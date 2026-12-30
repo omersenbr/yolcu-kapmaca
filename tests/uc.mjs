@@ -1,5 +1,5 @@
-// 3D görünüm testi (dev sunucusu açıkken): menüden geçiş, çizim, kaydırma, panel arka planı, uçan para konumu,
-// 2.5D ve üstten görünüme dönüş, WebGL yoksa 2.5D’ye düşme, Sultanahmet ve Kız Kulesi çevresinde sürüş.
+// 3D görünüm testi (dev sunucusu açıkken): varsayılan 3D, eski 2.5D kaydının geçişi, çizim, kaydırma, panel arka planı, uçan para konumu,
+// üstten görünüme geçiş ve dönüş, WebGL yoksa üstten görünümle devam, Sultanahmet ve Kız Kulesi çevresinde sürüş.
 // Kullanım: node tests/uc.mjs [url] [sürüş saniyesi]
 import { pw } from './lib.mjs';
 
@@ -38,19 +38,18 @@ const isinla = (p, x, y) => p.evaluate(async ([x, y]) => {
 }, [x, y]);
 
 async function gecis() {
+  const eski = await ac('eski kayıt', { 'yk-gorunum': '2.5d' });
+  check((await gorunen(eski)) === 'cv3d,cv3dust', 'eski 2.5D kaydı 3D açılıyor');
+  await eski.close();
   const p = await ac('geçiş');
-  check((await gorunen(p)) === 'cv', 'varsayılan görünüm 2.5D tuvali');
-  check((await p.$$eval('#viewMode option', (o) => o.map((x) => x.value + '=' + x.textContent).join('|'))).endsWith('3d=3D (Deneme)'), 'listede 3D (Deneme) var');
-  await sec(p, '3d');
-  await p.waitForFunction(() => !document.getElementById('cv3d').hidden, null, { timeout: 30000 });
-  check((await gorunen(p)) === 'cv3d,cv3dust', '3D seçilince yalnız 3D tuvaller görünür');
-  check((await p.evaluate(() => localStorage.getItem('yk-gorunum'))) === '3d', 'seçim kaydedilir');
+  check((await gorunen(p)) === 'cv3d,cv3dust', 'varsayılan görünüm 3D, açılış ekranı kalkınca hazır');
+  check((await p.$$eval('#viewMode option', (o) => o.map((x) => x.value + '=' + x.textContent).join('|'))) === '3d=3D|ustten=Üstten', 'listede yalnız 3D ve Üstten var');
   await p.click('#start .role[data-role="taxi"]');
   await p.waitForTimeout(3000);
   check((await renkSay(p, '#cv3d')) > 40, '3D sahne çiziliyor');
   const ps = await p.evaluate(async () => { const v = await import('/src/render/view.ts'); return [v.playerScr.x, v.playerScr.y, v.VW, v.VH]; });
   check(ps[0] > ps[2] * 0.2 && ps[0] < ps[2] * 0.8 && ps[1] > ps[3] * 0.35 && ps[1] < ps[3] * 0.85, 'oyuncunun ekrandaki yeri doğru: ' + ps.map(Math.round));
-  // kaydırma: parmak ekranda sağ yukarı → 45° kamerada kuzey ya da doğu, 2.5D ile aynı
+  // kaydırma: parmak ekranda sağ yukarı → 45° kamerada kuzey ya da doğu
   const yon = async () => {
     // araç ölçüm boyunca kıpırdamaz: köşe kaydırma verilen yönü hemen uygulayıp tüketmesin
     await p.evaluate(() => { const G = window.__yk.G, P = G.player; G.brake = true; window.eski = [P.moving, P.stun]; P.moving = false; P.stun = 99; });
@@ -76,13 +75,11 @@ async function gecis() {
     return s.size;
   });
   check(panel > 40, 'sorgu panelinin arka planı 3D kareden yakalanıyor');
-  await sec(p, '2.5d');
-  await p.waitForTimeout(700);
-  check((await gorunen(p)) === 'cv' && (await renkSay(p, '#cv')) > 40, '2.5D’ye dönünce eski tuval çiziliyor');
-  check(y3 && y3 !== 'null' && y3 === (await yon()), 'kaydırma 3D’de 2.5D ile aynı yönü veriyor: ' + y3);
+  check(['[0,-1]', '[1,0]'].includes(y3), 'sağ yukarı kaydırma kuzey ya da doğu veriyor: ' + y3);
   await sec(p, 'ustten');
   await p.waitForTimeout(700);
   check((await gorunen(p)) === 'cv' && (await renkSay(p, '#cv')) > 40, 'üstten görünüm çiziliyor');
+  check((await p.evaluate(() => localStorage.getItem('yk-gorunum'))) === 'ustten', 'seçim kaydedilir');
   await sec(p, '3d');
   await p.waitForTimeout(1500);
   check((await gorunen(p)) === 'cv3d,cv3dust' && (await renkSay(p, '#cv3d')) > 40, 'yeniden 3D');
@@ -94,8 +91,10 @@ async function webglYok() {
     HTMLCanvasElement.prototype.getContext = function (t, ...a) { return /webgl/.test(t) ? null : f.call(this, t, ...a); };
     const e = console.error; console.error = (...a) => (/WebGL/.test(String(a[0])) ? 0 : e(...a));
   });
-  await p.waitForFunction(() => localStorage.getItem('yk-gorunum') === '2.5d', null, { timeout: 20000 });
-  check((await gorunen(p)) === 'cv' && (await renkSay(p, '#cv')) > 20, 'WebGL yoksa 2.5D ile devam');
+  await p.click('#start .role[data-role="taxi"]');
+  await p.waitForTimeout(1500);
+  check((await gorunen(p)) === 'cv' && (await renkSay(p, '#cv')) > 20, 'WebGL yoksa üstten görünümle devam');
+  check((await p.evaluate(() => localStorage.getItem('yk-gorunum'))) === '3d', 'seçim 3D kalır, sonraki açılışta yeniden denenir');
   await p.close();
 }
 async function surus(ad, x, y) {

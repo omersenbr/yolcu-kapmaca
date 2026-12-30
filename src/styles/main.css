@@ -2631,6 +2631,19 @@ body.inmenu .hud {
     sans-serif;
   color: #d6402b;
 }
+.ccar small.cnakit {
+  color: #1f7a35;
+}
+.csec .cbakiye {
+  padding: 6px 10px;
+  border: 2px solid #141414;
+  border-radius: 10px;
+  background: #e5f6d8;
+}
+.csec .cnot {
+  margin: 12px 0 10px;
+  font-size: 12px;
+}
 .ccar .own {
   position: absolute;
   left: -6px;
@@ -4271,7 +4284,12 @@ body.inmenu .hud {
   --c-grn: linear-gradient(180deg, #d0ff8f 0%, #62d742 42%, #1f972b 100%);
   /* krem: kağıttan şeftaliye yumuşak geçiş (bulanık bej alt ton yok); üstüne sert kenarlı parlama değil, --gloss-c */
   --c-crm: linear-gradient(180deg, #fffaf0 0%, #fff0d2 52%, #ffdba0 100%);
-  --gloss-c: linear-gradient(180deg, rgba(255, 255, 255, 0.75) 0%, rgba(255, 255, 255, 0.18) 42%, rgba(255, 255, 255, 0) 62%);
+  --gloss-c: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.75) 0%,
+    rgba(255, 255, 255, 0.18) 42%,
+    rgba(255, 255, 255, 0) 62%
+  );
   --c-gry: linear-gradient(180deg, #f2efe8 0%, #d4cfc4 50%, #aaa496 100%);
   --c-ink: linear-gradient(180deg, #2a2d3c 0%, #14151d 100%);
   --b3d:
@@ -4303,7 +4321,9 @@ body.inmenu .hud {
 }
 .home .role {
   border-radius: 20px;
-  box-shadow: var(--b3d), 0 0 0 0 transparent;
+  box-shadow:
+    var(--b3d),
+    0 0 0 0 transparent;
 }
 .home .role.taxi {
   background: var(--gloss), var(--dots-w), var(--c-yel);
@@ -4401,9 +4421,7 @@ body.inmenu .hud {
 
 /* ---- alttan açılan sayfalar ---- */
 .home .sheet {
-  background:
-    var(--dots),
-    linear-gradient(180deg, #fffdf5 0%, #fbf0d6 60%, #f1dfb6 100%);
+  background: var(--dots), linear-gradient(180deg, #fffdf5 0%, #fbf0d6 60%, #f1dfb6 100%);
   box-shadow:
     inset 0 4px 0 rgba(255, 255, 255, 0.9),
     0 -8px 24px rgba(0, 0, 0, 0.35);
@@ -4437,7 +4455,9 @@ body.inmenu .hud {
 /* ---- mağaza ve başarımlar ---- */
 .shop .stabs button {
   background: var(--gloss-c), var(--c-crm);
-  box-shadow: 0 3px 0 var(--ink), 0 5px 6px rgba(0, 0, 0, 0.2);
+  box-shadow:
+    0 3px 0 var(--ink),
+    0 5px 6px rgba(0, 0, 0, 0.2);
 }
 .shop .stabs button[aria-pressed='true'] {
   background: var(--gloss), var(--c-yel);
@@ -4455,14 +4475,10 @@ body.inmenu .hud {
     0 8px 10px rgba(0, 0, 0, 0.18);
 }
 .shop .scard.n-nadir {
-  background:
-    var(--gloss-s),
-    linear-gradient(180deg, #e3e6ff 0%, #c6ccff 55%, #9aa3f5 100%);
+  background: var(--gloss-s), linear-gradient(180deg, #e3e6ff 0%, #c6ccff 55%, #9aa3f5 100%);
 }
 .shop .scard.n-efsane {
-  background:
-    var(--gloss-s),
-    linear-gradient(180deg, #fff6c4 0%, #ffe066 50%, #ffb81c 100%);
+  background: var(--gloss-s), linear-gradient(180deg, #fff6c4 0%, #ffe066 50%, #ffb81c 100%);
 }
 .meta .mrow.ready {
   background: var(--gloss-s), var(--c-yel);
@@ -4597,9 +4613,7 @@ body.inmenu .hud {
 
 /* ---- gün sonu ---- */
 #end .card {
-  background:
-    var(--dots),
-    linear-gradient(180deg, #fffdf5 0%, #fbf0d6 60%, #f1dfb6 100%);
+  background: var(--dots), linear-gradient(180deg, #fffdf5 0%, #fbf0d6 60%, #f1dfb6 100%);
   box-shadow:
     inset 0 4px 0 #fff,
     0 6px 0 #111,
@@ -4638,7 +4652,9 @@ button.send:active {
 /* kariyer sayfası: sekmeler, kasa kutuları, rol kartları */
 .ctab {
   background: var(--gloss-c), var(--c-crm);
-  box-shadow: 0 3px 0 var(--ink), 0 5px 6px rgba(0, 0, 0, 0.2);
+  box-shadow:
+    0 3px 0 var(--ink),
+    0 5px 6px rgba(0, 0, 0, 0.2);
 }
 .ctab[aria-pressed='true'] {
   background: var(--gloss), var(--c-yel);
@@ -4872,7 +4888,10 @@ button.send:active {
   border-radius: 50%;
   background: var(--gloss-c), var(--c-crm);
   box-shadow: var(--b3d);
-  font: 900 24px/1 'Archivo Black', system-ui, sans-serif;
+  font:
+    900 24px/1 'Archivo Black',
+    system-ui,
+    sans-serif;
   color: #141414;
   cursor: pointer;
 }
@@ -4911,7 +4930,10 @@ button.send:active {
 }
 #mapHint {
   margin: 0;
-  font: 600 13px/1.25 'Grandstander', system-ui, sans-serif;
+  font:
+    600 13px/1.25 'Grandstander',
+    system-ui,
+    sans-serif;
   text-align: center;
   color: #3a3226;
 }
@@ -5466,7 +5488,9 @@ ol.roomtbl li.me {
   background: #4b7fe6;
 }
 .roomlobby .rseats .me {
-  box-shadow: 0 0 0 3px #fff, 0 0 0 5px #141414;
+  box-shadow:
+    0 0 0 3px #fff,
+    0 0 0 5px #141414;
 }
 .roomlobby .rcards {
   display: grid;
@@ -5582,7 +5606,10 @@ body:has(#comic:not([hidden])) :is(.nitroBtn, .driveBtn, .yetBtn, .talkBtn, .adb
   border-radius: 999px;
   background: #141414;
   color: #fff;
-  font: 700 13px/1.35 'Grandstander', 'Archivo', sans-serif;
+  font:
+    700 13px/1.35 'Grandstander',
+    'Archivo',
+    sans-serif;
 }
 /* yazarken (telefon klavyesi açık) portreler küçülür, cevaplar görünür kalır */
 @media (orientation: portrait) {
@@ -5632,7 +5659,8 @@ button.send,
   border: 2px solid #141414;
   border-radius: 50%;
   background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M3.4 2 L8 5 L3.4 8 Z' fill='white'/%3E%3C/svg%3E") center / 100% 100%,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M3.4 2 L8 5 L3.4 8 Z' fill='white'/%3E%3C/svg%3E")
+      center / 100% 100%,
     #e03131;
   pointer-events: none;
 }
@@ -5673,7 +5701,10 @@ body.rol-tag .telsiz {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  font: italic 700 13px/1.4 'Grandstander', system-ui, sans-serif;
+  font:
+    italic 700 13px/1.4 'Grandstander',
+    system-ui,
+    sans-serif;
 }
 @keyframes telsizIn {
   from {
@@ -5719,7 +5750,10 @@ body.rol-tag .telsiz {
   border: 2px solid #1b1a17;
   border-bottom: 0;
   color: #1b1a17;
-  font: 700 14px/1.2 'Grandstander', ui-monospace, monospace;
+  font:
+    700 14px/1.2 'Grandstander',
+    ui-monospace,
+    monospace;
   font-variant-numeric: tabular-nums;
 }
 .fis::after {
@@ -5729,7 +5763,8 @@ body.rol-tag .telsiz {
   right: -2px;
   top: 100%;
   height: 9px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M0 0L7 7L14 0' fill='%23fffdf3' stroke='%231b1a17' stroke-width='2'/%3E%3Cpath d='M1.6 0H12.4' stroke='%23fffdf3' stroke-width='1.6'/%3E%3C/svg%3E") 0 0 / 14px 9px repeat-x;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M0 0L7 7L14 0' fill='%23fffdf3' stroke='%231b1a17' stroke-width='2'/%3E%3Cpath d='M1.6 0H12.4' stroke='%23fffdf3' stroke-width='1.6'/%3E%3C/svg%3E")
+    0 0 / 14px 9px repeat-x;
 }
 .fbas {
   text-align: center;
@@ -5738,7 +5773,10 @@ body.rol-tag .telsiz {
 }
 .fbas b {
   display: block;
-  font: 400 24px/1 'Bangers', 'Archivo Black', sans-serif;
+  font:
+    400 24px/1 'Bangers',
+    'Archivo Black',
+    sans-serif;
   letter-spacing: 1.5px;
 }
 .fbas span {
@@ -5774,7 +5812,10 @@ body.rol-tag .telsiz {
   border-top: 3px solid #1b1a17;
 }
 .fnet > b {
-  font: 400 24px/1 'Bangers', 'Archivo Black', sans-serif;
+  font:
+    400 24px/1 'Bangers',
+    'Archivo Black',
+    sans-serif;
   letter-spacing: 1px;
   white-space: nowrap;
 }
@@ -5862,7 +5903,10 @@ body.rol-tag .telsiz {
 #end #endBest {
   margin: 4px 0 8px;
   text-align: center;
-  font: 700 13px/1.3 'Grandstander', system-ui, sans-serif;
+  font:
+    700 13px/1.3 'Grandstander',
+    system-ui,
+    sans-serif;
 }
 /* gün sonu: sıradaki kariyer hedefi */
 .endhedef {
@@ -5983,11 +6027,13 @@ body.rol-police .yetBtn:not(:disabled) {
   overflow: auto;
   padding: 14px 14px 18px;
   text-align: center;
-  background: repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.14) 0 16px, transparent 16px 32px),
+  background:
+    repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.14) 0 16px, transparent 16px 32px),
     linear-gradient(180deg, #ffe45c, #ffb01f);
 }
 .kararov.tag .card {
-  background: repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.14) 0 16px, transparent 16px 32px),
+  background:
+    repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.14) 0 16px, transparent 16px 32px),
     linear-gradient(180deg, #a8ec7c, #3fb04a);
 }
 .kararov h2 {
@@ -6001,7 +6047,10 @@ body.rol-police .yetBtn:not(:disabled) {
 }
 .kararov p {
   margin: 6px 0 10px;
-  font: 700 14px/1.25 'Grandstander', system-ui, sans-serif;
+  font:
+    700 14px/1.25 'Grandstander',
+    system-ui,
+    sans-serif;
   color: #1b1a17;
 }
 .kartlar {
@@ -6022,7 +6071,10 @@ body.rol-police .yetBtn:not(:disabled) {
   border: 3px solid #141414;
   border-radius: 16px;
   box-shadow: var(--b3d);
-  font: 600 13px/1.25 'Grandstander', system-ui, sans-serif;
+  font:
+    600 13px/1.25 'Grandstander',
+    system-ui,
+    sans-serif;
   cursor: pointer;
   touch-action: manipulation;
 }
@@ -6085,7 +6137,10 @@ body.rol-police .yetBtn:not(:disabled) {
   gap: 8px;
   align-items: center;
   margin: 6px 0;
-  font: 800 13px/1 'Grandstander', system-ui, sans-serif;
+  font:
+    800 13px/1 'Grandstander',
+    system-ui,
+    sans-serif;
 }
 .bakbar i {
   position: relative;
@@ -6156,7 +6211,10 @@ body .yetBtn.sonuk:not(:disabled) {
   background: #fffdf6;
   box-shadow: 0 4px 0 rgba(0, 0, 0, 0.35);
   color: var(--ink);
-  font: 700 14px/1.3 'Grandstander', 'Archivo', sans-serif;
+  font:
+    700 14px/1.3 'Grandstander',
+    'Archivo',
+    sans-serif;
   pointer-events: none;
 }
 .yetTip[hidden] {
@@ -6208,7 +6266,10 @@ body:has(#comic:not([hidden])) .yetTip {
   border-radius: 999px;
   background: #fffdf6;
   color: var(--ink);
-  font: 700 10px/1.3 'Grandstander', 'Archivo', sans-serif;
+  font:
+    700 10px/1.3 'Grandstander',
+    'Archivo',
+    sans-serif;
   letter-spacing: 0;
   white-space: nowrap;
   -webkit-text-stroke: 0;
@@ -6251,7 +6312,10 @@ body:has(#comic:not([hidden])) .yetTip {
   background: var(--gloss-c), var(--c-crm);
   box-shadow: 0 3px 0 var(--ink);
   color: var(--ink);
-  font: 600 14px/1.25 'Grandstander', 'Archivo', sans-serif;
+  font:
+    600 14px/1.25 'Grandstander',
+    'Archivo',
+    sans-serif;
   text-align: left;
   cursor: pointer;
 }
@@ -6356,4 +6420,134 @@ body:has(#comic:not([hidden])) .yetTip {
 }
 .mpips i.on {
   background: #ff4fa0;
+}
+
+/* ================= HATA TARAMASI DÜZELTMELERİ ================= */
+/* Bangers’ta İ, Ö, Ü noktaları satır kutusunun üstüne taşar: tek satırlık kırpılan yazıda yer aç */
+.home .chip .pt b {
+  padding-top: 0.22em;
+  margin-top: -0.22em;
+}
+.yetBtn #yetLbl {
+  margin-top: 3px;
+}
+/* kariyer rozetleri: yazı kenara yapışmasın */
+#careerBody .chip {
+  padding: 3px 10px;
+}
+/* korna dinleme: parmakla basılabilir boy */
+.shop .slisten {
+  min-height: 32px;
+  padding: 6px 14px;
+  margin: -4px 0;
+}
+/* yakındaki takip çağrısı: oyunun öbür pencereleriyle aynı dil */
+.radio {
+  background: #fffdf6;
+  color: #141414;
+  border: 3px solid #141414;
+  border-radius: 16px;
+  box-shadow: 0 6px 0 #141414;
+}
+.radio b {
+  color: #d6402b;
+  font:
+    400 20px/1.2 'Bangers',
+    sans-serif;
+  letter-spacing: 0.6px;
+}
+.radio p {
+  font:
+    700 14px/1.35 'Grandstander',
+    system-ui,
+    sans-serif;
+}
+.radio button,
+.radio button.no {
+  border: 3px solid #141414;
+  border-radius: 12px;
+  box-shadow: var(--b3d);
+  background: var(--gloss), var(--c-gry);
+  color: #fff;
+  font:
+    400 18px/1.15 'Bangers',
+    sans-serif;
+  letter-spacing: 0.6px;
+  text-shadow: var(--t3d);
+}
+.radio #radioYes {
+  background: var(--gloss), linear-gradient(180deg, #ffe36b, #ffc20e 45%, #f59f00);
+  color: #141414;
+  text-shadow: none;
+}
+body.rol-tag .radio #radioYes {
+  background: var(--gloss), linear-gradient(180deg, #8be36a, #40b53a 45%, #22802a);
+  color: #fff;
+  text-shadow: var(--t3d);
+}
+/* küçük telefon (iPhone SE gibi): alt menü sığsın, seçim çubuğu logonun üstüne binmesin */
+.home .hnav button {
+  min-width: 0;
+}
+@media (max-width: 350px) {
+  .hud {
+    border-left-width: 16px;
+    border-right-width: 16px;
+  }
+  .hud > div {
+    padding: 8px 6px;
+  }
+  .hud span,
+  .hud #pax {
+    font-size: 18px;
+  }
+  .calbum ul {
+    grid-template-columns: 1fr;
+  }
+  .home .hnav {
+    left: 6px;
+    right: 6px;
+    gap: 5px;
+  }
+  .home .hnav span {
+    font-size: 12.5px;
+    letter-spacing: 0;
+  }
+  .calbum li {
+    padding: 6px 5px;
+    gap: 5px;
+  }
+}
+@media (orientation: portrait) and (max-height: 640px) {
+  .home .hlogo {
+    top: 62px;
+    font-size: 42px;
+  }
+  .home .hsub,
+  .home .role .rt span {
+    display: none;
+  }
+}
+/* yatay telefon: yetenek düğmesi telsiz ve benzin düğmelerini örtmesin, DUR’un soluna geçer */
+@media (orientation: landscape) and (max-height: 560px) {
+  .yetBtn {
+    right: 176px;
+    bottom: 22px;
+  }
+}
+.pauseov #pauseTxt {
+  font:
+    600 16px/1.35 'Grandstander',
+    system-ui,
+    sans-serif;
+}
+@media (max-width: 350px) {
+  .panel.side .sfact .sfb {
+    padding-left: 2px;
+    padding-right: 2px;
+  }
+  .panel.side .sfact .sfb span {
+    font-size: 19px;
+    letter-spacing: 0;
+  }
 }

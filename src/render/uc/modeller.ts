@@ -1,5 +1,5 @@
 /* ================= KODLA KURULAN KÜÇÜK MODELLER: duba, vapur, radar, yön oku, köprüler =================
-   Köprü ve vapur 2.5D’de de kodla çizilir; evler, araçlar ve simge yapılar çizimden kurulur (resim.ts). */
+   Köprü ve vapur kodla kurulur; evler, araçlar ve simge yapılar çizimden kurulur (resim.ts). */
 import * as T from 'three';
 import { INK, Kur, TIP } from './kur';
 
