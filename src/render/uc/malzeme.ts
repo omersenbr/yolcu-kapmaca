@@ -99,6 +99,8 @@ export function keskin<M extends T.Material>(m: M): M {
   return m;
 }
 /* ---- çizim malzemesi: 2.5D görselin kendisi; gölge ve çizgi çizimden gelir, üstüne yalnız günün ışığı biner ---- */
+/** çizici kenar yumuşatmalı mı açıldı (three.ts → kur) */
+export const kenar = { yumusak: true };
 const resimler = new Map<HTMLImageElement, { mal: T.Material; malSaydam: T.Material; malArac: T.Material }>();
 /* Görseller ana iş parçacığı dışında açılır: yeni bir semte girince çizim açma yüzünden oyun donmasın. */
 const cozulen = new Map<HTMLImageElement, ImageBitmap | null>();
@@ -164,7 +166,8 @@ export function resimMal(im: HTMLImageElement) {
     const m = new T.MeshBasicMaterial(
       saydam
         ? { map: tx, alphaTest: 0.05, transparent: true, depthWrite: derin, toneMapped: false }
-        : { map: tx, alphaTest: 0.3, transparent: true, toneMapped: false }, // saydamlık yalnız kenarı yumuşatır,
+        : // dolu çizilir (karışımsız): önden arkaya elenir, kenarı kenar yumuşatma örnekleri yumuşatır
+          { map: tx, alphaTest: 0.3, alphaToCoverage: kenar.yumusak, toneMapped: false },
     );
     m.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, {

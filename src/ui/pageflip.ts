@@ -34,7 +34,7 @@ export function pageTurn() {
     const c = document.createElement('canvas');
     c.width = yuzey.katmanlar[0].width;
     c.height = yuzey.katmanlar[0].height;
-    c.style.cssText = 'position:absolute;inset:0;width:100%;height:100%';
+    c.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;background:#000';
     try {
       yuzey.tazele();
       for (const k of yuzey.katmanlar) c.getContext('2d').drawImage(k, 0, 0, c.width, c.height);

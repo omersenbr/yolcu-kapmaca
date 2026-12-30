@@ -39,7 +39,7 @@ import { BRIDGES, INSET, cableZ, routeTo } from './iso';
 import { drawCloud, drawFx, drawHomeStand, drawMarks, drawWaves, drawWeather, light } from './render';
 import { isoCfg, lmState } from './isoView';
 import { DPR, TS, VH, VW, cam, ctx, playerScr, px, setCtx } from './view';
-import { Kume, type Parca, U, dokusu, keskin, okunanSil, resimBirak } from './uc/malzeme';
+import { Kume, type Parca, U, dokusu, kenar, keskin, okunanSil, resimBirak } from './uc/malzeme';
 import { duba, kanat, kopru, lamba, marti, ok, radar, tunel, vapur, yssBacak } from './uc/modeller';
 import { BAK_S, dizinle } from './uc/hacim';
 import { Isiklar, evIsik, isikRengi } from './uc/isik';
@@ -401,8 +401,9 @@ function zeminCiz(tint: T.Color) {
       yapilan++;
       const tx = new T.CanvasTexture(mapChunk(i, j));
       tx.colorSpace = T.SRGBColorSpace;
-      tx.anisotropy = 2; // eğim 2:1: fazlası aynı görüntüyü pahalıya okur
-      tx.minFilter = T.LinearMipmapLinearFilter;
+      // ekranın en büyük yüzeyi: tek örnekle okunur. Kamera eğimi ve uzaklığı sabit, keskin() payı yeter
+      tx.anisotropy = 1;
+      tx.minFilter = T.LinearMipmapNearestFilter;
       tx.wrapS = tx.wrapT = T.ClampToEdgeWrapping;
       tx.onUpdate = () => {
         tx.onUpdate = null;
@@ -410,7 +411,7 @@ function zeminCiz(tint: T.Color) {
       };
       const m = new T.Mesh(karoGeo, keskin(new T.MeshBasicMaterial({ map: tx, toneMapped: false })));
       m.position.set((i + 0.5) * CHT - 0.5, 0, (j + 0.5) * CHT - 0.5);
-      m.renderOrder = -1;
+      m.renderOrder = 6; // dolu nesnelerin sonuncusu: evlerin altında kalan yer hiç boyanmaz
       sahne.add(m);
       zemin.set(k, { m, son: kareNo });
     }
@@ -1408,10 +1409,11 @@ export function kur(): HTMLCanvasElement {
   ust = document.getElementById('cv3dust') as HTMLCanvasElement;
   R = new T.WebGLRenderer({
     canvas: cv3,
-    antialias: kademe().uc >= 1.5, // en hafif kademelerde kenar yumuşatma da kapalı (sonraki açılışta geçerli)
+    antialias: kademe().uc >= 1, // en hafif kademede kenar yumuşatma da kapalı (sonraki açılışta geçerli)
     stencil: true,
     powerPreference: 'high-performance',
   });
+  kenar.yumusak = !!R.getContext().getContextAttributes()?.antialias;
   R.toneMapping = T.NoToneMapping;
   uctx = ust.getContext('2d')!;
   sahne = new T.Scene();
