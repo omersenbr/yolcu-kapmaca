@@ -8,7 +8,7 @@ import { npcWitness, witness } from './ai';
 import { mkEnt } from './entities';
 import { newCheck, pickWave } from './events';
 import { clearWant } from './movement';
-import { pickDest, spawnPax, taximeter } from './passengers';
+import { pickDest, spawnPax, tagUcret, taximeter } from './passengers';
 import { randFar } from './pathfinding';
 import { bus } from './bus';
 import { newStats, rideDone, rideStart } from './ridelife';
@@ -312,7 +312,7 @@ export function deliver(e) {
   rushDeliver(p);
   if (G.role === 'tag') {
     const L = TL(),
-      f = Math.round(p.fare * L.fare);
+      f = tagUcret(p);
     kasa('yolculuk', f);
     fx(e.x, e.y, '+₺' + f, '#2f9e44');
     G.lastAct = 'indirdin';

@@ -14,7 +14,7 @@ await page.addInitScript(fakeClock);
 await page.addInitScript(() => {
   if (!sessionStorage.getItem('yk-test')) {
     localStorage.clear();
-    localStorage.setItem('yk-name', 'Test Reis');
+    localStorage.setItem('yk-name', 'Test Reis'); localStorage.setItem('yk-gorunum', 'ustten'); // binlerce kare: ekran kartsız ortamda 3D dakikalar sürer
     localStorage.setItem('yk-geri-sayim', '0'); localStorage.setItem('yk-ogretici', '0'); localStorage.setItem('yk-hepsi-acik', '1');
     sessionStorage.setItem('yk-test', '1');
   }
@@ -30,7 +30,8 @@ await page.click('#start .role[data-role="taxi"]');
 await page.waitForTimeout(400);
 check(await page.$eval('#sh-career', (e) => !e.hidden), 'kariyer ekranı açıldı');
 const kasa0 = await page.$eval('.cstats b', (e) => e.textContent);
-check(/₺225/.test(kasa0), `ilk gün ödülü kasada (${kasa0})`);
+check(/₺25\.000/.test(kasa0), `ilk giriş ödülü kasada (${kasa0})`);
+check(await page.evaluate(() => JSON.parse(localStorage.getItem('yk-kariyer')).aracBakiye) === 200000, 'ilk gün ₺200.000 araç bakiyesi, nakit değil');
 await page.screenshot({ path: `${out}/01-kariyer.png` });
 
 // vardiya: sanal saatle sonuna kadar oynat (paneller ilk cevapla geçilir)
@@ -79,10 +80,11 @@ await page.waitForTimeout(800);
 await page.click('#start .role[data-role="taxi"]');
 await page.waitForTimeout(400);
 await page.click('#careerBody .ctab[data-tab="garaj"]');
+check(/₺200\.000/.test(await page.$eval('#careerBody .cbakiye', (e) => e.textContent)), 'garajda araç bakiyesi yazıyor');
 await page.click('#careerBody button[data-act="eski"]');
 await page.waitForTimeout(300);
 const c = await page.evaluate(() => JSON.parse(localStorage.getItem('yk-kariyer')));
-check(c.araclar.length === 1 && c.kasa === 1550000 && c.vardiya === 1, `eski taksi alındı ve kayıt kalıcı (araç ${c.araclar.length}, kasa ₺${c.kasa}, vardiya ${c.vardiya})`);
+check(c.araclar.length === 1 && c.kasa === 1750000 && c.aracBakiye === 0 && c.vardiya === 1, `eski taksi alındı ve kayıt kalıcı (araç ${c.araclar.length}, kasa ₺${c.kasa}, vardiya ${c.vardiya})`);
 const fee = await page.$eval('.crolecard.taxi .csec p', (e) => e.textContent);
 check(/Kendi aracın/.test(fee) && /eski/.test(fee), `kendi araçla vardiya ücreti ve eski araç uyarısı (${fee.slice(0, 80)})`);
 await page.click('#careerBody .ctab[data-tab="garaj"]');

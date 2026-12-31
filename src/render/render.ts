@@ -12,7 +12,6 @@ import { drawDest, drawPax } from './people';
 import { DPR, TS, VH, VW, cam, ctx, playerScr, px, rr, star } from './view';
 import { onPlayer } from '../sim/ai';
 import { drawRemotes, drawRoom } from './remotes';
-import { resetIsoLm } from './isoView';
 import { smoothRemotes } from '../net/mp';
 import { drawAmbiyans } from './gece';
 import { drawAracAlti, drawDuman, drawJams, drawTarama } from './yolfx';
@@ -61,7 +60,6 @@ export function render(t, dt) {
   if (painterOpts.skipLm || painterOpts.skipCat) {
     painterOpts.skipLm = null;
     painterOpts.skipCat = null;
-    resetIsoLm();
     buildMap();
   }
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);

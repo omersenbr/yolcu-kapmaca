@@ -2,7 +2,7 @@
    Olaylar data/dialoglar.json → yolculukOlaylari. Seçim bahşişi ve yolcunun vereceği yıldızı etkiler. */
 import { bus } from '../sim/bus';
 import { DLG, ECO } from '../sim/content';
-import { G, TL, hourNow } from '../sim/state';
+import { G, hourNow } from '../sim/state';
 import { evOpen } from '../sim/events';
 import { T, rnd } from '../sim/util';
 import { LOOK } from '../sim/passengers';
@@ -15,7 +15,7 @@ import { deliver } from '../sim/game';
 import { iadeBasla, okut, posSonuc } from '../sim/mikro';
 import type { SonraOlay } from '../sim/mikro';
 import { bolumBitir, bolumNo, hikayeOf } from '../sim/hikaye';
-import { taximeter } from '../sim/passengers';
+import { tagUcret, taximeter } from '../sim/passengers';
 import { nav } from '../ui/navmap';
 
 /** olay seçimi: rol ve saat tutmalı; turiste yalnızca turist sürümü olan olay çıkar; ağırlık (agirlik, varsayılan 1)
@@ -143,7 +143,7 @@ export async function posKrizi(p: Pax) {
     null,
     ECO.mikro.pos.sure,
   );
-  const ucret = G.role === 'tag' ? Math.round(p.fare * TL().fare) : taximeter(Math.round(p.driven || 0), p.cross),
+  const ucret = G.role === 'tag' ? tagUcret(p) : taximeter(Math.round(p.driven || 0), p.cross),
     { iyi, ek } = posSonuc(p, ch.timeout ? 'sure' : ch.x.k, ucret);
   setCast(iyi && !ch.timeout ? kim('smile', 'smile') : kim('nervous', 'angry'));
   await say(

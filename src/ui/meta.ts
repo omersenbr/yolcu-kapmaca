@@ -2,6 +2,7 @@
    Kurallar src/sim/meta.ts; metinler dialoglar.json → meta; sayılar ekonomi.json → meta. */
 import { $ } from '../core/dom';
 import { DLG, ECO } from '../sim/content';
+import { G } from '../sim/state';
 import { T, esc } from '../sim/util';
 import * as Mt from '../sim/meta';
 import { career, saveCareer } from './career';
@@ -28,7 +29,9 @@ function pay(o: { tl?: number; usd?: number }) {
 export function track(name: string, n = 1, max = false) {
   if (!n) return;
   const g = Mt.bump(name, n, max);
-  afterGain(g.levels, g.ready);
+  // Tag’ci daha hızlı yükselir: teslim başına ek XP
+  const ek = name === 'teslim' && G && G.role === 'tag' ? ECO.meta.xp.teslim * (ECO.tag.xpCarpani - 1) * n : 0;
+  afterGain(ek ? g.levels.concat(Mt.addXp(ek)) : g.levels, g.ready);
 }
 function afterGain(levels: number[], ready: [string, number][]) {
   for (const lv of levels) {

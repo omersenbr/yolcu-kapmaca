@@ -1,5 +1,5 @@
 /* ================= YOL VE ARAÇ İŞARETLERİ: kilit trafik şeridi, plaka taraması, gizli mod, kir ve duman =================
-   surusfx.ts gibi harita pikselinde (px) çizilir: üstten görünümde doğrudan, 2.5D’de yere serili dönüşümle.
+   surusfx.ts gibi harita pikselinde (px) çizilir: üstten görünümde doğrudan, 3D’de yere serili dönüşümle.
    Rastgele sayı kullanılmaz; prototip modunda G.jams ve sayaçlar boş olduğu için hiçbiri görünmez. */
 import { reduce } from '../core/dom';
 import { hasarli, kirli } from '../sim/bakim';

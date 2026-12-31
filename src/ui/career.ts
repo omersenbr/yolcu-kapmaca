@@ -95,6 +95,7 @@ export function claimDailyToast() {
   const r = K.claimDaily(C, Date.now());
   if (r) {
     toast(T(S().girisOdul, { seri: r.seri, odul: tl(r.odul) }));
+    if (r.bakiye) setTimeout(() => toast(T(S().bakiyeGeldi, { bakiye: tl(r.bakiye) })), 2600);
     saveCareer();
   }
 }
@@ -166,7 +167,21 @@ function bakimPanel(c: Career, now: number) {
     sf = sanayiUcreti(a);
   return `<section class="csec bakim"><h4>${esc(D.baslik)}</h4><p>${esc(kendi ? T(D.kendi, { arac: kendi }) : D.emanet)}</p>${cubuk(D.kir, a.kir, ECO.bakim.kirEsik, 'kir')}${cubuk(D.hasar, a.hasar, ECO.bakim.hasarEsik, 'hasar')}<p class="baknot">${esc(not)}</p><div class="row">${btn('yika', T(D.yika, { fiyat: tl(yf) }), a.kir > 0 && c.kasa >= yf)}${btn('sanayi', T(D.sanayi, { fiyat: tl(sf) }), a.hasar > 0 && c.kasa >= sf)}</div></section>`;
 }
+/** araç bakiyesi: yalnız araç alırken geçer (ilk gün hediyesi) */
+const bakiyeSatir = (c: Career) =>
+  c.aracBakiye > 0
+    ? `<p class="cbakiye"><b>${esc(S().bakiyeBaslik)}</b> ${esc(T(S().bakiyeMetin, { bakiye: tl(c.aracBakiye) }))}</p>`
+    : '';
+/** takas: sürdüğün Tag aracını ver, bir üstünü al */
+function takasSatir(c: Career, now: number) {
+  const t = K.takasBilgi(c, now);
+  if (!t) return '';
+  const s = S(),
+    ad = T(s.takas, { eski: carName(t.eski), yeni: carName(t.seviye), fiyat: tl(K.aracNakit(c, t.fiyat)) });
+  return `<div class="row ctakas">${btn('takas', ad[0].toLocaleUpperCase('tr') + ad.slice(1), t.ok)}</div><p class="cnot">${esc(T(s.takasNot, { oran: Math.round(ECO.tag.takasOrani * 100) }))}</p>`;
+}
 function garagePanel(c: Career, now: number) {
+  const nakit = (fiyat: number) => (c.aracBakiye > 0 ? T(S().bakiyeKart, { nakit: tl(K.aracNakit(c, fiyat)) }) : '');
   const s = S(),
     TG = ECO.tag;
   const nOld = c.araclar.filter((a) => a.tip === 'eski').length,
@@ -181,13 +196,14 @@ function garagePanel(c: Career, now: number) {
       ),
     )
     .join('');
-  const taxiCars = `<div class="ccars">${carCard('taxi2', s.eskiTaksi, '₺' + tl(K.carPrice('eski')), 'eski', K.canBuyCar(c, 'eski'), nOld)}${carCard(
+  const taxiCars = `<div class="ccars">${carCard('taxi2', s.eskiTaksi, '₺' + tl(K.carPrice('eski')), 'eski', K.canBuyCar(c, 'eski'), nOld, nakit(K.carPrice('eski')))}${carCard(
     'taxi1',
     s.yeniTaksi,
     '₺' + tl(ECO.filo.yeniTaksi),
     'yeni',
     K.canBuyCar(c, 'yeni'),
     nNew,
+    nakit(K.carPrice('yeni')),
   )}</div>`;
   const own = c.tag.araclar
     .map((a, k) =>
@@ -208,12 +224,13 @@ function garagePanel(c: Career, now: number) {
         'buyTag:' + sv,
         K.canBuyTagCar(c, sv),
         c.tag.araclar.filter((a) => a.seviye === sv).length,
+        nakit(K.tagCarPrice(sv)),
       ),
     )
     .join('')}</div>`;
   if (crole === 'taxi')
-    return `${bakimPanel(c, now)}<section class="csec"><h4>${esc(s.taksiBolum)} · ${esc(s.garajBaslik)}</h4><p>${esc(T(s.garajMetin, { n: c.araclar.length, slot: K.carSlots(c) }))}</p>${taxiCars}${sell ? `<div class="row">${sell}</div>` : ''}</section>`;
-  return `${bakimPanel(c, now)}<section class="csec"><h4>${esc(s.tagBolum)} · ${esc(s.garajBaslik)}</h4><p>${esc(T(s.tagGarajMetin, { n: c.tag.araclar.length, limit: TG.filoLimiti }))}</p>${tagCars}${own ? `<div class="row">${own}</div>` : ''}</section>`;
+    return `${bakimPanel(c, now)}<section class="csec"><h4>${esc(s.taksiBolum)} · ${esc(s.garajBaslik)}</h4><p>${esc(T(s.garajMetin, { n: c.araclar.length, slot: K.carSlots(c) }))}</p>${bakiyeSatir(c)}${taxiCars}${sell ? `<div class="row">${sell}</div>` : ''}</section>`;
+  return `${bakimPanel(c, now)}<section class="csec"><h4>${esc(s.tagBolum)} · ${esc(s.garajBaslik)}</h4><p>${esc(T(s.tagGarajMetin, { n: c.tag.araclar.length, limit: TG.filoLimiti }))}</p>${bakiyeSatir(c)}${takasSatir(c, now)}${tagCars}${own ? `<div class="row">${own}</div>` : ''}</section>`;
 }
 function platePanel(c: Career) {
   const s = S(),
@@ -286,10 +303,10 @@ const carImg = (spr: string) => {
   return f ? `<img alt="" src="${assetUrl(f)}">` : '';
 };
 /** satın alınabilir araç kartı: görsel, ad, fiyat, düğme */
-function carCard(spr: string, name: string, priceTxt: string, act: string, ok: boolean, owned = 0) {
+function carCard(spr: string, name: string, priceTxt: string, act: string, ok: boolean, owned = 0, not = '') {
   const s = S();
   return `<div class="ccar${ok ? '' : ' locked'}">${owned ? `<i class="own">${esc(s.senin)} ×${owned}</i>` : ''}${carImg(spr)}
-    <b>${esc(name)}</b>${btn(act, priceTxt, ok)}${ok ? '' : `<small>${esc(s.pahali)}</small>`}</div>`;
+    <b>${esc(name)}</b>${btn(act, priceTxt, ok)}${not ? `<small class="cnakit">${esc(not)}</small>` : ''}${ok ? '' : `<small>${esc(s.pahali)}</small>`}</div>`;
 }
 /** sekmeler */
 let tab = 'vardiya';
@@ -315,10 +332,12 @@ function render() {
     .filter(Boolean)
     .map((x) => `<span class="chip">${x}</span>`)
     .join('');
-  const tabs = tabsOf(crole).map(
-    (k) =>
-      `<button class="ctab${k === 'plaka' && kapali ? ' kilitli' : ''}" data-tab="${k}"${k === 'plaka' && kapali ? ` data-rozet="${esc(DLG.kilit.rozet)}"` : ''} aria-pressed="${k === tab}">${esc(s.sekme[k])}</button>`,
-  ).join('');
+  const tabs = tabsOf(crole)
+    .map(
+      (k) =>
+        `<button class="ctab${k === 'plaka' && kapali ? ' kilitli' : ''}" data-tab="${k}"${k === 'plaka' && kapali ? ` data-rozet="${esc(DLG.kilit.rozet)}"` : ''} aria-pressed="${k === tab}">${esc(s.sekme[k])}</button>`,
+    )
+    .join('');
   const panel = (k: string, html: string) =>
     `<div class="cpanel" data-panel="${k}"${k === tab ? '' : ' hidden'}>${html}</div>`;
   $('careerBody').innerHTML = `
@@ -426,7 +445,11 @@ function act(a: string) {
     }
     case 'buyTag':
       ok = K.buyTagCar(c, +arg);
-      msg = s.aracAlindi;
+      msg = s.tagAlindi;
+      break;
+    case 'takas':
+      ok = K.takasEt(c, now);
+      msg = s.tagAlindi;
       break;
     case 'sellTag': {
       const a = c.tag.araclar[+arg];

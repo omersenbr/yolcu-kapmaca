@@ -15,6 +15,7 @@ await page.addInitScript(fakeClock);
 await page.addInitScript(() => {
   localStorage.clear();
   localStorage.setItem('yk-name', 'Test Reis');
+  localStorage.setItem('yk-gorunum', 'ustten'); // binlerce kare: ekran kartsız ortamda 3D dakikalar sürer
   localStorage.setItem('yk-geri-sayim', '0');
   localStorage.setItem('yk-ogretici', '0'); localStorage.setItem('yk-hepsi-acik', '1');
 });

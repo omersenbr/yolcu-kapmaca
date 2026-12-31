@@ -84,9 +84,11 @@ async function surus() {
       for (let i = 0; i < 25; i++) {
         G.paused = false; // bu arada açılan bir yolculuk olayı ölçümü durdurmasın
         await new Promise(requestAnimationFrame);
-        const d = M.view.ctx.getImageData(2, 420, 6, 60).data;
+        const c3 = document.getElementById('cv3dust'), k = c3.hidden ? 1 : c3.width / 390;
+        // 3D’de nabız üst katmana çizilir: renk saydamlıkla ağırlıklı okunur
+        const d = (c3.hidden ? M.view.ctx : c3.getContext('2d')).getImageData(2 * k, 420 * k, 6 * k, 60 * k).data;
         let f = 0;
-        for (let j = 0; j < d.length; j += 4) f += d[j] - (d[j + 1] + d[j + 2]) / 2;
+        for (let j = 0; j < d.length; j += 4) f += ((d[j] - (d[j + 1] + d[j + 2]) / 2) * d[j + 3]) / 255;
         en = Math.max(en, f / (d.length / 4));
       }
       return en;

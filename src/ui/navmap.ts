@@ -1,5 +1,5 @@
 /* ================= NAVİGASYON HARİTASI: okunur mini harita + dokununca açılan tam şehir haritası =================
-   Mini harita oyuncuyu ortalar, 2.5D kameranın açısıyla döner, yakın çevreyi gösterir.
+   Mini harita oyuncuyu ortalar, 3D kameranın açısıyla döner, yakın çevreyi gösterir.
    Yol sınıfları ayrı çizilir: ara sokak silik, cadde beyaz, otoyol/köprü sarı, tünel kesik çizgi.
    Tam haritada sürükle (kaydır), iki parmak ya da tekerlek (yakınlaştır), dokun (işaret koy / kaldır).
    İşaret yalnızca ekran tarafındadır (oyun mantığına ve rastgele üretece dokunmaz). */
@@ -14,7 +14,7 @@ import { taranan } from '../sim/yetenek';
 import { bus } from '../sim/bus';
 import { DPR, mini, mctx } from '../render/view';
 import { isoCfg } from '../render/isoView';
-import { routeTo } from '../render/iso';
+import { routeTo } from './rota';
 
 const A = () => DLG.arayuz;
 /** kare başına piksel (ön çizim) */
@@ -402,7 +402,7 @@ export function drawMiniNav() {
   c.strokeStyle = '#141414';
   c.stroke();
 }
-/** 2.5D kamera açısı (iso.ts her karede yazar) */
+/** kamera açısı (three.ts her karede yazar) */
 let isoAng = 0;
 export function setViewAngle(a: number) {
   isoAng = a;

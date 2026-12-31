@@ -1,14 +1,14 @@
-/* ================= GECE IŞIKLARI VE ŞEHİR AMBİYANSI: farlar, köprü ışıkları, yanan pencereler, martı, meşale, çay =================
+/* ================= GECE IŞIKLARI VE ŞEHİR AMBİYANSI: köprü ışığı renkleri, martı, meşale, çay =================
    Hepsi basit şekillerdir (görsel yüklenmez, gölge ve bulanıklık yok); aynı renktekiler tek yolda toplanıp bir kez
    boyanır. Ekranda aynı anda en çok 3 martı, 4 meşale, 1 çay bardağı olur (ekonomi.json → gece). Rastgele sayı
    çekmez, prototip modunda kapalıdır. İki görünümde de çalışır: çizici, kare koordinatını ekrana çeviren Kit’i verir. */
 import { reduce } from '../core/dom';
 import { ECO } from '../sim/content';
-import { MAP, TT, isTunnel } from '../sim/grid';
+import { MAP, TT } from '../sim/grid';
 import { VENUE_FANS } from '../sim/passengers';
 import { G } from '../sim/state';
 import { dist, hsh } from '../sim/util';
-import { TS, ctx, px } from './view';
+import { ctx } from './view';
 
 const INK = '#1B1A17';
 const E = () => ECO.gece;
@@ -19,83 +19,9 @@ export interface Kit {
   S: number;
   inView(x: number, y: number): boolean;
 }
-export const geceMi = (night: number) => !!G && !G.proto && night > E().esik;
-
-/* ---- far konileri: zemin düzleminde (px), araçların altında; binalar önlerini doğal olarak kapatır ---- */
-export function drawFarlar(night: number, inView: Kit['inView']) {
-  if (!geceMi(night)) return;
-  // iki düz ton: geniş soluk koni ve içinde keskin çekirdek
-  for (const [en, boy, al] of [
-    [0.6, 1, 0.6],
-    [0.3, 0.72, 0.85],
-  ]) {
-    ctx.beginPath();
-    for (const e of G.ents) {
-      if (!inView(e.x, e.y) || isTunnel(Math.round(e.x), Math.round(e.y))) continue;
-      const d = e.dir || [0, -1],
-        L = TS * (e.isPlayer ? 2.7 : 2) * boy,
-        a = TS * 0.36,
-        w0 = TS * 0.15,
-        w1 = TS * en,
-        x = px(e.x),
-        y = px(e.y);
-      ctx.moveTo(x + d[0] * a - d[1] * w0, y + d[1] * a + d[0] * w0);
-      ctx.lineTo(x + d[0] * L - d[1] * w1, y + d[1] * L + d[0] * w1);
-      ctx.lineTo(x + d[0] * L + d[1] * w1, y + d[1] * L - d[0] * w1);
-      ctx.lineTo(x + d[0] * a + d[1] * w0, y + d[1] * a - d[0] * w0);
-      ctx.closePath();
-    }
-    ctx.fillStyle = `rgba(255,238,140,${al * night})`;
-    ctx.fill();
-  }
-}
-
-/* ---- ışık noktaları: her renk tek yolda; büyük soluk hale + küçük parlak çekirdek ---- */
-export function isikNoktalari(n: [number, number][], r: number, renk: string, night: number) {
-  if (!n.length) return;
-  ctx.fillStyle = renk;
-  for (const [k, al] of [
-    [2.4, 0.28],
-    [1, 1],
-  ]) {
-    ctx.globalAlpha = al * night;
-    ctx.beginPath();
-    for (const [x, y] of n) {
-      ctx.moveTo(x + r * k, y);
-      ctx.arc(x, y, r * k, 0, Math.PI * 2);
-    }
-    ctx.fill();
-  }
-  ctx.globalAlpha = 1;
-}
 /** köprü ışıklarının rengi: sıcak sarı, kırmızı, mavi; yavaşça yürür */
 export const LED = ['#ffd23f', '#ff5a4d', '#5cb8ff'];
 export const ledAdim = (t: number) => (reduce ? 0 : Math.floor(t * 1.6));
-
-/* ---- yanan pencereler ---- */
-/** bu binada gece ışık yanıyor mu (yere göre sabit) */
-export const binaYanar = (x: number, y: number) => hsh(Math.round(x * 3) + 41, Math.round(y * 3) + 23) < E().bina;
-/** camın bu binada yanıp yanmadığı ve rengi: 0 sönük, 1 sıcak sarı, 2 televizyon mavisi */
-export function camRengi(x: number, y: number, k: number): 0 | 1 | 2 {
-  const h = hsh(Math.round(x * 3) + 17 * k + 5, Math.round(y * 3) + 31 * k + 9);
-  return h > 0.5 ? 0 : h < 0.05 ? 2 : 1;
-}
-/** cam: [orta x, orta y, en, boy, cephe eğimi] ekran pikseli */
-export function camlar(liste: number[][], renk: string, night: number) {
-  if (!liste.length) return;
-  ctx.globalAlpha = 0.92 * night;
-  ctx.fillStyle = renk;
-  ctx.beginPath();
-  for (const [x, y, w, h, e] of liste) {
-    ctx.moveTo(x - w / 2, y - h / 2 + e);
-    ctx.lineTo(x + w / 2, y - h / 2 - e);
-    ctx.lineTo(x + w / 2, y + h / 2 - e);
-    ctx.lineTo(x - w / 2, y + h / 2 + e);
-    ctx.closePath();
-  }
-  ctx.fill();
-  ctx.globalAlpha = 1;
-}
 
 /* ---- martılar: açık suyun üstünde geniş daireler ---- */
 const SUZ = 2.4; // dairenin yarıçapı (kare)

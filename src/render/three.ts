@@ -35,9 +35,10 @@ import { drawSkids, drawSpeedLines, drawTurnArrow, izSayisi, nitroZoom, turnHint
 import { kademe } from './kalite';
 import { akisBasla, akisBitir, frenIsigi, yay, yaylanma } from './akis';
 import { LED, drawAmbiyans, ledAdim, martiYerleri } from './gece';
-import { BRIDGES, INSET, cableZ, routeTo } from './iso';
+import { BRIDGES, cableZ } from './kopruler';
+import { routeTo } from '../ui/rota';
 import { drawCloud, drawFx, drawHomeStand, drawMarks, drawWaves, drawWeather, light } from './render';
-import { isoCfg, lmState } from './isoView';
+import { isoCfg } from './isoView';
 import { DPR, TS, VH, VW, cam, ctx, playerScr, px, setCtx } from './view';
 import { Kume, type Parca, U, dokusu, kenar, keskin, okunanSil, resimBirak } from './uc/malzeme';
 import { duba, kanat, kopru, lamba, marti, ok, radar, tunel, vapur, yssBacak } from './uc/modeller';
@@ -62,6 +63,8 @@ import { modelVar, modelYukle } from './uc/glb';
 const C = () => ECO.uc;
 const NAV = '#3cff7a',
   NAV_INK = '#0b5a23';
+/** atlas hücresinde çatının çevresindeki boşluk (gölge payı) */
+const PAY = 0.07;
 const Y = { golge: 0.04, cikartma: 0.046, rota: 0.05 };
 
 /* ---- tuvaller ---- */
@@ -366,7 +369,6 @@ function zeminCiz(tint: T.Color) {
   if (painterOpts.skipLm !== benimLm || painterOpts.skipCat !== benimKat) {
     painterOpts.skipLm = benimLm;
     painterOpts.skipCat = benimKat;
-    lmState.sig = -3; // 2.5D’ye dönünce harita onun için yeniden çizilir
     buildMap();
   }
   if (mapChunks !== sonHarita) {
@@ -489,9 +491,9 @@ function yapilar(k: number): Yapi[] {
       my = sl.y + sl.s / 2,
       n = cesit(sl.cat);
     if (mx < c0 || mx >= c0 + CHT || my < r0 || my >= r0 + CHT || !n) continue; // komşu parçanın işi
-    // 2.5D’deki seçimin aynısı (iso.ts → cellPlan); bahçe sırası üstten görünümle aynı
+    // bahçe sırası üstten görünümle aynı
     const SI = MANIFEST.sprites_iso[sl.cat],
-      ic = sl.cat === 'agac' ? 0 : sl.s * INSET - 0.5,
+      ic = sl.cat === 'agac' ? 0 : sl.s * PAY - 0.5,
       bx = sl.x + ic,
       by = sl.y + ic,
       h1 = hsh(Math.round(bx * 3) + 11, Math.round(by * 5) + 7),
@@ -712,7 +714,7 @@ function aracEkle(
 ) {
   const ad = aracVar(spr) ? spr : 'tag2',
     glb = glbTaksi && ad.startsWith('taxi'),
-    // araç ekranda nereye bakıyor: ön ya da arka çizim, sağa sola aynası (2.5D ile aynı seçim)
+    // araç ekranda nereye bakıyor: ön ya da arka çizim, sağa sola aynası
     dx = Math.sin(a),
     dz = Math.cos(a),
     on = dx * kamYon.x + dz * kamYon.z > 0,
@@ -1402,7 +1404,7 @@ function kopruIsiklari(t: number, night: number) {
 }
 
 /* ---- kurulum ---- */
-/** WebGL yoksa hata fırlatır (main.ts 2.5D’ye döner) */
+/** WebGL yoksa hata fırlatır (main.ts üstten görünüme geçer) */
 export function kur(): HTMLCanvasElement {
   if (kurulu) return cv3;
   cv3 = document.getElementById('cv3d') as HTMLCanvasElement;
@@ -1486,7 +1488,7 @@ function kareCiz(t: number, dt: number) {
     // araç ekranın biraz altında dursun: önü daha çok görünsün
     kam.setViewOffset(VW, VH, 0, -VH * 0.1, VW, VH);
   }
-  // kamera: 2.5D ile aynı izleme, yaklaşma ve açı
+  // kamera: oyuncuyu izler, olaya yaklaşır; açı sabit
   akisBasla(dt);
   const k = 1 - Math.exp(-7 * dt);
   let tg = { x: COLS * TS * 0.55, y: ROWS * TS * 0.7 };
